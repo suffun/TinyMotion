@@ -1,0 +1,16 @@
+#cordStage>.cordCapture{grid-column:1/-1;flex:none;border-top:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 14px Geist,system-ui,sans-serif}
+.cordCapture summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;list-style:none;cursor:pointer}
+.cordCapture summary::-webkit-details-marker{display:none}
+.cordCapture summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.cordCapture[open] summary:after{transform:rotate(225deg)}
+.cordCapture .ccActions,.cordCapture dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 16px 14px;margin:0}
+.cordCapture .ccActions button{display:flex;align-items:center;gap:8px;border-radius:8px;background:var(--fg);color:var(--bg);min-height:38px;padding:0 14px;font:inherit}
+.cordCapture button:before{content:"";width:9px;height:9px;border-radius:50%;background:#ff5757}
+.cordCapture button:disabled{opacity:.55;cursor:default}
+.cordCapture a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cordCapture :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cordCapture summary:focus-visible{outline-offset:-3px}
+.cordCapture dl>div{flex:1 1 auto}
+.cordCapture dt,.cordCapture [role=status]{font-size:12px;color:var(--dim)}
+.cordCapture dd{margin:4px 0 0;font:12px "Geist Mono",monospace}
+@media(pointer:coarse){.cordCapture .ccActions button{min-height:44px}}

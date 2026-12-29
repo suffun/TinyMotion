@@ -1,0 +1,275 @@
+/* Reserve space for the live handle without resizing the poster. */
+@media (min-width:741px) {
+  #home .hero .welcome { padding-inline:clamp(156px,20vw,320px) }
+}
+@media (max-width:740px) {
+  #home .hero .welcome {
+    padding:clamp(20px,4svh,32px) clamp(110px,27vw,148px) 8px 20px;
+  }
+  #home .hero .welcome h1 {
+    font-size:clamp(28px,7.6vw,40px);
+    line-height:1.06;
+    letter-spacing:-.045em;
+  }
+  #home .hero .welcome p { margin-top:10px; max-width:29ch; text-wrap:balance }
+  #home .first-actions { gap:6px 20px; padding-inline:12px }
+}
+@media (max-height:540px) {
+  #home .hero .welcome { padding-block:14px 4px }
+  #home .hero .welcome h1 { font-size:28px }
+  #home .hero .welcome p { margin-top:6px }
+  #home .first-actions { padding-block:4px 10px }
+}
+
+/* Keep the entry point beside the gallery title, including at phone widths. */
+#cordGallery .cordTitle {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 24px;
+  justify-content:space-between;
+}
+#cordGallery .cordTitle h1 {
+  font-size:clamp(34px,4vw,52px);
+  line-height:1.08;
+  letter-spacing:-.05em;
+  font-weight:540;
+}
+#cordGallery .atelierLink {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  gap:10px;
+  padding:0 16px;
+  border-radius:8px;
+  background:var(--accent);
+  color:var(--bg);
+  font-size:15px;
+  font-weight:550;
+  letter-spacing:-.015em;
+}
+.atelierLink span { font-size:20px; line-height:1 }
+#cordGallery .atelierLink:is(:hover,:focus-visible) { background:var(--fg) }
+#cordGallery .cordTitle + p {
+  margin:10px 0 clamp(20px,3vw,32px);
+  max-width:72ch;
+  font-size:clamp(16px,1.3vw,18px);
+  line-height:1.5;
+  text-wrap:pretty;
+}
+#cordGallery .cordBrowse {
+  gap:12px 20px;
+  padding-top:20px;
+  margin-bottom:24px;
+  border-top:1px solid var(--line);
+}
+#cordGallery #cordFilters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:0;
+  overflow:visible;
+}
+#cordGallery #cordFilters button {
+  min-height:44px;
+  padding:0 13px;
+  font-size:14px;
+}
+#cordFilters button[aria-pressed=true] { font-weight:650 }
+#cordGallery .cordQuery {
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex:1 1 320px;
+  min-width:0;
+  justify-content:space-between;
+}
+#cordGallery #cordSearch {
+  flex:1;
+  min-width:0;
+  max-width:360px;
+  min-height:44px;
+  font-size:16px;
+}
+#cordGallery #cordCount {
+  position:static;
+  clip-path:none;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#cordGallery #cordCards { gap:clamp(24px,3vw,40px) clamp(16px,2vw,28px) }
+#cordGallery .cordMeta { align-items:baseline; gap:4px 12px; margin:14px 0 2px }
+#cordGallery .cordMeta h2 {
+  font-size:clamp(19px,1.6vw,22px);
+  line-height:1.25;
+  letter-spacing:-.03em;
+}
+#cordGallery .cordActions { flex-wrap:wrap; gap:0 16px }
+#cordGallery .cordArt > button span { min-height:44px }
+#cordGallery .favorite:is(:hover,:focus-visible) { background:var(--soft) }
+#cordGallery :is(a,button,input):focus-visible {
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+  border-radius:8px;
+}
+#cordGallery .cordArt button:focus-visible {
+  outline-color:white;
+  box-shadow:0 0 0 6px #141414;
+}
+#cordGallery .orbit .handle:focus-visible { border-radius:50% }
+#cordGallery :focus-visible { scroll-margin-block:calc(var(--header-height,65px) + 12px) }
+#cordGallery #cordEmpty { margin:0; padding:24px 0; color:var(--fg) }
+
+@media (max-width:1080px) {
+  #cordGallery .cordQuery { flex-basis:100% }
+  #cordGallery #cordSearch { max-width:none }
+}
+@media (max-width:740px) {
+  #cordGallery .cordTitle { gap:8px 12px }
+  #cordGallery .atelierLink { padding:0 12px; gap:6px; font-size:14px }
+  #cordGallery .cordBrowse { padding-top:16px; margin-bottom:20px }
+  #cordGallery #cordFilters button { flex:1 0 auto; padding:0 10px }
+  #cordGallery .cordActions { gap:0 12px }
+  #cordGallery .cordActions > * { font-size:14px; gap:6px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .atelierLink { transition:background-color .18s }
+  .atelierLink span { transition:transform .18s }
+  .atelierLink:is(:hover,:focus-visible) span { transform:translateX(3px) }
+}
+
+#library #cards:not(.list) .art { border-radius:12px }
+#library .hit:focus-visible { outline:3px solid var(--accent); outline-offset:-4px }
+@media(max-width:640px){
+ #cordGallery .cordBrowse .cordQuery{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #cordGallery .cordBrowse .cordQuery #cordSearch{width:100%;grid-area:2/1/3/-1}
+}
+
+/* The two pieces of the monogram settle independently. */
+@media (prefers-reduced-motion:no-preference) {
+  header .brand span { animation:wordmark-in .52s .09s cubic-bezier(.2,.8,.2,1) backwards }
+  @keyframes wordmark-in {
+    from { opacity:0; translate:-6px 0 }
+  }
+  header .brand path { transform-origin:center; transform-box:fill-box; animation:mark-settle .6s cubic-bezier(.2,.8,.2,1) both }
+  header .brand path + path { animation-name:mark-fold; animation-delay:.1s; transition:translate .36s cubic-bezier(.2,.8,.2,1) }
+  header .brand:is(:hover,:focus-visible) path + path { translate:0 5px }
+  @keyframes mark-fold {
+    from { transform:translate(4px,9px) scaleY(.55); opacity:0 }
+    72% { transform:translateY(-1px) }
+  }
+  @keyframes mark-settle {
+    from { transform:translateY(-7px) scaleY(.76); opacity:0 }
+    70% { transform:translateY(1px) scaleY(1.04) }
+  }
+  #home :is(.first-actions a,.collection-meta button,#pullHint),header nav a {
+    transition:color .2s,background-color .2s
+  }
+  #home #pullHint svg,.scene-open span { transition:translate .32s cubic-bezier(.2,.8,.2,1) }
+  #home #pullHint:is(:hover,:focus-visible) svg { translate:2px -2px }
+  .creation a:is(:hover,:focus-visible) .scene-open span { translate:3px -3px }
+}
+
+.featured { border-top:1px solid var(--line); padding-block:clamp(32px,4vw,64px) }
+.featured h2,#library .library-title h2 {
+  font:540 clamp(30px,3.35vw,50px)/1.1 Geist,Arial,sans-serif;
+  letter-spacing:-.05em;
+}
+.featured p { margin:10px 0 clamp(24px,3vw,40px); font-size:16px; letter-spacing:-.015em }
+.creation {
+  position:relative;
+  overflow:hidden;
+  background:#191931;
+  color:#fafaf8;
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+.lantern-scene { background:#f7e6ca; color:#302323 }
+.butterfly-scene { background:#13263c }
+.creation a { display:flex; min-height:clamp(350px,36vw,550px) }
+.creation svg {
+  position:absolute;
+  height:100%;
+  width:72%;
+  left:min(35%,calc(14% + 300px));
+  overflow:visible;
+  pointer-events:none;
+}
+.scene-copy {
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  flex-direction:column;
+  margin-block:0;
+  padding-block:clamp(36px,4.5vw,72px);
+  font-size:clamp(16px,1.45vw,21px);
+  letter-spacing:-.02em;
+}
+.scene-index { font:13px "Geist Mono",monospace; opacity:.8 }
+.scene-copy h3 {
+  margin:clamp(16px,2vw,32px) 0 8px;
+  font:520 clamp(32px,4.2vw,66px)/1.06 Geist,Arial,sans-serif;
+  letter-spacing:-.055em;
+}
+.scene-open {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:auto;
+  min-height:44px;
+  color:#fafaf8;
+  font:520 16px Geist,Arial,sans-serif;
+}
+.scene-open span { font-size:21px }
+.creation button {
+  position:absolute;
+  bottom:clamp(36px,4.5vw,72px);
+  right:max(5%,(100% - 1248px)/2);
+  min-width:104px;
+  min-height:44px;
+  border-radius:24px;
+  border:1px solid #ffffff85;
+  font:520 15px Geist,Arial,sans-serif;
+  color:#fafaf8;
+  background:#10101899;
+}
+.creation button:hover,.creation.is-preview button { background:#fafaf8; color:#141414 }
+.creation button:focus-visible { outline:2px solid white; outline-offset:4px }
+.creation a:focus-visible { outline:3px solid currentColor; outline-offset:-6px }
+.creation :is(.orbit-plane,.wings,.ripples,.pendant) { transform-origin:center; transform-box:fill-box }
+.creation .pendant { transform-origin:50% 45% }
+.eclipse-disc { opacity:0; transform:translateX(50px) }
+.is-preview .orbit-plane { transform:rotate(24deg) scale(1.12) }
+.is-preview .eclipse-disc { opacity:1; transform:translateX(0) }
+.is-preview .pendant { transform:rotate(-10deg) }
+.is-preview .tide { transform:translateY(-6px) }
+.is-preview .ripples { transform:scale(1.32,1.55); opacity:.72 }
+.is-preview .wings { transform:translateY(-6px) rotate(-9deg) scale(1.14) }
+.is-preview #litWing { fill:#63dfd7; stroke:#243664 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .creation button { transition:background-color .22s,color .22s,scale .22s }
+  .creation button:active { scale:.96 }
+  .creation svg { transition:scale .8s var(--ease) }
+  .creation :is(.orbit-plane,.eclipse-disc,.tide,.ripples,.pendant,.wings) {
+    transition:transform 1s var(--ease),opacity .65s ease;
+  }
+  .is-preview .wings { animation:wing-fold 1s var(--ease) }
+  @keyframes wing-fold {
+    0% { transform:none }
+    32% { transform:translateY(4px) scaleX(.38) }
+    64% { transform:translateY(-8px) scaleX(1.08) }
+    82% { transform:translateY(-4px) scaleX(.78) }
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .creation a:hover svg { scale:1.04 }
+}
+@media (max-width:740px) {
+  .creation a { display:block; min-height:0 }
+  .creation svg { display:block; position:static; width:100%; height:auto; overflow:hidden }
+  .lantern-scene .scene-copy { background:#224558; color:#fafaf8; width:100%; padding-inline:5% }
+  .scene-copy { padding-block:16px 24px; width:90% }
+  .scene-copy h3 { margin:8px 0 4px; font-size:clamp(29px,7.8vw,40px) }
+  .scene-open { margin-top:18px }
+  .creation button { bottom:24px; min-width:94px }
+}

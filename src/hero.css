@@ -1,0 +1,208 @@
+/* A single transport for the artwork and the interface specimen. */
+.chooser{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px}
+#run{min-width:96px;font-weight:550;gap:8px;padding:0 8px}
+#run svg{width:16px}
+#picker{font-size:15px;letter-spacing:-.02em}
+.timeline{min-width:0;display:flex;align-items:center;gap:16px}
+#runtime{margin:0;display:block;font-size:12px;font-variant-numeric:tabular-nums}
+#seek{appearance:none;cursor:ew-resize;height:40px;min-width:0;margin:0;background:linear-gradient(to right,var(--accent) 0 var(--progress),var(--line) var(--progress) 100%) center / 100% 2px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;width:8px;height:24px;border-radius:8px;background:var(--accent)}
+#seek::-moz-range-thumb{border:0;width:8px;height:24px;border-radius:8px;background:var(--accent)}
+#seek:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#seek:disabled{opacity:.45;cursor:default}
+#compare:before{background:var(--line)}
+#compare span{border-color:#c6c6c9}
+#compare.playing #split{cursor:pointer}
+@media(min-width:801px) and (max-width:1050px){
+ .chooser{gap:8px}
+ .actions .btn{padding:0 8px}
+ #runtime{display:none}
+ #run{min-width:80px}
+}
+@media(max-width:800px){
+ .chooser{grid-template-columns:1fr;gap:0;padding:8px 16px 16px}
+ .transport,.actions{min-width:0}
+ #run{min-width:88px}
+ #picker{font-size:14px}
+ #compare span{top:auto;bottom:16px;transform:translateX(-50%)}
+ .actions .btn{padding:0 8px}
+}
+@media(max-width:380px){.chooser{padding:8px}.actions .btn{font-size:12px}}
+@media(max-height:500px) and (max-width:800px){
+ .chooser{grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+ .timeline{grid-row:2;grid-column:1/-1}
+ .actions i,.actions svg{display:none}
+ #seek{height:24px}
+}
+#seek:focus-visible{outline-offset:-2px;border-radius:8px}
+#compare:not(.interface):before{z-index:1;background:#8c9bff;opacity:.52}
+#compare:focus-within span{outline-offset:2px}
+#compare .day{z-index:0}
+#compare.playing iframe{z-index:2}
+@media(max-height:500px) and (max-width:650px){
+ .chooser{grid-template-columns:1fr;gap:0}
+ .timeline{grid-row:auto}
+ .actions .btn{height:32px}
+}
+
+/* The poster demonstrates the current theme. The split and playback controls
+   belong only to the optional comparison view. */
+:is(#home,#transitions) .demonstration{grid-template-rows:auto minmax(216px,1fr) auto}
+.welcome{text-align:center;padding:clamp(24px,5svh,56px) 16px 8px}
+.hero .welcome h1{font:560 clamp(40px,5.35vw,84px)/1.04 Geist,Arial,sans-serif;letter-spacing:-.061em;text-wrap:balance}
+.welcome p{max-width:44ch;margin:16px auto 0;font-size:clamp(16px,1.35vw,19px);line-height:1.5;letter-spacing:-.02em;text-wrap:balance}
+.hero:not(.expanded-preview) #compare:before,.hero:not(.expanded-preview) #compare span{display:none}
+.hero:not(.expanded-preview) .day{clip-path:none}
+.dark .hero:not(.expanded-preview) .day{display:none}
+.hero:not(.expanded-preview) .deck{background:transparent}
+html:not(.dark) .hero:not(.expanded-preview) .night{display:none}
+.first-actions{display:flex;flex-wrap:wrap;gap:8px clamp(20px,2.5vw,36px);align-items:center;justify-content:center;padding:8px 16px clamp(24px,4svh,48px)}
+.first-actions a,.collection-meta button{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;min-height:44px;letter-spacing:-.012em}
+.first-actions a:is(:hover,:focus-visible),.collection-meta button:is(:hover,:focus-visible){
+ color:var(--accent);text-decoration:underline;text-underline-offset:4px
+}
+#home .first-actions :focus-visible,#home #pullHint:focus-visible{
+ outline:2px solid var(--accent);outline-offset:3px;border-radius:8px
+}
+#home #pullHint{padding:0 8px;border-radius:8px}
+#home #pullHint:is(:hover,:focus-visible,:active){background:transparent;box-shadow:none}
+#home #pullHint:focus-visible{outline-color:currentColor}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #home #pullHint span{transition:translate .28s cubic-bezier(.2,.7,.3,1)}
+ #home #hanging:has(#pullHint:hover,.handle:hover) #pullHint span{translate:0 2px}
+}
+#home #liveCord .handle:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.first-actions #theme{height:48px;padding:0 24px;font-size:16px;gap:16px}
+.switch-track{width:32px;height:20px;border:1px solid currentColor;border-radius:24px;padding:3px}
+.switch-track:before{content:'';display:block;width:12px;height:12px;border-radius:50%;background:currentColor}
+.dark .switch-track:before{transform:translateX(12px)}
+@media(prefers-reduced-motion:no-preference){
+ .first-actions a svg{transition:translate .2s}
+ .first-actions a:hover svg{translate:0 3px}
+ .first-actions #theme:hover .switch-track:before{translate:3px}
+ .dark .first-actions #theme:hover .switch-track:before{translate:-3px}
+ .switch-track:before{transition:translate .24s,transform .32s cubic-bezier(.2,.8,.2,1)}
+}
+header .tools #download{background:transparent;color:var(--fg);border-color:var(--line)}
+header .tools #download:hover{background:var(--soft)}
+.advanced-head,.collection-meta{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.advanced-head{padding:16px 0}.advanced-head p{font-size:14px}
+#library .library-title{flex:1 1 400px}
+#library .library-title p{font-size:16px;max-width:55ch}
+#library .library-title strong{font-weight:550;color:var(--fg)}
+#library .toolbar{margin-bottom:16px}
+.collection-meta{padding:8px 0 16px;border-top:1px solid var(--line)}
+.collection-meta div{font:14px "Geist Mono",monospace;color:var(--dim)}
+.collection-meta button{font-size:14px}
+#library .art .play{right:12px;left:auto}
+#library .info{grid-template-columns:1fr auto;gap:0 8px;padding-top:8px}
+#library .info h3{font:550 19px/1.25 Geist,sans-serif;letter-spacing:-.025em;margin:4px 0}
+#library .info time{margin:0;font-size:14px}
+#library .card-buttons{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+#library .info .card-buttons a,#library .info .duplicate{display:inline-flex;min-height:44px;height:44px;align-items:center;gap:8px;font:500 15px Geist,sans-serif;letter-spacing:-.015em;color:var(--accent)}
+#library .info .duplicate{color:var(--dim)}
+#library .info .card-buttons a:after{display:none}
+#library .info .card-buttons :is(button,a):hover{text-decoration:underline;text-underline-offset:4px}
+#library .list .info{flex:1}
+
+@media(max-width:740px){
+ .welcome{padding:32px 16px 8px}
+ .hero .welcome h1{font-size:clamp(30px,8vw,42px);max-width:18ch;margin:auto}
+ .welcome p{max-width:36ch;margin-top:12px}
+ .first-actions{gap:16px;padding:8px 8px 32px}
+ .first-actions #theme{font-size:15px;gap:8px;padding:0 12px;height:48px}
+ .first-actions a{font-size:15px;gap:4px}
+ .advanced-head{padding:8px 0}
+ #library #cards.list .info{display:flex;flex-direction:column;align-items:start}
+ #library .list .info time{display:none}
+ #library .list .card-buttons{gap:8px;flex-wrap:wrap}
+ #library .list .duplicate svg{display:none}
+}
+@media(max-height:600px){
+ .welcome{padding:16px 16px 0}
+ .hero .welcome h1{font-size:28px}
+ .welcome p{font-size:14px;margin-top:8px}
+ .first-actions{padding:0 8px 16px}
+ :is(#home,#transitions) .demonstration{grid-template-rows:auto minmax(128px,1fr) auto}
+}
+#filtersToggle{display:none}
+@media(max-width:680px){
+ #library .toolbar{gap:16px;margin-bottom:0}
+ #library .toolbar .library-title{flex-basis:100%}
+ #filtersToggle{display:flex;min-height:44px;background:transparent;border:none;padding:0;font-weight:500;letter-spacing:0}
+ #filtersToggle[aria-expanded=true]{color:var(--accent)}
+ #library .filters{padding:0 0 16px}
+ .collection-meta{border:0;margin:0;padding:0 0 16px}
+ #library .toolbar:has(#filtersToggle[aria-expanded=false])+.collection-meta{margin-top:-44px;justify-content:flex-end;pointer-events:none}
+ .collection-meta button{pointer-events:auto}
+ #filtersToggle[aria-expanded=false]~.filters{display:none}
+ #library .toolbar:has(#filtersToggle[aria-expanded=false])+.collection-meta div{position:absolute;clip-path:inset(50%);height:1px}
+}
+
+/* Reserve a glimpse of the collection, while keeping the split viewer full-height. */
+#home{scroll-margin-top:var(--header-height,65px)}
+#home .hero:not(.expanded-preview){
+ min-height:clamp(360px,calc(100svh - var(--header-height,65px) - 88px),800px);
+}
+#library{padding-top:32px}
+#library .art .play{
+ display:flex;justify-content:center;align-items:center;gap:8px;
+ width:auto;bottom:8px;right:8px;padding:0 12px;opacity:1;
+ font:500 14px Geist,sans-serif;letter-spacing:-.015em;
+}
+#library .play svg,#library .card-buttons svg{width:16px;height:16px}
+#library .hit:is(:hover,:focus-visible) .play{color:var(--bg);background:var(--fg)}
+#library .hit:focus-visible{outline-offset:-4px}
+#library .list .art .play{left:50%;right:auto;top:auto;bottom:4px;translate:-50% 0;width:max-content;height:32px;padding:0 6px;gap:4px}
+#library #cards.list .art{min-height:88px}
+#library .card-buttons{gap:24px}
+#library .info .duplicate.copied{color:var(--accent)}
+#studio :is(.field,aside label,.settings-title label,.extras summary,.colors){font-size:15px}
+#studio :is(#resetSettings,#original,aside output,.seg button,.btn,#help,#local){font-size:14px}
+#studio .seg button{min-height:36px}
+#studio .swatches label,#studio #fps,#runtime{font-size:13px}
+@media(max-width:740px){
+ #home .hero:not(.expanded-preview){min-height:calc(100svh - var(--header-height,96px) - 64px)}
+ #home .hero:not(.expanded-preview) .demonstration{grid-template-rows:auto minmax(168px,1fr) auto}
+ .welcome{padding-top:24px}
+ .first-actions{padding-bottom:24px}
+ #library{padding-top:24px}
+ #library .list .card-buttons{gap:0 16px}
+ #library .list .card-buttons svg{display:none}
+ #studio .toolbar .btn{min-height:40px}
+}
+@media(max-height:540px){
+ #home .hero:not(.expanded-preview){min-height:calc(100svh - var(--header-height,65px))}
+ #home .hero:not(.expanded-preview) .demonstration{grid-template-rows:auto minmax(96px,1fr) auto}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* Keep the still in place until the first preview frames are painted. */
+#library .art:has(iframe.running) iframe[data-id]{visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+ #library .art iframe.running:not([data-id]){transition:opacity .22s ease-out}
+ #library .art .play{transition:background-color .18s,color .18s,transform .18s}
+}
+
+
+/* A single entrance per document. Keep controls active while the scene settles. */
+@media (prefers-reduced-motion:no-preference){
+ [data-intro] body>header{animation:intro-fade .6s ease-out backwards}
+ [data-intro] #home .almanac{animation:intro-landscape 1.12s cubic-bezier(.2,.68,.22,1) backwards}
+ [data-intro] #home .welcome h1,
+ [data-intro] #home .welcome p,
+ [data-intro] #home .first-actions,
+ [data-intro] #home #hanging{
+  animation:intro-rise .84s var(--intro-delay,0ms) cubic-bezier(.2,.7,.2,1) backwards
+ }
+ [data-intro] #home .welcome p{--intro-delay:90ms}
+ [data-intro] #home .first-actions{--intro-delay:160ms}
+ [data-intro] #home #hanging{--intro-delay:110ms}
+ [data-intro] body>:is(#transitions,#cord,#studio,#docs):not([hidden]){
+  animation:intro-rise .68s cubic-bezier(.2,.7,.2,1) backwards
+ }
+ @keyframes intro-rise{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+ @keyframes intro-fade{from{opacity:.35}to{opacity:1}}
+ @keyframes intro-landscape{from{opacity:.28;scale:1.024}to{opacity:1;scale:1}}
+}

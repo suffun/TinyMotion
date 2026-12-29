@@ -1,0 +1,276 @@
+/* Collection — align the introduction and setup with the preview columns. */
+#library {
+  --gutter: clamp(16px, 2vw, 24px);
+  padding-top: clamp(40px, 5vw, 72px);
+}
+#library .toolbar {
+  gap: 24px;
+  margin-bottom: clamp(24px, 2.5vw, 32px);
+}
+#library .library-title h2 {
+  font: 520 clamp(32px, 3.4vw, 44px)/1.08 Geist, sans-serif;
+  letter-spacing: -.045em;
+}
+#library .library-title p {
+  margin-top: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+#library .filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  width: min(100%, 480px);
+}
+#library :is(.search, .select, .view) {
+  min-width: 0;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+#library .search { padding: 0 12px; }
+#library .search input { min-width: 0; width: 100%; padding: 0; }
+#library .search input::placeholder { color: var(--dim); opacity: 1; }
+#library kbd { padding: 0; border: 0; font: 12px "Geist Mono", monospace; }
+#library .select { padding: 0; }
+#library .select select {
+  width: 100%;
+  padding: 0 36px;
+  font: 500 14px Geist, sans-serif;
+}
+#library .select i { left: 12px; pointer-events: none; color: var(--dim); }
+#library .select i:last-child { left: auto; right: 12px; }
+#library .view { display: flex; padding: 0; gap: 0; }
+#library .view button { width: 44px; height: 42px; }
+#library .view button:is(.active, :hover) { color: var(--accent); }
+#library :is(.search, .select):focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#library #cards:not(.list) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 40px) var(--gutter);
+}
+#library article { min-width: 0; container-type: inline-size; }
+#library .art { border-radius: 8px; }
+#library .info {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-top: 6px;
+}
+#library .info a {
+  font: 550 16px/1.3 Geist, sans-serif;
+  letter-spacing: -.025em;
+  min-height: 40px;
+}
+#library .info time {
+  display: block;
+  font: 12px/1.4 "Geist Mono", monospace;
+  color: var(--dim);
+}
+#library .duplicate {
+  font: 500 13px Geist, sans-serif;
+  white-space: nowrap;
+  height: 44px;
+}
+#library #cards.list { gap: 0; }
+#library .list article {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  gap: var(--gutter);
+}
+#library #cards.list .art { width: clamp(112px, 16vw, 168px); flex: none; }
+#library #cards.list .info { padding: 0; align-items: center; }
+#library #empty { padding: 48px 0; border-top: 1px solid var(--line); }
+#library #reset { min-height: 44px; }
+
+/* Keep duration beside the name only when the caption has room. */
+@container (max-width: 360px) {
+  #library .info > a:first-child::after { display: none; }
+  #library .info { gap: 8px; }
+}
+@container (max-width: 320px) {
+  #library .info { grid-template-columns: 1fr auto; gap: 0 8px; padding-top: 12px; }
+  #library .info a { min-height: 24px; }
+  #library .duplicate { grid-area: 1 / 2 / 3 / 3; }
+}
+@container (max-width: 480px) {
+  #library #cards.list .info { grid-template-columns: 1fr; gap: 0; }
+  #library .list .info a { min-height: 28px; }
+  #library .list .duplicate { grid-area: auto; justify-self: start; }
+}
+
+#install {
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: clamp(32px, 4vw, 56px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: start;
+}
+#install h2 { margin: 0; font: 520 28px/1.15 Geist, sans-serif; letter-spacing: -.035em; }
+#install > div { grid-column: span 2; max-width: 62ch; }
+#install p { line-height: 1.65; text-wrap: pretty; }
+#install strong { color: var(--fg); font-weight: 550; }
+#install code { font: 13px/1.7 "Geist Mono", monospace; color: var(--fg); }
+#install pre {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#transitions footer {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: 24px 0 32px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font: 400 13px/1.5 Geist, sans-serif;
+}
+#transitions footer a { color: var(--fg); }
+#install a, #transitions footer a { font-weight: 500; text-underline-offset: 4px; }
+#install a:hover, #transitions footer a:hover { color: var(--accent); text-decoration: underline; }
+
+@media (max-width: 1080px) {
+  #library .filters { width: 100%; }
+  #library #cards:not(.list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  #install { grid-template-columns: minmax(0, 1fr); }
+  #install > div { grid-column: auto; }
+}
+@media (max-width: 680px) {
+  #library #cards:not(.list) { grid-template-columns: minmax(0, 1fr); }
+  #library .filters { grid-template-columns: minmax(0, 1fr) auto; }
+  #library .search { grid-column: 1 / -1; }
+  #library .select i:first-child { display: inline-flex; }
+  #library .search input, #library .select select { font-size: 16px; }
+  #library kbd { display: none; }
+  #transitions footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* Personal collections share a single browser-local library across both galleries. */
+.personalBar, .personalBar div, #personalCollections :is(.personalRow,form,li > *) {
+  display:flex;
+  align-items:center;
+  gap:8px 12px;
+}
+.personalBar {
+  flex-wrap:wrap;
+  margin:0 0 20px;
+  padding:6px 12px;
+  background:var(--soft);
+  border-radius:12px;
+  font:500 14px Geist,sans-serif;
+}
+.personalBar button, #personalCollections button {
+  min-height:44px;
+  gap:8px;
+  font-weight:550;
+}
+.personalBar span, #personalCollections :is(p,small) { color:var(--dim); font-weight:400 }
+.personalBar div { overflow-x:auto; gap:6px; flex:1 1 180px; min-width:0 }
+.personalBar div:empty, #personalCollections .personalRow:empty { display:none }
+.personalBar div button {
+  display:block;
+  max-width:100%;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  padding:0 12px;
+  border-radius:8px;
+  background:var(--bg);
+}
+.personalBar div button:focus-visible { outline-offset:-3px }
+#personalCollections {
+  margin:auto;
+  padding:clamp(16px,4vw,24px);
+  width:min(480px,94vw);
+  max-height:85dvh;
+  overscroll-behavior:contain;
+  background:var(--bg);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:16px;
+  font:500 14px/1.5 Geist,sans-serif;
+}
+#personalCollections::backdrop { background:#08091588 }
+#personalCollections h2 { font-size:23px; letter-spacing:-.035em; margin-right:auto }
+#personalCollections p { margin:8px 0 16px }
+#personalCollections :is(select,form input) {
+  flex:1;
+  min-width:0;
+  height:44px;
+  padding:0 10px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:var(--bg);
+  color:var(--fg);
+  font-size:16px;
+}
+#personalCollections :is(form,#personalTools) { margin-top:8px; flex-wrap:wrap }
+#personalCollections form input { flex-basis:100% }
+#personalCollections :is([type=submit],#personalTools button:first-child) {
+  background:var(--fg);
+  color:var(--bg);
+  border-radius:8px;
+  padding:0 12px;
+  margin-right:auto;
+}
+#personalCollections ul { list-style:none; padding:0; margin:0; max-height:40dvh; overflow:auto }
+#personalCollections li > * {
+  min-height:52px;
+  padding:8px;
+  border-top:1px solid var(--line);
+  cursor:pointer;
+  overflow-wrap:anywhere;
+}
+#personalCollections li a:focus-visible { outline-offset:-3px }
+#personalCollections small { margin-left:auto; font-size:13px; flex:none }
+#personalCollections input[type=checkbox] { flex:none; width:19px; height:19px; accent-color:var(--accent) }
+#personalCollections li > :is(:hover,:focus-within) { background:var(--soft) }
+.personalBar button:hover, #personalCollections :is(a,button):hover { color:var(--accent) }
+#personalCollections [hidden] { display:none }
+#personalCollections button:disabled { opacity:.55; cursor:default }
+
+/* Align actions even when a title or material wraps. */
+#library #cards:not(.list) article, #cordGallery #cordCards article {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#library #cards:not(.list) .info { flex:1; grid-template-rows:1fr auto; padding-top:10px }
+#cordGallery #cordCards .cordMeta { flex:1 }
+#library #cards .card-buttons, #cordGallery #cordCards .cordActions {
+  width:100%;
+  flex-wrap:wrap;
+  gap:0 clamp(8px,1.2vw,18px);
+  border-top:1px solid var(--line);
+  margin-top:6px;
+  padding-top:3px;
+}
+#library #cards .card-buttons .favorite svg { display:block; width:19px; height:19px }
+#library #cards .favorite:hover { background:var(--soft) }
+#library #cards .art, #cordGallery #cordCards .cordArt { border-radius:12px }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #library #cards .art, #cordGallery #cordCards .cordArt {
+    transition:translate .2s ease, box-shadow .2s ease;
+  }
+  #library #cards article:hover .art, #cordGallery #cordCards article:hover .cordArt {
+    translate:0 -2px;
+    box-shadow:0 6px 16px #08091514,0 0 0 1px var(--line);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #library #cards .favorite svg, #cordGallery #cordCards .favorite svg { transition:none; transform:none }
+}
+:is(.personalBar,#personalCollections) :is(button,a,input,select):focus-visible {
+  outline:2px solid var(--accent);
+}
+#personalCollections :is(form,#personalTools) button:focus-visible { outline-offset:2px }

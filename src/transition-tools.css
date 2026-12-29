@@ -1,0 +1,96 @@
+header .tools #theme.tmSwitch{position:relative;min-width:0;width:48px;padding:0;border:none;background:transparent}
+@media(min-width:801px){header .tools:not(:has(#theme))::before{width:48px}}
+#library .library-title h2{font-size:clamp(38px,4.4vw,64px);font-weight:500;letter-spacing:-.052em;line-height:1.05}
+#library .library-title p{font-size:16px;margin-top:12px;letter-spacing:-.015em}
+#library .galleryOpen{background:var(--fg);color:var(--bg);border-radius:8px;min-height:40px;border:0}
+#library .galleryOpen:hover{background:var(--accent)}
+#library #cards .art{box-shadow:none;border-radius:8px}
+#library #cards:not(.list){row-gap:32px}
+#library #cards:not(.list) .info{padding-top:8px}
+#library #cards:not(.list) .info h3{font-weight:540;letter-spacing:-.028em}
+#library #cards:not(.list) .card-buttons{margin:0;min-height:40px}
+#library .categoryStrip{display:none}
+@media(min-width:961px){
+ #library{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px 16px}
+ #library .toolbar{display:contents}
+ #library .library-title{grid-area:1/1}
+ #library .collection-meta{grid-area:1/2;border:0;margin:0;gap:20px}
+ #library .collection-meta>div[role=status]{display:none}
+ #library #filters{grid-area:2/1/3/-1;display:flex;align-items:center;width:100%;gap:12px;padding-top:16px;border-top:1px solid var(--line);margin:0;flex-wrap:nowrap}
+ #library #cards,#library #empty{grid-column:1/-1;min-width:0}
+ #library #filters .select{display:none}
+ #library .categoryStrip{order:-1;display:flex;align-items:center;gap:4px;margin-right:auto}
+ #library .categoryStrip button{font:480 14px Geist;letter-spacing:-.015em;min-height:40px;padding:0 clamp(8px,.9vw,16px);border-radius:8px;color:var(--dim)}
+ #library .categoryStrip button:hover{background:var(--soft);color:var(--fg)}
+ #library .categoryStrip button[aria-pressed=true]{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+ #library #filters .search{width:clamp(160px,18vw,248px);min-width:0;flex:0 1 auto}
+ #library #filters .search input{width:100%;min-width:0;font-size:14px}
+ #library #filters .search,#library #filters .view{height:40px}
+ #library #filters .view button{width:40px;height:38px}
+}
+@media(min-width:961px) and (max-width:1110px){
+ #library .categoryStrip button{font-size:13px;padding:0 7px}
+ #library #filters .search kbd{display:none}
+}
+@media(max-width:680px){
+ #library .library-title{justify-content:space-between;gap:8px}
+ #library .library-title h2{font-size:clamp(30px,8vw,38px)}
+ #library .galleryOpen{font-size:13px;padding:0 12px;gap:4px}
+ #library .library-title p{font-size:15px;margin:0}
+}
+#studio aside{gap:16px}
+#studio .editActions,#studio .editTabs,#studio .quickSet,#studio #colorPairs{display:flex;align-items:center;gap:8px}
+#studio .editActions{gap:0}
+#studio .editActions button{min-width:36px;height:36px;display:grid;place-items:center}
+#studio .editActions #resetSettings{font-size:14px;padding-left:8px}
+#studio .editActions button:disabled{opacity:.32;cursor:default}
+#studio .editTabs{border-bottom:1px solid var(--line)}
+#studio .editTabs button{flex:1;height:44px;color:var(--dim);font-size:14px;font-weight:520;border-bottom:2px solid transparent}
+#studio .editTabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#studio .editPanel{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#studio .editPanel p{font-size:14px;color:var(--dim);line-height:1.5;margin:0}
+#studio .quickSet,#studio #colorPairs{margin-top:8px}
+#studio .quickSet button{flex:1;border:1px solid var(--line);font-size:13px;min-height:40px;border-radius:8px}
+#studio .quickSet button:is(:hover,[aria-pressed=true]){border-color:var(--accent);color:var(--accent)}
+#studio #colorPairs button{display:flex;flex:1;overflow:hidden;border-radius:8px;height:40px}
+#studio #colorPairs i{flex:1;height:100%}
+#studio .colorInputs{display:grid;grid-template-columns:1fr 32px 1fr;gap:4px;align-items:end;margin:12px 0 16px}
+#studio .colorInputs>div{position:relative;min-width:0;font-size:13px;color:var(--dim)}
+#studio .colorInputs input:not([type=color]){display:block;margin-top:6px;border:1px solid var(--line);border-radius:8px;width:100%;background:none;height:44px;padding:0 2px 0 34px;font:12px "Geist Mono",monospace;color:var(--fg)}
+#studio .colorInputs input[type=color]{position:absolute;left:6px;bottom:10px;width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+#studio .colorInputs input::-webkit-color-swatch-wrapper{padding:0}
+#studio .colorInputs input::-webkit-color-swatch{border:0;border-radius:6px}
+#studio #flipColors{height:44px;font-size:20px}
+#studio #live{background:var(--fg);color:var(--bg);justify-content:center;height:44px}
+@media(prefers-reduced-motion:no-preference){
+ #studio .editPanel{animation:edit-in .24s ease-out}
+ @keyframes edit-in{from{opacity:.5;translate:0 4px}}
+ #studio #colorPairs button,#library .categoryStrip button{transition:transform .2s,color .2s,background .2s}
+ #studio #colorPairs button:hover{transform:translateY(-2px)}
+}
+
+#studio .editActions i{display:grid;place-items:center}
+#studio .editActions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#studio .editActions button:not(:disabled):hover{color:var(--accent);background:var(--soft);border-radius:8px}
+#studio .colorInputs>div>label{font-size:13px}
+#studio .stage{top:16px}
+#studio #editToggle .switchShape{grid-template-columns:repeat(3,1fr)}
+#studio .seg.switchShape button{flex:1}
+@media(max-width:960px){#studio .stage{top:auto}}
+@media(max-width:680px){#library .library-title p{line-height:1.45;max-width:38ch}}
+#transitions #library{scroll-margin-top:calc(var(--header-height,96px) + 64px)}
+#studio #bloomPresets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#studio #bloomPresets button{height:40px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+#studio #bloomPresets button:is(:hover,[aria-pressed=true]){color:var(--accent);border-color:var(--accent)}
+#studio #bloomSliders{display:grid;gap:16px}
+#studio #bloomSliders label:nth-child(8){border-top:1px solid var(--line);padding-top:16px}
+#studio #bloomSliders input{margin:4px 0 0}
+#studio .editTabs:has(#bloomTab:not([hidden])){gap:0}
+#studio .editTabs:has(#bloomTab:not([hidden])) button{font-size:13px}
+/* The difference wash inverts saturated blues to yellow. Keep interface
+   accents achromatic while the edge passes, leaving the artwork in color. */
+html:has(body>canvas[data-bloom]){
+ --accent:var(--fg);
+ --blue:var(--fg);
+}
+body:has(>canvas[data-bloom]) :is(header .tmSwitch,#studio aside,#studio .controls){filter:grayscale(1)}

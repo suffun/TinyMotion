@@ -1,0 +1,240 @@
+#cordStage .cordBackdrop {
+ border-top:1px solid var(--line);
+ background:var(--bg);
+ color:var(--fg);
+ font:500 13px/1.4 Geist,system-ui,sans-serif;
+ padding:0 12px;
+}
+.cordBackdrop summary {
+ display:flex;
+ align-items:center;
+ gap:8px;
+ min-height:42px;
+ cursor:pointer;
+ list-style:none;
+}
+.cordBackdrop summary::-webkit-details-marker {display:none}
+.cordBackdrop summary::before {
+ content:"";
+ width:6px;
+ height:6px;
+ margin:0 5px 0 2px;
+ border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;
+ transform:rotate(-45deg);
+}
+.cordBackdrop[open] summary::before {transform:translateY(-2px) rotate(45deg)}
+.cordBackdrop summary span {margin-left:auto;font-size:11px;color:var(--dim)}
+.cbSlots {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cbSlots>div {
+ display:flex;
+ border:1px solid var(--line);
+ border-radius:8px;
+ overflow:hidden;
+}
+.cbSlots>div[aria-busy] {opacity:.6}
+.cbSlots button {min-height:42px;background:var(--bg)}
+.cbSlots button:first-of-type {
+ flex:1;
+ min-width:0;
+ justify-content:flex-start;
+ gap:8px;
+ padding:5px 8px;
+}
+.cbSlots button span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbSlots b {
+ flex:none;
+ width:28px;
+ height:26px;
+ border-radius:5px;
+ background:var(--soft) center/cover;
+ text-align:center;
+ font:400 18px/26px Geist,sans-serif;
+}
+.cbSlots button:last-child {width:34px;font-size:18px;color:var(--dim)}
+.cbSlots button:hover {background:var(--soft)}
+.cordBackdrop :focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
+.cbHelp {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:6px 12px;
+ padding:10px 0 12px;
+ color:var(--dim);
+ font-weight:400;
+ font-size:12px;
+}
+.cbHelp button {color:var(--accent);font-weight:550;margin-left:auto}
+.cbHelp button:hover {text-decoration:underline}
+.cordBackdrop [role=status]:not(:empty) {padding-bottom:12px;color:var(--fg)}
+#cordStage .cbFrame {
+ display:grid;
+ place-items:center;
+ grid-template:100% / 100%;
+ height:clamp(300px,58svh,660px);
+ background:var(--soft);
+ overflow:hidden;
+}
+.cbPhoto {position:relative;isolation:isolate}
+.cbPhoto>img {display:block;width:100%;height:100%;user-select:none}
+#cordStage .cbFrame .cbPhoto>.orbit[data-hanging] {
+ position:absolute;
+ left:var(--cb-left);
+ top:var(--cb-top);
+ width:var(--cb-size);
+ height:calc(var(--cb-size) * 1.55);
+ min-height:0;
+ background:transparent;
+ pointer-events:none;
+}
+.cbPhoto .sky,.cbPhoto .orbitText {display:none}
+.cbPhoto .handle {pointer-events:auto}
+.cbGrip {
+ position:absolute;
+ top:var(--cb-top);
+ left:calc(var(--cb-left) + var(--cb-size) / 2);
+ transform:translateX(-50%);
+ width:36px;
+ height:32px;
+ border-radius:0 0 9px 9px;
+ color:var(--fg);
+ background:var(--bg);
+ box-shadow:0 1px 6px #0003,inset 0 0 0 1px #8885;
+ cursor:grab;
+ touch-action:none;
+ user-select:none;
+}
+.cbGrip:hover,.cbGrip:focus-visible,.cbGrip:active {background:var(--fg);color:var(--bg)}
+.cbGrip:active {cursor:grabbing}
+.cbGrip:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:800px) {
+ #cordStage .cbFrame {height:clamp(240px,38svh,360px)}
+ .cbSlots button:first-of-type {gap:5px;padding:4px;font-size:12px}
+ .cbSlots button:last-child {width:28px}
+}
+#cordStage:is(.large,:fullscreen):has(>.cordBackdrop) {
+ display:flex;
+ flex-direction:column;
+ overflow:auto;
+}
+#cordStage:is(.large,:fullscreen):has(>.cordBackdrop)>:is(.orbit,.cbFrame) {
+ flex:1 0 160px;
+ height:auto;
+}
+#cordStage:is(.large,:fullscreen) :is(.cordFoot,.cordBackdrop) {flex:none}
+#cordStage .cbFrame{position:relative}
+#cordStage .cbFrame>.ctPreview{position:absolute;inset:0;width:100%;height:100%;z-index:5}
+#cordStudio #cordStage .cbFrame .cbPhoto>.orbit[data-hanging]{height:calc(var(--cb-size) * 1.55)}
+#cordStage:not(.large,:fullscreen):has(details[open])>:is(.orbit,.cbFrame){height:clamp(264px,50svh,560px)}
+@media(max-width:800px),(max-height:650px){
+ #cordStudio #cordStage:not(.large,:fullscreen):has(details[open]){position:relative;top:0}
+}
+@media(max-height:650px){
+ #cordStudio #cordStage:not(.large,:fullscreen){position:relative;top:0}
+}
+#cordStage .cordBackdrop{padding:0 16px;font-size:14px}
+.cordBackdrop summary{min-height:44px}
+.cordBackdrop summary::before{display:none}
+.cordBackdrop summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.cordBackdrop[open] summary::after{transform:rotate(225deg)}
+.cordBackdrop summary span{font-size:12px;margin-right:8px}
+@media(min-width:801px){
+ #cordStage:not(.large,:fullscreen)> .orbit{height:clamp(360px,calc(100svh - 336px),680px)}
+}
+.cbDevices {
+ display:flex;
+ gap:4px;
+ padding:3px;
+ margin-bottom:10px;
+ background:var(--soft);
+ border-radius:9px;
+}
+.cbDevices button {
+ flex:1;
+ flex-wrap:wrap;
+ gap:2px 7px;
+ min-height:36px;
+ padding:5px;
+ border-radius:7px;
+ color:var(--dim);
+ font-size:13px;
+}
+.cbDevices button[aria-pressed=true] {
+ color:var(--fg);
+ background:var(--bg);
+ box-shadow:0 1px 4px #0002;
+}
+.cbDevices button:hover {color:var(--fg)}
+.cbDevices span {font-size:11px;white-space:nowrap}
+.cbPhoto {box-shadow:0 0 0 1px var(--line),0 4px 16px #0001}
+.cbPhoto>img {object-fit:cover;object-position:center top}
+.cbGrip {z-index:1}
+/* Leave enough room to edit a full control group below the pinned phone preview. */
+@media(max-width:600px){
+ #cordStudio #cordStage:not(.large,:fullscreen):not(:has(details[open])){
+  display:grid;grid-template-columns:42% 58%;align-items:stretch
+ }
+ #cordStudio #cordStage:not(.large,:fullscreen)>:is(.orbit,.cbFrame,.cordFoot){grid-column:1/-1}
+ #cordStudio #cordStage:not(.large,:fullscreen):not(:has(details[open]))>.orbit{height:clamp(214px,31svh,288px)}
+ #cordStage:not(:has(details[open]))>.cordBackdrop{border-left:1px solid var(--line);padding:0 8px}
+ #cordStage:not(:has(details[open]))>.cordBackdrop summary span{display:none}
+ #cordStage:not(:has(details[open]))>details summary{justify-content:center;font-size:13px;gap:8px;padding:0;min-height:44px}
+ #cordStage:not(:has(details[open]))>details summary:after{width:6px;height:6px}
+ #cordStudio .cordLayout aside :is(input,button,summary,select,#pace){scroll-margin-block-start:calc(clamp(214px,31svh,288px) + 168px)}
+}
+
+.cbTools,.cbZoom:not([hidden]) {display:flex;align-items:center;gap:4px}
+.cbTools {justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.cbTools button {
+ min-height:36px;
+ padding:0 10px;
+ border-radius:8px;
+ background:var(--soft);
+ color:var(--fg);
+ font-size:13px;
+}
+.cbToggle[aria-pressed=true] {background:var(--fg);color:var(--bg)}
+.cbZoom button {min-width:36px;font-size:18px}
+.cbZoom button:nth-child(2) {min-width:60px;font-size:12px;font-variant-numeric:tabular-nums}
+.cbTools button:disabled {opacity:.4}
+.cbTools button:enabled:hover {box-shadow:inset 0 0 0 1px var(--accent)}
+#cordStage .cbFrame {
+ background-image:radial-gradient(var(--line) 1px,transparent 1px);
+ background-size:14px 14px;
+ user-select:none;
+ overflow:clip;
+}
+.cbFrame.cbMagnified {cursor:grab;touch-action:none}
+.cbFrame.cbMagnified:active {cursor:grabbing}
+.cbPhoto {background:var(--bg)}
+.cbPhoto::after {
+ content:"";
+ position:absolute;
+ top:var(--cb-top);
+ left:var(--cb-left);
+ width:var(--cb-size);
+ height:calc(var(--cb-size) * 1.55);
+ box-sizing:border-box;
+ border:1px dashed var(--accent);
+ pointer-events:none;
+}
+.cbResize {
+ position:absolute;
+ z-index:2;
+ left:calc(var(--cb-left) + var(--cb-size));
+ top:calc(var(--cb-top) + var(--cb-size) * 1.55);
+ transform:translate(-100%,-100%);
+ width:28px;
+ height:28px;
+ border-radius:8px 0 0 0;
+ background:var(--bg);
+ color:var(--fg);
+ box-shadow:0 1px 6px #0003,inset 0 0 0 1px #8885;
+ cursor:ew-resize;
+ touch-action:none;
+ font-size:18px;
+}
+.cbResize.cbWest {left:var(--cb-left);transform:translateY(-100%) scaleX(-1)}
+.cbResize:is(:hover,:focus-visible,:active) {background:var(--fg);color:var(--bg)}
+.cbFrame:focus-visible,.cbResize:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.cbFrame:has(>.ctPreview) :is(.cbGrip,.cbResize) {visibility:hidden}
