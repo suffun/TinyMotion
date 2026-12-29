@@ -1,0 +1,797 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Hole</title>
+<style>
+body{margin:0;font:18px system-ui;background:white;color:#111}
+.dark body{background:#0a0a0a;color:#eee}
+main{min-height:100svh;display:grid;place-content:center;text-align:center}
+button{position:fixed;right:5%;top:5%;border:1px solid;border-radius:50%;background:transparent;color:inherit;width:54px;height:54px;font-size:28px;cursor:pointer}
+h1{font-size:clamp(30px,7vw,96px);letter-spacing:-.06em;margin:0}
+</style>
+<button aria-label="Dark theme">☾</button>
+<main><h1>Black Hole</h1><p>Tap the moon. Tap again to reverse.</p></main>
+<!-- MIT License
+
+Copyright (c) 2026 Vishal Kaithoju
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ -->
+<script type="module">
+// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+
+/**
+ * Attach a reversible theme transition to a button.
+ * @param {string | HTMLElement} target Button or CSS selector
+ * @param {import('./symbiote.js').SymbioteOptions} [options]
+ * @returns {{toggle: () => void, destroy: () => void}}
+ */
+function symbiote(target, options = {}) {
+  const button = typeof target === 'string' ? document.querySelector(target) : target
+  if (!(button instanceof HTMLElement))
+    throw new TypeError('Symbiote needs a button or a matching selector.')
+  const { duration, storageKey = 'symbiote-theme', darkClass = null } = options
+  if (duration !== undefined && (!Number.isFinite(duration) || duration < 0)) {
+    throw new RangeError('duration must be a non-negative number of milliseconds.')
+  }
+  if (darkClass !== null && (typeof darkClass !== 'string' || !darkClass || /\s/.test(darkClass))) {
+    throw new TypeError('darkClass must be a single class name.')
+  }
+  const root = document.documentElement
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const initial = root.dataset.theme === 'dark' || !!(darkClass && root.classList.contains(darkClass))
+  const originalPressed = button.getAttribute('aria-pressed')
+  const listeners = new AbortController()
+  const { signal } = listeners
+  let running = null
+  let graphicsLost = false
+
+  function apply(dark) {
+    root.dataset.theme = dark ? 'dark' : 'light'
+    if (darkClass) root.classList.toggle(darkClass, dark)
+    button.setAttribute('aria-pressed', String(dark))
+    options.onApply?.(dark)
+  }
+
+  function restore(value) {
+    const dark = value === 'dark' || (value !== 'light' && initial)
+    if (running) running.finish(dark)
+    else apply(dark)
+  }
+
+  if (storageKey) {
+    let saved
+    try {
+      saved = localStorage.getItem(storageKey)
+    } catch {}
+    restore(saved)
+    window.addEventListener(
+      'storage',
+      (event) => {
+        if (event.key !== storageKey && event.key !== null) return
+        if (event.storageArea === localStorage) restore(event.newValue)
+      },
+      { signal },
+    )
+  } else apply(initial)
+
+  // Keep switching available after a graphics reset.
+  function lost() {
+    graphicsLost = true
+    running?.finish()
+  }
+
+  function toggle() {
+    if (signal.aborted) return
+    const dark = running ? !running.dark : root.dataset.theme !== 'dark'
+    // Give immediate feedback, even if the sweep is still moving.
+    button.setAttribute('aria-pressed', String(dark))
+    if (storageKey) {
+      try {
+        localStorage.setItem(storageKey, dark ? 'dark' : 'light')
+      } catch {}
+    }
+    if (running) {
+      running.dark = dark
+      running.resetTimeout()
+      return
+    }
+    if (
+      duration === 0 ||
+      reduced.matches ||
+      document.hidden ||
+      graphicsLost ||
+      !window.Path2D ||
+      !window.CSS?.supports('mix-blend-mode', 'difference')
+    ) {
+      apply(dark)
+      return
+    }
+
+    const mobile = matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const ms = duration ?? (mobile ? (dark ? 1280 : 1140) : dark ? 1780 : 1620)
+    const rect = button.getBoundingClientRect()
+    const wash = layer('wash')
+    const ink = layer('ink')
+    const events = new AbortController()
+    const state = { dark, finish, resetTimeout }
+    running = state
+    let frame, timeout
+
+    function resetTimeout() {
+      clearTimeout(timeout)
+      timeout = setTimeout(finish, ms + 1000)
+    }
+
+    function finish(value = state.dark) {
+      if (running !== state) return
+      running = null
+      events.abort()
+      clearTimeout(timeout)
+      cancelAnimationFrame(frame)
+      wash.remove()
+      ink.remove()
+      wash.width = ink.width = 0
+      apply(value)
+    }
+
+    try {
+      const render = (options.createField ?? makeField)(
+        ink,
+        wash,
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        dark,
+        mobile,
+        options.createWash ?? makeWash,
+      )
+      if (!render) return finish()
+      document.body.append(wash, ink)
+      const settle = () => finish()
+      const passive = { signal: events.signal, passive: true }
+      for (const event of ['resize', 'scroll', 'pagehide'])
+        window.addEventListener(event, settle, passive)
+      document.addEventListener('visibilitychange', settle, passive)
+      reduced.addEventListener('change', settle, passive)
+      window.visualViewport?.addEventListener('resize', settle, passive)
+
+      // A second click changes direction without capturing a page or creating new canvases.
+      let previous = performance.now()
+      let progress = dark ? 0 : 1
+      function paint(now) {
+        if (running !== state) return
+        const elapsed = now - previous
+        if (elapsed > 250) return finish()
+        if (elapsed >= 15) {
+          previous = now
+          progress = clamp(progress + (state.dark ? elapsed : -elapsed) / ms)
+          if (progress === 0 || progress === 1) return finish()
+          try {
+            render(progress)
+          } catch {
+            return lost()
+          }
+        }
+        frame = requestAnimationFrame(paint)
+      }
+      resetTimeout()
+      frame = requestAnimationFrame(paint)
+    } catch {
+      lost()
+    }
+  }
+
+  function destroy() {
+    if (signal.aborted) return
+    listeners.abort()
+    running?.finish()
+    if (originalPressed === null) button.removeAttribute('aria-pressed')
+    else button.setAttribute('aria-pressed', originalPressed)
+  }
+
+  button.addEventListener('click', toggle, { signal })
+  for (const event of ['contextlost', 'webglcontextlost']) {
+    document.addEventListener(event, lost, { signal, capture: true })
+  }
+  return { toggle, destroy }
+}
+
+function layer(name) {
+  const canvas = document.createElement('canvas')
+  canvas.dataset.symbiote = name
+  canvas.setAttribute('aria-hidden', 'true')
+  Object.assign(canvas.style, {
+    position: 'fixed',
+    inset: '0',
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    pointerEvents: 'none',
+    zIndex: '2147483647',
+    margin: '0',
+    border: '0',
+    padding: '0',
+    background: 'transparent',
+    mixBlendMode: name === 'wash' ? 'difference' : 'normal',
+  })
+  return canvas
+}
+
+// Keep artwork in its original colors. Measure visible rectangles once per sweep.
+function makeWash(canvas, spreading, w, h) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.scale(canvas.width / w, canvas.height / h)
+  const holes = []
+  for (const el of document.querySelectorAll('img,video,canvas,[data-symbiote-ignore]')) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom <= 0 || r.top >= h || r.right <= 0 || r.left >= w) continue
+    holes.push([r.left, r.top, r.width, r.height])
+  }
+  return (boundary) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.save()
+    if (!spreading) boundary.rect(0, 0, w, h)
+    ctx.clip(boundary, 'evenodd')
+    ctx.fillStyle = spreading ? '#f5f5f5' : '#ffffff'
+    ctx.fillRect(0, 0, w, h)
+    for (const hole of holes) ctx.clearRect(...hole)
+    ctx.restore()
+  }
+}
+
+const { min, max, hypot, sin, cos, PI } = Math
+const tau = 2 * PI
+const clamp = (u) => max(0, min(1, u))
+function smooth(u) {
+  const s = clamp(u)
+  return s * s * (3 - 2 * s)
+}
+
+// Draw contours with a changing cross section instead of constant-width strokes.
+// Highlights follow the normals of the strand and break up around each bend.
+function ribbon(c, points, color, offset, thickness, closed = false) {
+  const count = points.length
+  const path = new Path2D()
+  for (const side of [1, -1]) {
+    for (let j = 0; j <= count; j++) {
+      const n = closed ? j % count : min(j, count - 1)
+      const p = points[side === 1 ? n : count - 1 - n]
+      const half = typeof thickness === 'number' ? thickness : thickness(p)
+      const d = p.r * (offset + side * half)
+      path.lineTo(p.x + p.nx * d, p.y + p.ny * d)
+    }
+  }
+  c.fillStyle = color
+  c.fill(path)
+}
+
+function coat(c, points, closed = false) {
+  // Round tight turns before offsetting the spine into two edges.
+  if (!closed) {
+    for (let pass = 0; pass < 2; pass++) {
+      let prev = points[0]
+      for (let i = 1; i < points.length - 1; i++) {
+        const p = points[i],
+          next = points[i + 1]
+        const x = (prev.x + 2 * p.x + next.x) / 4,
+          y = (prev.y + 2 * p.y + next.y) / 4
+        prev = p
+        points[i] = { ...p, x, y }
+      }
+    }
+  }
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]
+    const prev = points[i - 1] || (closed ? points.at(-1) : p)
+    const next = points[i + 1] || (closed ? points[0] : p)
+    const dx = next.x - prev.x,
+      dy = next.y - prev.y
+    const length = hypot(dx, dy) || 1
+    p.nx = -dy / length
+    p.ny = dx / length
+    const facing = 0.55 * p.nx + 0.83 * p.ny
+    p.light = smooth(0.57 + 0.48 * facing + 0.34 * sin(p.phase))
+    p.glint = smooth(2.8 * (p.light - 0.67) + 0.27 * cos(1.7 * p.phase))
+  }
+  // Paint a narrow contact shadow along the body, avoiding a full-screen blur.
+  c.save()
+  c.translate(0, 2)
+  ribbon(c, points, '#00091a14', 0, 1.2, closed)
+  ribbon(c, points, '#00091a1a', 0, 1.07, closed)
+  c.restore()
+  ribbon(c, points, '#040508', 0, 1, closed)
+  ribbon(c, points, '#11151d', -0.29, (p) => 0.31 * p.light, closed)
+  ribbon(c, points, '#28313e', -0.44, (p) => 0.16 * p.light, closed)
+  ribbon(c, points, '#627589', -0.49, (p) => 0.07 * p.glint, closed)
+  ribbon(c, points, '#c1d4e5', -0.51, (p) => 0.026 * p.glint * p.glint, closed)
+  ribbon(c, points, '#1b232e', 0.69, (p) => 0.14 * (1 - 0.8 * p.light), closed)
+  ribbon(c, points, '#8e9bae', 0.7, (p) => 0.032 * smooth(0.75 - p.light + 0.32 * cos(p.phase)), closed)
+}
+
+function makeField(canvas, wash, x, y, spreading, mobile, createWash) {
+  const root = document.documentElement
+  const w = root.clientWidth,
+    h = root.clientHeight
+  if (!w || !h) return null
+  const far = hypot(max(x, w - x), max(y, h - y))
+  const scale = min(mobile ? min(w, h) / 530 : 1.55, far / 1110)
+  // A bounded, CPU-backed drawing surface keeps ribbon tessellation off the GPU.
+  const dpr = min(1.25, devicePixelRatio, Math.sqrt((mobile ? 540000 : 1250000) / (w * h)))
+  canvas.width = wash.width = Math.ceil(w * dpr)
+  canvas.height = wash.height = Math.ceil(h * dpr)
+  const c = canvas.getContext('2d', { willReadFrequently: true })
+  const shade = createWash(wash, spreading, w, h)
+  if (!c || !shade) return null
+  c.scale(canvas.width / w, canvas.height / h)
+  const count = mobile ? 36 : 54
+  const arms = Array.from({ length: count }, (_, i) => {
+    const angle = (tau * (i + 0.31 * sin(i * 31))) / count
+    const seed = 3.71 * i
+    return {
+      angle,
+      seed,
+      dx: cos(angle),
+      dy: sin(angle),
+      length: 153 + 80 * sin(8.6 * i) + 46 * cos(i * 17),
+      size: 20 + 8 * cos(i * 5.6) + 5 * sin(i * 7.8),
+      speed: 17 + 4 * sin(i * 7),
+      side: i % 2 ? 1 : -1,
+    }
+  })
+  const segments = mobile ? 160 : 352
+  const trunkSteps = mobile ? 26 : 48,
+    forkSteps = mobile ? 12 : 22
+  const rootSteps = mobile ? 6 : 12
+  const angles = Array.from({ length: segments }, (_, i) => {
+    const a = (i * tau) / segments
+    return { a, dx: cos(a), dy: sin(a) }
+  })
+  return (t) => {
+    c.clearRect(0, 0, w, h)
+    const pulse = sin(PI * t)
+    const strength = scale * smooth(t * 3.8) * smooth((1 - t) * 4.4)
+    const radius = (far + 8) * (0.62 * t + 0.38 * smooth(t))
+    const wave = t * 7.5
+    function boundary(a) {
+      const folds =
+        44 * sin(5 * a + wave * 0.4) +
+        33 * cos(9 * a - wave * 0.36) +
+        20 * sin(16 * a + wave * 0.7) +
+        8 * cos(29 * a - wave) +
+        4 * sin(43 * a + wave)
+      return radius + folds * strength
+    }
+    const rim = []
+    const path = new Path2D()
+    for (const { a, dx, dy } of angles) {
+      const r = boundary(a)
+      const px = x + dx * r,
+        py = y + dy * r
+      const phase = 23 * a + wave
+      rim.push({ x: px, y: py, r: strength * (11 + 4 * sin(phase) + 3 * cos(7 * a - wave)), phase })
+      path.lineTo(px, py)
+    }
+    path.closePath()
+    shade(path, c)
+    if (strength < 0.01) return
+    coat(c, rim, true)
+
+    for (const { angle, seed, dx, dy, length, size, speed, side } of arms) {
+      const base = boundary(angle)
+      const bx = x + dx * base,
+        by = y + dy * base
+      if (bx < -90 * scale || bx > w + 90 * scale || by < -90 * scale || by > h + 90 * scale) continue
+      // The tip finds purchase, stretches out and waits while the root catches up.
+      // On release, adhesion holds each tip a little longer before it lets go.
+      const cycle = t * speed + seed
+      const grip = smooth(0.5 + 0.5 * sin(cycle))
+      const pull = spreading ? 1 : 0.88 + 0.34 * smooth(0.45 + 0.65 * sin(cycle - 1))
+      const reach = strength * (length * (0.74 + 0.32 * grip) + 14 * sin(cycle * 0.63)) * pull
+      const thickness = (size * strength * (0.91 - 0.24 * grip)) / Math.sqrt(pull)
+      const bend = 0.55 + 0.45 * pulse
+      // Sample along a trail fixed in page coordinates. As the root advances,
+      // the same bends travel down the body rather than sliding over the page.
+      function trail(distance) {
+        const k = distance / scale
+        return (
+          (25 * sin(k * 0.025 + seed) + 10 * cos(k * 0.049 + seed * 3) + 22 * sin(k * 0.014 - seed)) *
+          strength *
+          bend
+        )
+      }
+      const start = trail(base)
+      function center(u) {
+        const distance = base + reach * u
+        const offset =
+          trail(distance) -
+          start * (1 - smooth(u * 1.4)) +
+          strength * u * (11 * sin(cycle - 5 * u) + 18 * side * cos(cycle * 0.52 - 6 * u))
+        return { x: x + dx * distance - dy * offset, y: y + dy * distance + dx * offset }
+      }
+      const points = []
+      // A submerged root narrows into the dark surface behind the advancing rim.
+      for (let i = rootSteps; i > 0; i--) {
+        const v = i / rootSteps
+        const distance = base - 58 * strength * v
+        const offset = (trail(distance) - start) * 0.56
+        points.push({
+          x: x + distance * dx - offset * dy,
+          y: y + distance * dy + offset * dx,
+          r: thickness * (1 - smooth(v)),
+          phase: (distance / scale) * 0.064 - wave + seed,
+        })
+      }
+      for (let i = 0; i <= trunkSteps; i++) {
+        const u = i / trunkSteps
+        const phase = ((base + reach * u) / scale) * 0.064 - wave + seed
+        const taper = 0.72 * (1 - u) ** 2 + 0.28 * (1 - u) + 0.08
+        const bulge = (0.15 * sin(phase) + 0.09 * cos(phase * 1.86)) * smooth(u * 6)
+        const tip = 0.11 * grip * smooth((u - 0.84) * 9)
+        const r = thickness * (taper * (1 + bulge) + tip) * Math.sqrt(clamp((1 - u) * 18))
+        points.push({ ...center(u), r, phase })
+      }
+      // Smaller filaments split away from the trunk on their own rhythm.
+      const forks = length > (mobile ? 205 : 140) ? 2 : 1
+      for (let j = 0; j < forks; j++) {
+        const fork = []
+        const origin = j ? 0.53 : 0.25
+        const sign = j ? -side : side
+        const split = seed + j * 2 + wave * 1.43
+        const span = 0.53 + 0.2 * sin(split)
+        for (let i = 0; i <= forkSteps; i++) {
+          const u = i / forkSteps
+          const p = center(origin + u * span)
+          const spread = sign * strength * u * (49 + 22 * sin(split + 4 * u) + 13 * sin(seed - u * 9))
+          fork.push({
+            x: p.x - dy * spread,
+            y: p.y + dx * spread,
+            r: thickness * (j ? 0.16 : 0.25) * (1 - u) ** 1.25,
+            phase: split + u * 9,
+          })
+        }
+        coat(c, fork)
+      }
+      coat(c, points)
+    }
+  }
+}
+
+const root = document.documentElement;
+
+function attachTheme(button, updateIcon) {
+  return symbiote(button, {
+    storageKey: 'black-hole-demo',
+    darkClass: 'dark',
+    duration: 2350,
+    createField: blackHole,
+    createWash: portfolioWash,
+    onApply(dark) {
+      releaseGravity?.();
+      releaseGravity=null;
+      root.classList.remove('switching-theme');
+      updateIcon(dark);
+      // The initial page load already suppresses transitions until its first paint.
+      if (root.classList.contains('theme-instant')) return;
+      root.classList.add('theme-instant');
+      void root.offsetWidth;
+      root.classList.remove('theme-instant');
+    },
+  });
+}
+
+let releaseGravity;
+let diskTexture;
+function makeDisk(mobile) {
+  const clamp=n=>Math.max(0,Math.min(1,n));
+  const ease=n=>clamp(n)**2*(3-2*clamp(n));
+  const disk=document.createElement('canvas');
+  const density=mobile?64:90;
+  disk.width=density*8;
+  disk.height=density*4;
+  const dc=disk.getContext('2d');
+  const image=dc.createImageData(disk.width,disk.height);
+  const bell=v=>Math.exp(-v*v);
+  for(let i=0;i<disk.width;i++){
+    const u=i/density-4, side=Math.abs(u);
+    if(side>3.13)continue;
+    const arch=Math.sqrt(Math.max(0,1.27*1.27-u*u));
+    const beam=1.04-.54*Math.tanh(u*1.6);
+    const bow=.14+.25*bell(u/1.25);
+    const taper=ease((3.12-side)/2.12);
+    const thickness=.055+.095*bell(u/1.3);
+    const streaks=z=>.82+.14*Math.sin(z*13+u*2)+.09*Math.cos(z*37-u*4);
+    for(let j=0;j<disk.height;j++){
+      const v=j/density-2;
+      const r=Math.sqrt(u*u+v*v);
+      const high=(v+arch+.03)/thickness;
+      const low=(v-arch*.86)/(.58*thickness);
+      const lane=(v-bow)/(.048+.018*side);
+
+      // The far image disappears behind the shadow. Only foreground gas crosses it.
+      const outside=ease((r-.99)/.065);
+      const arc=outside*(bell(high)*streaks(high)+.38*bell(low)*streaks(low))*ease((1.43-side)/.25);
+      const gas=(bell(lane)*streaks(lane)+.1*bell(lane/2.6))*taper;
+      // A compressed second image hugs the photon ring on the receding side.
+      const image2=.28*bell((r-1.065)/.024)*ease((-v+.18)/.8);
+      const hot=beam*(arc+gas*1.22+image2)+(.34+.22*beam)*bell((r-1)/.018);
+      const bloom=outside*.12*bell((r-1.16)/.32)+.105*bell(lane/4)*taper;
+      const energy=hot+bloom;
+      const p=(j*disk.width+i)*4;
+      image.data[p]=255;
+      image.data[p+1]=112+145*clamp(energy*.71);
+      image.data[p+2]=48+191*clamp(energy*(.44+.08*beam));
+      image.data[p+3]=255*(1-Math.exp(-energy*2));
+    }
+  }
+  dc.putImageData(image,0,0);
+  return disk;
+}
+function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
+  const w=root.clientWidth,h=root.clientHeight;
+  const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2200000/(w*h)));
+  canvas.width=wash.width=Math.ceil(w*ratio);
+  canvas.height=wash.height=Math.ceil(h*ratio);
+  const ctx=canvas.getContext('2d');
+  let refracting=false;
+  const shade=createWash(wash,spreading,w,h);
+  if(!ctx || !shade) return null;
+  ctx.scale(canvas.width/w,canvas.height/h);
+  const far=Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
+  const tau=Math.PI*2;
+  const clamp=n=>Math.max(0,Math.min(1,n));
+  const ease=n=>clamp(n)**2*(3-2*clamp(n));
+  // Sample the live page through an inverse radial lens. The map is in
+  // viewport coordinates so the same distortion crosses text and images.
+  const layout=document.querySelector('main');
+  // Never filter the overlay canvases when an embed has no main landmark.
+  const target=layout&&layout!==document.body?layout:
+    [...document.body.children].find(el=>el.clientWidth>w*.6&&el.clientHeight>h*.3);
+  if(!target)return null;
+  const bounds=target.getBoundingClientRect();
+  const base=Math.min(mobile?41:68,Math.min(w,h)*.101);
+  const cx=w*.5,cy=h*.5;
+  const reach=Math.hypot(cx,cy);
+  // The same lens follows the falling core, then releases the new theme.
+  const spin=spreading?1:-1;
+  const size=2.18*far;
+  const map=document.createElement('canvas');
+  map.width=map.height=mobile?256:384;
+  const brush=map.getContext('2d');
+  const pixels=brush.createImageData(map.width,map.height);
+  for(let j=0;j<map.height;j++) for(let i=0;i<map.width;i++){
+    const a=((i+.5)/map.width-.5)*size,b=((j+.5)/map.height-.5)*size;
+    // feDisplacementMap looks up a source pixel for each output pixel.
+    // Sample inward to magnify the live type and bend it around the shadow.
+    const u=a/base,v=b/base,d2=u*u+v*v;
+    const pull=1.48/(.84+d2)*Math.max(0,1-d2/121)**2;
+    const twist=spin*pull*.57/(1+.25*d2);
+    const p=(j*map.width+i)*4;
+    pixels.data[p]=127.5-129*(u*pull-v*twist);
+    pixels.data[p+1]=127.5-129*(v*pull+u*twist);
+    pixels.data[p+3]=255;
+  }
+  brush.putImageData(pixels,0,0);
+  const ns='http://www.w3.org/2000/svg';
+  function svgTag(tag,attrs,parent){
+    const el=document.createElementNS(ns,tag);
+    for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    parent.append(el);
+    return el;
+  }
+  const svg=svgTag('svg',{width:0,height:0,'aria-hidden':'true'},document.body);
+  svg.style.position='fixed';
+  const region={x:-bounds.left,y:-bounds.top,width:w,height:h};
+  const filter=svgTag('filter',{...region,id:'gravity-lens',filterUnits:'userSpaceOnUse',
+    primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'},svg);
+  const field=svgTag('feImage',{width:size,height:size,href:map.toDataURL(),
+    preserveAspectRatio:'none',result:'lens'},filter);
+  const distort=svgTag('feDisplacementMap',{in:'SourceGraphic',in2:'lens',
+    xChannelSelector:'R',yChannelSelector:'G',scale:0},filter);
+  const saved=target.style.filter;
+  releaseGravity=()=>{target.style.filter=saved;svg.remove();};
+
+  // Bake the far-side arc, secondary image and near disk into one
+  // transparent texture. Vary heat and brightness across the orbit.
+  const disk=diskTexture ??= makeDisk(mobile);
+  const stars=Array.from({length:mobile?92:156},()=>[Math.random()*tau,Math.random(),Math.random()]);
+  return progress=>{
+    const t=spreading?progress:1-progress;
+    const onset=ease(t/(spreading ? .22:.14));
+    const drift=ease(t/(spreading ? .46:.38));
+    // Infall lingers at the horizon. The return ejects a faster wave of light.
+    const sweep=spreading?ease((t-.47)/.53):1-(1-ease((t-.39)/.61))**1.65;
+    const px=x+(cx-x)*drift+(y-cy)*spin*.18*Math.sin(drift*Math.PI);
+    const py=y+(cy-y)*drift-(x-cx)*spin*.18*Math.sin(drift*Math.PI);
+    const pull=onset*(1-ease((t-(spreading ? .48:.39))/.30));
+    const active=pull>.001;
+    if(active){
+      field.setAttribute('x',px-bounds.left-size/2);
+      field.setAttribute('y',py-bounds.top-size/2);
+      distort.setAttribute('scale',base*(spreading?1.86:1.58)*pull);
+    }
+    if(refracting!==active){
+      refracting=active;
+      target.style.filter=refracting?'url(#gravity-lens)':saved;
+    }
+    const edge=new Path2D();
+    const radius=sweep*(reach+24);
+    if(radius>0)edge.arc(px,py,radius,0,tau);
+    if(!spreading)edge.rect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);
+    shade(edge,ctx,refracting);
+    ctx.save();
+    ctx.translate(px,py);
+    const fade=1-ease((t-(spreading ? .49:.38))/.24);
+    const r=base*onset*(.54+.46*drift)*(spreading?1-.87*ease((t-.47)/.22):1+.65*ease((t-.35)/.28));
+    if(active){
+      const depth=base*6.4;
+      const sky=ctx.createRadialGradient(0,0,0,0,0,depth);
+      sky.addColorStop(0,'#03020aff');
+      sky.addColorStop(.22,'#090511ed');
+      sky.addColorStop(.52,'#11092183');
+      sky.addColorStop(1,'#19142800');
+      ctx.globalAlpha=pull;ctx.fillStyle=sky;
+      ctx.fillRect(-depth,-depth,depth*2,depth*2);
+      for(const [a,b,k] of stars){
+        const q=(b+2-spin*t*(.58+.65*k))%1;
+        const distance=base*(.94+(4+1.6*k)*q*q);
+        const angle=a+.78/(.16+q)+spin*t*.4;
+        const parallax=(k-.5)*.13*q;
+        ctx.strokeStyle=k>.7?'#ffcca0':'#e2e9ff';
+        ctx.globalAlpha=pull*Math.sin(q*Math.PI)*(.25+.74*k);
+        ctx.lineWidth=.4+k;
+        ctx.beginPath();
+        ctx.arc((cx-px)*parallax,(cy-py)*parallax,distance,angle,angle+.005+.18*(1-q)**5);
+        ctx.stroke();
+      }
+    }
+    if(radius>1){
+      const glow=ctx.createLinearGradient(-radius,0,radius,0);
+      glow.addColorStop(0,spreading?'#ff9b45':'#83ccff');glow.addColorStop(.37,'#fff6d7');glow.addColorStop(1,'#b39fff');
+      for(const [width,opacity] of [[54,.055],[19,.11],[6,.3],[1.7,.98]]){
+        ctx.strokeStyle=glow;ctx.lineWidth=width;
+        ctx.globalAlpha=opacity*ease(sweep*8)*(1-ease((t-.76)/.24));
+        ctx.beginPath();ctx.arc(0,0,radius,0,tau);ctx.stroke();
+      }
+    }
+    if(r>.1 && fade>0){
+      ctx.globalAlpha=fade*onset;
+      ctx.rotate(spin*(-.4+.18*t));
+      const shadow=ctx.createRadialGradient(0,0,0,0,0,2.1*r);
+      shadow.addColorStop(0,'#010103');
+      shadow.addColorStop(.47,'#010103');
+      shadow.addColorStop(.54,'#0b0909de');
+      shadow.addColorStop(.72,'#21181042');
+      shadow.addColorStop(1,'#17120d00');
+      ctx.fillStyle=shadow;
+      ctx.fillRect(-2.1*r,-2.1*r,4.2*r,4.2*r);
+      ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fillStyle="#020104";ctx.fill();
+      ctx.drawImage(disk,-4*r,-2*r,8*r,4*r);
+      ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<(mobile?32:56);i++){
+        const seed=i*.618034%1;
+        const u=(seed+3-spin*t*2.6)%1;
+        const orbit=r*(1.09+u*u*3.5);
+        const angle=i*2.4+spin*t*(7+seed*6)-5*u;
+        const span=.12+.28*(1-u);
+        const mid=angle+span*.5;
+        const side=Math.cos(mid)*orbit/r;
+        const near=Math.sin(mid)>0;
+        const exposure=near?1:ease((Math.abs(side)-1)/.55);
+        if(!exposure) continue;
+        ctx.beginPath();
+        ctx.ellipse(0,0,orbit,orbit*.17,0,angle,angle+span);
+        ctx.lineWidth=.5+seed*.8;
+        ctx.strokeStyle=i%4?'#ffb563':'#fff5cc';
+        ctx.globalAlpha=fade*onset*exposure*(.31-.12*Math.cos(mid))*Math.sin(u*Math.PI);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+}
+
+// Only invert the paper and typography. Photos, films and artwork keep their
+// original colors. Read layout once, before the animation starts.
+function portfolioWash(canvas, spreading, w, h) {
+  root.classList.add('switching-theme');
+  const nav = document.querySelector('.nav')?.getBoundingClientRect().bottom || 0;
+  const frame = document.querySelector('.page-frame')?.getBoundingClientRect();
+  const left = Math.max(0,frame?.left || 0);
+  const right = Math.min(w,frame?.right || w);
+  const width = right-left;
+  // Only the central column needs compositing. The outer margins and
+  // blue artwork can be painted directly alongside the moving strands.
+  canvas.style.left = left+'px';
+  canvas.style.width = width+'px';
+  canvas.width = Math.ceil(canvas.width*width/w);
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  if (!ctx) return null;
+  ctx.scale(canvas.width/width, canvas.height/h);
+  ctx.translate(-left,0);
+  const holes = [], panels = [];
+  const status = document.querySelector('.availability')?.getBoundingClientRect();
+  for (const el of document.querySelectorAll('.avatar,.work-media,.project-media :is(img,video),.design-image,.live-demo,.playground,.sketches canvas,.sheet,.shader-surface,.logo-tile img')) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= nav || r.top >= h || r.right <= 0 || r.left >= w) continue;
+    const top = Math.max(nav,r.top);
+    if (el.matches('.shader-surface')) {
+      const footer = el.matches('.footer-art');
+      const bottom = footer ? el.parentElement.querySelector('.footer-meta a')?.getBoundingClientRect().top ?? r.bottom : r.bottom;
+      if (bottom <= top) continue;
+      const image = document.createElement('canvas');
+      image.width = Math.round(r.width);
+      image.height = Math.round(r.height);
+      const paper = spreading ? '#0a0a0a' : '#ffffff';
+      const brush = image.getContext('2d',{willReadFrequently:true});
+      if (!brush) return null;
+      el.dispatchEvent(new CustomEvent('inkpreview',{detail:{brush,dark:spreading}}));
+      brush.globalCompositeOperation = 'destination-over';
+      brush.fillStyle = paper;
+      brush.fillRect(0,0,image.width,image.height);
+      brush.globalCompositeOperation = 'source-over';
+      const ratio = image.height/r.height;
+      const fade = brush.createLinearGradient(0,0,0,(bottom-r.top)*ratio);
+      fade.addColorStop(0,footer ? paper : paper+'00');
+      fade.addColorStop(footer ? .7 : .6,paper+'00');
+      fade.addColorStop(1,paper);
+      brush.fillStyle = fade;
+      brush.fillRect(0,0,image.width,image.height);
+      const crop = [0,(top-r.top)*ratio,image.width,(bottom-top)*ratio];
+      panels.push([image,...crop,r.left,top,r.width,bottom-top]);
+    } else {
+      holes.push([r.left,top,r.width,r.bottom-top]);
+    }
+  }
+  return (boundary, edge, refracting) => {
+    ctx.clearRect(0,0,w,h);
+    ctx.save();
+    if (!spreading) boundary.rect(0,0,w,h);
+    ctx.clip(boundary,'evenodd');
+    ctx.fillStyle = spreading ? '#f5f5f5' : '#ffffff';
+    ctx.fillRect(left,0,width,h);
+    for (const hole of holes) ctx.clearRect(...hole);
+    ctx.restore();
+    if (left || right<w || panels.length || status) {
+      edge.save();
+      edge.clip(boundary,'evenodd');
+      edge.fillStyle = spreading ? '#03040a' : '#f4f4f5';
+      edge.fillRect(0,0,left,h);
+      edge.fillRect(right,0,w-right,h);
+      for (const panel of panels) edge.drawImage(...panel);
+      if (!refracting && status && status.top >= nav) {
+        edge.fillStyle = spreading ? '#84bd93' : '#528662';
+        edge.beginPath();
+        edge.arc(status.left+3,status.top+status.height/2,3,0,2*Math.PI);
+        edge.fill();
+      }
+      edge.restore();
+    }
+  };
+}
+
+const toggleButton=document.querySelector('button');
+attachTheme(toggleButton,dark=>{toggleButton.textContent=dark?'☀':'☾'});
+</script>
+
+
+
