@@ -1,0 +1,77 @@
+.mixer{border-block:1px solid var(--line)}
+.mixer summary{font-size:15px;line-height:44px;cursor:pointer;font-weight:550}
+.mixer summary span{float:right;font-size:13px;color:var(--dim)}
+.mixBody,.mixTracks,.mixEdit{display:grid;gap:12px;min-width:0}
+.mixBody{padding:0 0 16px}
+.mixBody p{font:14px/1.45 Geist,sans-serif;color:var(--dim)}
+#cordStudio .mixBody label{font-size:14px}
+.mixBody select{max-width:178px;height:40px;padding:0 8px;color:var(--fg);background:var(--bg);border:1px solid var(--line)}
+.mixRail{position:relative;height:40px;margin:8px 12px 0}
+.mixRail:before,.mixRail i{content:"";position:absolute;inset:18px 0 auto;height:4px;background:var(--line)}
+.mixRail i{background:var(--accent)}
+.mixRail button{position:absolute;top:0;width:20px;height:40px;transform:translateX(-50%);touch-action:none;cursor:ew-resize}
+.mixRail button:after{content:"";position:absolute;width:12px;height:12px;background:var(--bg);border:2px solid var(--accent);border-radius:50%}
+.mixRail button:nth-child(3):after{transform:rotate(45deg);border-radius:2px;background:var(--accent)}
+.mixTimes,.mixRuler{font:12px "Geist Mono",monospace;color:var(--dim);display:flex;justify-content:space-between;white-space:pre}
+.mixTools,.mixDock{display:flex;gap:8px}
+.mixTools button,.mixDock button{flex:auto;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px}
+.mixTools button:first-child,.mixDock button:first-child{background:var(--accent);color:var(--bg)}
+.mixFocus{color:var(--accent);min-height:40px;font-weight:500}
+body.tmFocus{overflow:hidden}
+#cordStudio .cordLayout.focused{position:fixed;inset:0;z-index:300;display:block;background:var(--bg)}
+#cordStudio .focused #cordStage{position:absolute;inset:0;top:0;border:none;border-radius:0}
+#cordStudio .focused #cordStage>:is(.orbit,.cbFrame){height:100dvh;grid-column:1/-1}
+.focused #cordStage>:is(.cordFoot,details){display:none}
+.focused #cordStage>.orbit .orbitText{bottom:max(88px,11vh)}
+.focused aside{display:none!important}
+#cordStudio .focused.editing aside{display:flex!important;position:absolute;right:16px;top:16px;bottom:88px;width:min(340px,calc(100% - 32px));overflow:auto;background:var(--bg);z-index:5}
+.mixDock{position:absolute;z-index:6;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--bg);padding:8px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+@media(max-width:680px){
+ #cordStudio #cordStage .cordFoot{gap:8px}
+ #cordStage .cordFoot #cordName{display:none}
+ #cordStage .cordFoot .mixFocus{margin-left:auto;font-size:14px}
+ #cordStage .cordFoot #cordSite{font-size:13px}
+ #cordStage .cordFoot #cordTest{font-size:14px;padding-inline:8px}
+ .mixDock{gap:4px;padding:4px}
+ .mixDock button{min-height:44px}
+}
+#cordStudio .cordLayout.focused #cordStage:not(.large,:fullscreen):not(:has(details[open]))>.orbit{height:100dvh}
+#cordStudio .cordLayout.focused #cordStage .orbitText{bottom:max(94px,12svh)}
+#cordStudio .focused #cordStage{display:block}
+#cordStudio .focused .mixDock[hidden],.mixDock[hidden]{display:none}
+#cordStudio .mixer .mixTimes{white-space:pre-wrap}
+body.tmFocus .cordLayout.focused .mixDock{bottom:calc(16px + env(safe-area-inset-bottom))}
+#cordStudio:has(.cordTimeline[open]) .mixRail:after{content:"";position:absolute;pointer-events:none;left:var(--mixTime,0%);width:1px;top:2px;bottom:2px;background:var(--fg)}
+#cordStudio .mixRail button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#cordStudio .mixRail button{z-index:1}
+#cordStudio .mixRail button:nth-child(3){transform:translate(-50%,-7px)}
+#cordStudio .mixRail button:nth-child(3):before{content:"";height:9px;width:1px;background:var(--accent);position:absolute;top:20px}
+#cordStudio .mixRail button:is(:focus,:active){z-index:2}
+.mixDock [aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+ .mixTools button,.mixDock button,.mixRail button:after{transition:transform .16s ease-out,background-color .18s}
+ .mixTools button:active,.mixDock button:active{transform:scale(.96)}
+ .mixRail button:active:after{scale:1.18}
+ .focused.editing aside{animation:mixPanel .18s ease-out}
+ @keyframes mixPanel{from{opacity:0;translate:0 8px}}
+}
+.mixRail i{touch-action:none;cursor:grab}
+.mixRail i:before{content:"";position:absolute;inset:-12px 0}
+.mixRail i:active{cursor:grabbing}
+.mixRail i:is(:hover,:focus-visible){box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#cordStudio .mixClone{font-size:14px;min-height:40px;color:var(--accent);margin-left:auto}
+#cordStudio .mixEdit[hidden]{display:none}
+.mixTracks>div{min-width:0;border-top:1px solid var(--line);padding-top:10px}
+#cordStudio .mixBody select{width:100%;min-width:0;max-width:100%;border-radius:7px;text-overflow:ellipsis}
+#cordStudio .mixBody label:has(select){grid-template-columns:auto minmax(0,1fr)}
+#cordStudio .mixBody>label{grid-template-columns:minmax(0,1fr);gap:5px}
+#cordStudio .mixBody>label:has(select){grid-template-columns:minmax(0,1fr)}
+.mixRail{height:62px;margin-top:6px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.mixRail span{position:absolute;bottom:20px;height:40px;pointer-events:none;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 14%,transparent))}
+.mixRail:before,.mixRail i{top:40px}
+#cordStudio .mixRail button{top:22px;width:24px;display:grid;place-items:center}
+#cordStudio .mixRail button:nth-child(3){transform:translate(-50%,-18px)}
+#cordStudio .mixRail button:nth-child(3):before{height:18px}
+.mixRail i:focus-visible{outline:2px solid var(--fg);outline-offset:4px}
+.mixTracks>div:nth-child(2) .mixRail{--accent:color-mix(in srgb,var(--fg) 23%,#9293ff)}
+#cordStudio .mixer .mixTimes{font-size:clamp(10px,3vw,12px);white-space:normal;overflow-wrap:anywhere}
