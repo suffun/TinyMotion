@@ -1,0 +1,280 @@
+@media(max-width:1090px){
+ header #download{width:40px;padding:0}
+ header #download span{display:none}
+}
+@media(max-width:840px){header nav{gap:16px}}
+@media(max-width:740px){
+ header nav{width:100%;justify-content:space-between;gap:8px}
+ #cordSave span{display:none}
+ #cordSave{width:40px;padding:0}
+}
+@media(max-width:390px){header nav a{font-size:13px}}
+#cordGallery{max-width:1240px;margin:auto}
+#cordGallery h1{font-size:clamp(36px,4vw,56px);font-weight:510;letter-spacing:-.05em}
+#cordGallery>p{max-width:52ch;font-size:17px;line-height:1.5;margin:12px 0 32px}
+#cordCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cordArt{position:relative;aspect-ratio:1.55;border-radius:8px;overflow:hidden;background:#100e19}
+.cordArt>div,.cordArt .orbit,.cordArt>button{position:absolute;inset:0;width:100%;height:100%}
+.cordArt .orbitText{display:none}
+.cordArt>button{inset:auto 8px 8px auto;width:auto;height:auto}
+.cordArt{border:1px solid var(--line)}
+.cordArt>button span,.cordActions>*{display:inline-flex;align-items:center;gap:8px;font-size:15px;min-height:44px;font-weight:500}
+.cordArt>button span{min-height:40px;padding:0 12px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.cordArt>button:focus-visible{outline-offset:-4px}
+.cordArt>button:is(:hover,:focus-visible) span{background:var(--fg);color:var(--bg)}
+.cordMeta,.cordHead,.cordActions,.cordFoot{display:flex;align-items:center;justify-content:space-between}
+.cordMeta{margin:12px 0 4px}
+.cordMeta h2,.cordHead h2{font-size:20px;font-weight:550;letter-spacing:-.035em}
+.cordMeta span,.cordFoot span{font:13px "Geist Mono",monospace;color:var(--dim)}
+.cordActions{justify-content:flex-start;gap:24px}
+.cordActions a,.cordHead button{color:var(--accent)}
+.cordActions button{color:var(--dim)}
+.cordActions>*:hover,.cordHead button:hover{text-decoration:underline;text-underline-offset:4px}
+#cordStudio .toolbar{align-items:center;margin-bottom:24px;gap:8px}
+#cordStudio .back{margin:0;font-weight:500}
+.cordLayout{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:24px;align-items:start}
+#cordStage,.cordLayout aside{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#cordStage{position:sticky;top:16px}
+#cordStage .orbit{height:clamp(436px,62svh,660px);container-type:inline-size}
+#cordStage h1{font-size:clamp(28px,7.4cqw,60px);margin:8px 0 12px}
+#cordStage p{font-size:clamp(14px,2.1cqw,16px)}
+.cordFoot{padding:8px 12px;gap:16px;border-top:1px solid var(--line)}
+#cordFull{margin-left:auto}
+#cordStage:is(.large,:fullscreen){position:fixed;inset:0;z-index:20;background:var(--bg);border:none;border-radius:0}
+#cordStage:is(.large,:fullscreen) .orbit{height:calc(100dvh - 60px)}
+#cordStage p{color:inherit}
+#cordStudio aside{display:flex;flex-direction:column;padding:16px 24px 20px;gap:16px}
+.cordHead button{min-height:36px;font-size:14px;font-weight:500}
+.cordTabs{display:flex;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
+.cordTabs button{flex:1;min-height:40px;color:var(--dim);font-size:14px;font-weight:500;border-radius:8px}
+.cordTabs [aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+#cordMotion,#cordColor{display:grid;gap:12px}
+#cordMotion h3{font-size:16px;font-weight:550;border-top:1px solid var(--line);padding-top:16px}
+#cordMotion p{font-size:14px;line-height:1.45}
+#cordStudio label{display:grid;grid-template-columns:1fr auto;font-weight:500;font-size:15px;align-items:center}
+#cordStudio output{color:var(--accent);font:14px "Geist Mono",monospace}
+#cordStudio input[type=range]{width:100%;grid-column:1/-1;margin:0;height:32px;appearance:none;cursor:pointer;accent-color:var(--accent);background:linear-gradient(to right,var(--accent) var(--level),var(--line) var(--level)) center/100% 4px no-repeat}
+#cordStudio input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border:3px solid var(--accent);background:var(--bg);border-radius:50%}
+#cordStudio .cordSwatch{grid-template-columns:1fr auto 40px;gap:8px}
+.cordSwatch input{cursor:pointer;width:40px;height:40px;background:none;border:1px solid var(--line);padding:4px;border-radius:8px}
+.cordSwatch input::-webkit-color-swatch-wrapper{padding:0}
+.cordSwatch input::-webkit-color-swatch{border:0;border-radius:4px}
+@media(max-width:1000px){#cordCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.cordLayout{grid-template-columns:minmax(0,1fr) 300px;gap:16px}}
+@media(max-width:800px){.cordLayout{grid-template-columns:1fr}#cordStage{position:relative;top:0}#cordStage .orbit{height:400px}#cordStudio .toolbar{margin-bottom:16px}}
+@media(max-width:600px){#cordCards{grid-template-columns:1fr}#cordStudio .toolbar .row{gap:8px}#cordStudio .back{font-size:14px}#cordCopy{padding:0 10px;font-size:14px}#cord{padding-top:20px}#cordStudio aside{padding:16px}}
+
+@media(max-width:800px) and (min-height:690px){
+ #cordStage{position:sticky;top:0;z-index:3;background:var(--bg)}
+ #cordStage:not(.large,:fullscreen) .orbit{height:clamp(290px,41svh,384px)}
+ #cordStage:not(.large,:fullscreen) .orbitText{bottom:5%}
+ #cordStage:not(.large,:fullscreen) .orbitText .phase{display:none}
+ #cordStudio input{scroll-margin-top:calc(41svh + 80px)}
+}
+#cord{scroll-margin-top:var(--header-height,65px)}
+.cordBrowse,#cordFilters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cordBrowse{justify-content:space-between;margin-bottom:24px}
+#cordFilters button{font-size:14px;font-weight:500;padding:0 16px;min-height:40px;border-radius:8px;border:1px solid var(--line);transition:background-color .18s,color .18s}
+#cordFilters button:hover{background:var(--soft)}
+#cordFilters button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#cordCount{font:13px "Geist Mono",monospace;color:var(--dim)}
+.cordMeta{gap:8px;flex-wrap:wrap}
+@media(max-width:610px){
+ #cordFilters{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #cordFilters button{padding:0 4px}
+ #cordCount{position:absolute;clip-path:inset(50%)}
+ #cordGallery>p{margin-bottom:16px;font-size:16px}
+ .cordBrowse{margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){#cordFilters button{transition:none}}
+
+/* A working installation on the homepage */
+.hero{position:relative}
+.expanded-preview #hanging{display:none}
+#hanging{position:absolute;z-index:5;top:0;right:5%;width:clamp(136px,13vw,192px);pointer-events:none}
+#liveCord .orbit{width:100%;aspect-ratio:1/1.55;background:transparent;pointer-events:none}
+#liveCord .sky,#liveCord .orbitText{display:none}
+#liveCord .handle{pointer-events:auto}
+#pullHint{position:absolute;right:80%;top:46%;display:flex;align-items:center;gap:4px;white-space:nowrap;min-height:44px;font-size:15px;font-weight:500;color:var(--accent);pointer-events:auto}
+#pullHint svg{translate:0 -6px}
+#hanging:has([data-pulling]) #pullHint{opacity:0}
+#browseCords span{font:13px 'Geist Mono',monospace;background:var(--soft);padding:4px 8px;border-radius:8px}
+#cordSite{font-size:15px;font-weight:530;color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
+#cordName{margin-left:auto}
+#cordFull{margin-left:0}
+#cordGallery>p{max-width:64ch;font-size:16px;margin:8px 0 16px}
+#cordGallery h1{font-size:clamp(36px,3.5vw,48px)}
+#cordGallery .cordBrowse{margin-bottom:16px}
+#cordGallery .cordArt{aspect-ratio:1.5}
+#cordCards{gap:16px 24px}
+#cordStage .orbitText h1{font-size:clamp(26px,6cqw,48px)}
+#cordStage .orbitText .phase{display:none}
+#cordStage .orbit{height:clamp(440px,66svh,720px)}
+#cordStage .orbitText{bottom:7%}
+#cordStage .orbitText p{font-size:16px}
+#cordStage .orbitText h1{letter-spacing:-.04em}
+#cordStudio aside{padding:16px 20px;gap:12px}
+#cordStudio aside label{font-size:15px;gap:0 8px}
+#cordStudio aside output{background:var(--soft);padding:4px 8px;min-width:64px;text-align:center;border-radius:8px;color:var(--fg);font-size:13px}
+#cordStudio #cordMotion,#cordStudio #cordColor{gap:8px}
+#cordStudio :is(#cordMotion,#cordColor) h3{padding-top:12px;margin:4px 0 0;font-weight:550;font-size:16px;border-top:1px solid var(--line)}
+#cordStudio #cordMotion p{font-size:14px;color:var(--dim);line-height:1.4}
+#cordStudio .cordTabs button{height:40px;font-size:15px;font-weight:500}
+#cordStudio .cordTabs [aria-pressed=true]{color:var(--accent)}
+#cordStudio input[type=range]{height:36px;cursor:ew-resize;background-size:100% 3px}
+#cordStudio input[type=range]::-webkit-slider-thumb{width:18px;height:18px;background:var(--bg);border:2px solid var(--accent);box-shadow:0 1px 3px #0002}
+#cordStudio input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--bg);border:2px solid var(--accent);border-radius:50%}
+#cordStudio .cordRange:focus-within output,#cordStudio .cordRange:hover output{color:var(--accent)}
+#cordStudio .cordSwatch{min-height:44px}
+#cordStudio .cordSwatch input[type=color]{height:36px;width:40px;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--bg);cursor:pointer}
+#cordStudio .cordSwatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#cordStudio .cordSwatch input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
+#cordExport{margin:auto;background:var(--bg);color:var(--fg);padding:24px;width:min(480px,92vw);border:1px solid var(--line);border-radius:8px}
+#cordExport::backdrop{background:#09091480}
+#cordExport .cordTabs{margin-top:12px}
+#cordExport p{margin:16px 0;font:15px/1.5 Geist,sans-serif;color:var(--dim)}
+#cordExport pre{font:13px/1.6 'Geist Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--soft);color:var(--fg);border-radius:8px}
+#cordExport .row{justify-content:flex-end;gap:8px}
+#cordSite:hover{text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ #pullHint,#pullHint svg,.cordArt>button span,.cordTabs button,.cordActions svg,#cordStudio .btn,#cordStudio output,.first-actions a{transition:transform .24s cubic-bezier(.22,.8,.3,1),opacity .2s,background-color .2s,color .2s}
+ #cordStudio input[type=range]::-webkit-slider-thumb{transition:box-shadow .2s,transform .2s}
+ #cordStudio input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 10%,transparent)}
+ #cordStudio input[type=range]:active::-webkit-slider-thumb{transform:scale(1.13)}
+ .cordActions a:hover svg,#pullHint:hover svg{transform:translateY(-2px)}
+ #cordStudio .btn:active,.cordArt>button:active span{transform:scale(.97)}
+ #cordExport[open],#cordMotion:not([hidden]),#cordColor:not([hidden]){animation:cordReveal .22s ease-out}
+ @keyframes cordReveal{from{opacity:0;transform:translateY(5px)}}
+}
+@media(max-width:1100px){
+ #pullHint{right:50%;transform:translateX(50%);top:56%;font-size:14px}
+ #pullHint svg{display:none}
+ #hanging{right:2%}
+}
+@media(max-width:740px){
+ #hanging{width:clamp(106px,25vw,136px);right:0}
+ #home .hero .welcome{text-align:left;padding:24px clamp(104px,26vw,148px) 8px 20px}
+ #home .hero .welcome h1{font-size:clamp(26px,6.6vw,34px);line-height:1.12;letter-spacing:-.035em;margin:0;max-width:20ch;text-wrap:balance}
+ #home .hero .welcome p{font-size:15px;line-height:1.45;text-wrap:pretty;margin:12px 0 0}
+ #home .first-actions{display:grid;grid-template-columns:auto auto;gap:4px 24px;padding-bottom:16px}
+ #home .first-actions #theme{grid-column:1/-1;justify-content:center}
+ #home .first-actions a{gap:8px;min-height:44px}
+ #cordGallery>p{line-height:1.45}
+ #cordFilters button,#cordStudio .cordTabs button,#cordStudio .btn,.cordArt>button span{min-height:44px}
+ #cordStage:not(.large,:fullscreen) .orbit{height:clamp(252px,39svh,356px)}
+ #cordStage:not(.large,:fullscreen) .orbitText{bottom:16px}
+ #cordStage:not(.large,:fullscreen) .orbitText h1{margin-bottom:6px}
+ #cordStage .orbitText p{font-size:14px}
+ #cordStage .cordFoot{padding:6px 8px;gap:12px}
+ #cordName{display:none}
+ #cordFull{margin-left:auto}
+ #cordStudio aside,#cordExport{padding:16px}
+ #cordStudio input[type=range]{height:40px}
+ #cordStudio input[type=range]::-webkit-slider-thumb{width:21px;height:21px}
+ #cordStudio .toolbar .back{font-size:15px}
+ #cordExport .row .btn{padding:0 12px}
+}
+#cordStudio .cordSwatch{display:grid;align-items:center;grid-template-columns:1fr 88px 40px;gap:8px;font-size:15px;font-weight:500}
+#cordStudio .cordSwatch .hexValue{width:88px;padding:8px 4px;background:var(--soft);color:var(--fg);border:1px solid transparent;text-align:center;font:14px 'Geist Mono',monospace;border-radius:8px}
+#cordStudio .cordSwatch .hexValue:focus{border-color:var(--accent)}
+#liveCord .disk,.cordArt .orbit .disk,#cordStage .disk{filter:drop-shadow(0 5px 5px #16102e1a)}
+#liveCord .disk{filter:drop-shadow(0 6px 4px #19163520)}
+.orbit[data-ready] .handle{cursor:grabbing}
+@media(prefers-reduced-motion:no-preference){
+ .orbit .disk{transition:translate .22s}
+ .orbit[data-ready] .disk{translate:0 2px}
+ #cordStage .orbitText p{transition:color .2s}
+}
+#home[tabindex="-1"]:focus,#cord[tabindex="-1"]:focus{outline:none}
+#cordStudio .cordSwatch .hexValue:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Saved designs and live controls */
+#savedDialog{width:min(440px,92vw);padding:24px;border:1px solid var(--line);border-radius:8px;margin:auto;background:var(--bg);color:var(--fg)}
+#savedDialog::backdrop{background:#09091485}
+#savedDialog form,#savedEntries>div,:is(#feel,#cordScale){display:flex;align-items:center;gap:8px}
+#savedDialog form{margin:16px 0}
+#savedDialog input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;background:var(--bg);height:44px;padding:0 12px}
+#savedState{font-size:14px;color:var(--dim);line-height:1.5}
+#savedEntries>div{border-top:1px solid var(--line);margin-top:8px}
+#savedEntries button:first-child{flex:1;text-align:left;color:var(--accent);min-height:48px;overflow-wrap:anywhere}
+#savedEntries .icon:hover{color:#d64446}
+:is(#feel,#cordScale){gap:8px;margin:4px 0 8px}
+:is(#feel,#cordScale) button{flex:1;height:40px;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:8px}
+:is(#feel,#cordScale) [aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent)}
+:is(#feel,#cordScale) button:hover{color:var(--accent)}
+.favorite{height:44px;width:44px;display:grid;place-items:center;margin-left:auto;color:var(--dim);border-radius:8px}
+.favorite[aria-pressed=true] svg{fill:currentColor}
+.favorite[aria-pressed=true],.favorite:hover{color:var(--accent)}
+.favorite svg{transition:transform .22s ease}
+.favorite:hover svg{transform:scale(1.12)}
+.favorite:active svg{transform:scale(.85)}
+#cordEmpty{padding:32px 0;color:var(--dim)}
+#cordStage .orbit[data-ready] p{color:inherit;font-weight:600}
+#cordStudio #cordMotion{gap:4px}
+#cordStudio #cordMotion h3{margin:6px 0;padding-top:10px}
+#cordStudio #cordMotion input{height:32px}
+@media(max-width:820px){
+ #cordStudio .toolbar .row{gap:6px}
+ #cordStudio .toolbar .btn,#studio .toolbar #effectPresets{padding:0 10px;font-size:14px}
+ #cordShare span{display:none}
+ #cordShare,#cordSave{min-width:40px}
+ #cordStudio #cordMotion input{height:40px}
+ #cordStudio .cordSwatch span{line-height:1.25}
+ #cordGallery h1{font-size:36px;line-height:1.1}
+}
+@media(max-width:680px){
+ #cordStudio>.toolbar,#studio>.toolbar:first-child{flex-wrap:wrap;align-items:center;gap:8px}
+ #cordStudio .toolbar .row,#studio>.toolbar:first-child .row{width:100%;display:flex;justify-content:space-between}
+ #cordStudio>.toolbar .back{min-height:36px;display:flex;align-items:center}
+ #cordStudio .toolbar #cordShare span{display:inline}
+ #cordStudio .toolbar #cordShare i{display:none}
+ #cordStudio .toolbar .btn:not(#cordSave){flex:auto}
+ #cordStudio #cordCopy{gap:4px}
+ #cordGallery #cordFilters{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 0;scroll-snap-type:x proximity}
+ #cordFilters button{flex:none;scroll-snap-align:start;padding:0 14px;min-height:44px}
+ #cordFilters button:focus-visible{outline-offset:-3px}
+ #cordGallery>p{margin-bottom:8px}
+ #cordGallery .cordBrowse{margin-bottom:8px}
+ #cordStudio #cordStage:not(.large,:fullscreen) .orbit{height:clamp(244px,36svh,320px)}
+ #cordStage .orbitText p{line-height:1.35}
+ #cordStudio .cordFoot{gap:12px}
+ #cordStudio #cordSite{font-size:14px}
+ #savedDialog{padding:16px}
+ :is(#feel,#cordScale) button,#studio #effectPresets{height:44px}
+ #library .list .card-buttons{gap:0 6px}
+ #library .list .favorite{width:36px}
+}
+#timingLine{position:absolute;inset:auto 0 0;height:3px;transform:scaleX(0);transform-origin:left;background:var(--accent);pointer-events:none}
+@media(max-width:680px){
+ #cordGallery #cordFilters{display:grid;grid-template-columns:repeat(12,1fr);overflow:visible;gap:6px}
+ #cordGallery #cordFilters button{grid-column:span 3;padding:0 2px;font-size:13px;letter-spacing:-.01em}
+ #cordGallery #cordFilters button:nth-child(n+5){grid-column:span 4}
+ #cordStudio #cordMotion input{height:44px}
+ #cordGallery .cordMeta h2{font-size:19px}
+ #cordStudio .cordFoot button{min-height:44px}
+ #cordStudio .toolbar .btn{white-space:nowrap}
+ #cordStudio #cordCopy{padding:0 8px}
+ #cordStage .orbitText h1{font-size:clamp(24px,7.6vw,32px);letter-spacing:-.035em}
+ #home .welcome p{max-width:30ch}
+}
+
+#cordSizing span{font-size:14px;font-weight:500}
+#cordSizing #cordScale{margin:8px 0 0}
+#cordScale button{transition:color .18s,background-color .18s,border-color .18s}
+@media(prefers-reduced-motion:reduce){#cordScale button{transition:none}}
+#cordSearch,.cordSetting select{color:var(--fg,inherit);background:transparent;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;min-height:40px;padding:8px 12px}
+#cordSearch{width:280px;max-width:100%}
+#cordSearch::placeholder{color:var(--dim)}
+.cordSetting,.cordHistory{display:flex;gap:12px;align-items:center}
+.cordHistory button:disabled{color:var(--dim);opacity:.6;text-decoration:none;cursor:default}
+.cordSetting{font-size:14px;min-height:44px;margin-block:8px}
+.cordSetting select,#cordRate{margin-left:auto}
+.cordSetting input{accent-color:var(--accent);width:18px;height:18px}
+#cordRate{color:var(--dim);font:13px "Geist Mono",monospace}
+@media(max-width:600px){#cordSearch{flex:1;min-width:0}.cordHistory{gap:8px}#cordStudio .cordHead button{min-height:44px}}
+#collectionFilter{height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--fg);padding-inline:12px;font-size:14px}
+#cordGallery .cordQuery{flex-basis:465px;gap:8px}
+#cordGallery .cordQuery #cordSearch{max-width:none}
+.anchorReset{color:var(--accent);min-height:44px;font-size:14px}
+@media(max-width:1120px){#cordGallery .cordQuery{flex-basis:100%}}
+@media(max-width:640px){#cordGallery .cordQuery{display:grid;grid-template-columns:1fr auto}#cordGallery .cordQuery #cordSearch{grid-column:1/-1;grid-row:2;width:100%}}
