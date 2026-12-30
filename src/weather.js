@@ -266,7 +266,7 @@ function waterScene(){
     }
     highlight('M-45 17 Q-44 -6 -5 -47 Q-23 -16 -29 1Z M-46 22 L-30 6 Q-35 25 -39 35Z','#fff','#e9ffff99','#aefeff00')
     highlight('M-39 43 Q-3 78 47 22 Q21 89 -39 43Z M14 -39 Q62 8 46 30 Q47 1 14 -39Z','#fff0','#8ffaff66','#fffffff0')
-    const glint=phase*.72+slosh
+    const glint=phase*.72+slosh+lag*.52+.14*sin(phase*2.3)
     c.save();c.clip(drop)
     const lens=c.createRadialGradient(-13+9*sin(glint),12,26,0,19,55)
     c.fillStyle=ramp(lens,'#ffffff00','#06285822','#05387480','#baffffc9')
@@ -409,6 +409,11 @@ function frostScene(){
       // Alternate hinged blades fold against the bezel as the clock winds.
       c.save();c.translate(0,-49)
       c.rotate((i%2?1:-1)*(.59*pull+.77*snap+.18*bloom));c.translate(0,49)
+      const flash=Math.max(0,cos(i*PI/6-wind*3-t*.68))**26
+      if(flash>.05){
+        c.beginPath();c.moveTo(-3,-44);c.lineTo(0,-74);c.lineTo(3,-41)
+        c.strokeStyle='rgba(224,251,255,'+flash*.86+')';c.lineWidth=1.3;c.stroke()
+      }
       ice(c,i%2?63+4*kick+2*sin(t+i*PI/3+wind*2)+9*pull+8*bloom:77+6*pull+6*bloom,accent);c.restore()
       c.rotate(PI/6)
     }

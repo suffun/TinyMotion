@@ -520,7 +520,17 @@ function makeFinish(c,settings){
   Silk:[1.45,.855,1.15],Steel:[.52,.73,2.4],Brass:[.62,.78,1.85],
   Rope:[.86,.765,1.6],Elastic:[1.18,.89,3.65],Neon:[1,.82,2.75]
  }[material]
- return {gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
+ // Resting impulse follows each handle's gesture and suspension material.
+ const idleBeat={
+  mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
+  water:[3.7,.052,.16],eye:[4.4,.03,0],galaxy:[4.1,.085,-.04],spider:[5.2,.04,.12],
+  frost:[5,.024,.03],magnetic:[4.7,.07,-.08],butterfly:[2.6,.135,-.18],glitch:[6,.03,.04],
+  bubble:[2.9,.115,-.2],gravity:[5,.05,-.17],candle:[4.3,.066,.01],dna:[3.6,.077,-.06],
+  whale:[3.2,.13,-.12],ferrofluid:[4.1,.045,-.09],eclipse:[6.8,.033,0],edison:[7,.03,.014],
+  bioluminescence:[2.8,.075,-.16],hourglass:[6.5,.026,.03],feather:[2.5,.18,-.09],
+  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],prism:[5.1,.052,.01],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
+ }[id]
+ return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
 }
 
 function choreography(id,w,h,x,y,reverse,opt){
@@ -1057,7 +1067,7 @@ function mountCord(main,onSwitch,config,mini=false){
  let from=blend,to=blend,energy=0,elapsed=1,orbitTime=0,pull=0
  let angularV=0,angle=0,diskTilt=-.16,tiltVelocity=0
  const points=Array.from({length:9},(_,i)=>({x:120,y:lerp(8,152*opt.length,i/8)}))
- const mouse={down:false,x:120,y:152}
+ const mouse={down:false,x:120,y:152,progress:0,ready:false}
  const end=points[8],threshold=48
  let rest=152*opt.length
  let vx=0,vy=0,activeId=null,dx=0,dy=0,distance=0
@@ -1094,11 +1104,17 @@ function chime(){
  tone.connect(volume).connect(audio.destination)
  tone.start(start);tone.stop(start+tail+.01)
 }
+// Preserve the grab offset when catching a moving pendant. As the user
+// pulls, tension gradually transfers control from the pendulum to the hand.
+let catchX=0,catchY=0
 function step(){
  const oldX=end.x,oldY=end.y
  if(mouse.down){
   const give=clamp(Math.sqrt(finish.mass*opt.elasticity),.75,1.75)
-  end.x+=(mouse.x-end.x)*.42/give;end.y+=(mouse.y-end.y)*.52/give
+  const response=clamp(Math.sqrt(finish.stiffness)/give,.45,1.7)
+  const grip=1-mouse.progress
+  end.x+=(mouse.x+catchX*grip-end.x)*(1-Math.pow(.58,response))
+  end.y+=(mouse.y+catchY*grip-end.y)*(1-Math.pow(.48,response))
   vx=.75*vx+.25*(end.x-oldX);vy=.75*vy+.25*(end.y-oldY)
  }else{
   // The hanging mass traces an arc. Stretch and sideways swing settle at different rates.
@@ -1106,11 +1122,14 @@ function step(){
   // Resolve velocity along and across the line. Recoil dies away before the swing.
   const nx=(end.x-120)/radius,ny=end.y/radius
   const mass=finish.mass*Math.sqrt(opt.size)
-  const spring=.014*opt.spring*finish.stiffness/(mass*(opt.elasticity||1))
+  const extension=clamp((radius-rest)/Math.max(1,threshold),0,1.2)
+  const stiffening=finish.material==='Elastic'?.38:finish.material==='Silk'?.09:.18
+  const spring=.014*opt.spring*finish.stiffness*(1+stiffening*extension**2)/(mass*(opt.elasticity||1))
   const radial=vx*nx+vy*ny
   const gravity=.46*(opt.gravity||1)
   const force=Math.max(0,gravity+(radius-rest)*spring+radial*(1.15-.16*(opt.elasticity||1))*Math.sqrt(spring)*opt.damping*finish.loss)
-  const drag=Math.exp(-.022*finish.loss*opt.damping/Math.sqrt(mass))
+  const air=.0014*Math.abs(vx*ny-vy*nx)*opt.size
+  const drag=Math.exp(-(.022*finish.loss*opt.damping+air)/Math.sqrt(mass))
   vx=(vx-nx*force)*drag
   vy=(vy+gravity-ny*force)*drag
   end.x+=clamp(vx,-6,6);end.y+=clamp(vy,-7,7)
@@ -1291,16 +1310,17 @@ function render(now){
  }
  handle.style.transform='translate('+(p.x-handleSize/2)+'px,'+(p.y-handleSize/2)+'px)'
  idle=mouse.down||elapsed<1?0:idle+dt
- if(!reduced.matches&&idle<(opt.art==='hourglass'&&elapsed===1&&swung?9:mini&&!hanging?1.4:4.5))schedule()
+ const settling=!mini&&(Math.abs(vx)+Math.abs(vy)>.09||Math.abs(angularV)>.001)
+ if(!reduced.matches&&idle<(settling?7:opt.art==='hourglass'&&elapsed===1&&swung?9:mini&&!hanging?1.4:4.5))schedule()
  else if(!reduced.matches&&(!mini||hanging)&&!opt.quality&&!economy){
   // Let the renderer sleep between small movements of the hanging weight.
-  const living=['butterfly','whale','bioluminescence','dragon','feather'].includes(opt.art)
+  const [pause,sway,lift]=finish.idleBeat
   wake=setTimeout(()=>{
    if(destroyed||!visible||document.hidden||reduced.matches||mouse.down)return
-   vx=(living?.135:.055)*Math.cos(time*1.4)*opt.swing/Math.sqrt(finish.mass)
-   vy=living?-.18:0
+   vx=sway*Math.cos(time*1.4)*opt.swing/Math.sqrt(finish.mass)
+   vy=lift
    idle=3;sampleTime=0;schedule()
-  },living?2600:7200)
+  },pause*1000)
  }
 }
 function reveal(toggle,flight){
@@ -1506,7 +1526,7 @@ function release(e){
  hint.textContent=instruction()
  if(distance>=6&&!reduced.matches){
   const freshness=Math.exp(-Math.max(0,(e.timeStamp||sample.t)-sample.t)/85)
-  const impulse=freshness/Math.sqrt(finish.mass*Math.max(.65,S))
+  const impulse=(e.type==='pointerup'?freshness:0)/Math.sqrt(finish.mass*Math.max(.65,S))
   force=.12+(force-.12)*freshness
   vx=clamp(vx*.51+throwX*impulse*2.2*finish.sway,-5,5)
   vy=clamp(vy*.37+throwY*impulse*1.55-force*finish.rebound,-6,4)
@@ -1528,7 +1548,9 @@ handle.onpointerdown=e=>{
  testStart=null;handle.setPointerCapture(e.pointerId)
  activeId=e.pointerId;mouse.down=true;mouse.progress=0;mouse.ready=false;vx=vy=distance=0
  waveAge=1;latched=false;turn=previousTurn=windup=0;audition=false
+ catchX=end.x-120;catchY=end.y-rest
  dx=e.clientX;dy=e.clientY;mouse.x=120;mouse.y=rest
+ schedule()
 }
 handle.onpointermove=move
 handle.onpointerup=e=>{move(e);release(e)}
@@ -1609,11 +1631,11 @@ function test(){
   visible=true;resume()
  }
  if(reduced.matches){activate();return}
- idle=0;testStart=performance.now();schedule()
+ catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 }
 return {resize,test,preview(){
  if(reduced.matches||!visible||activeId!==null||document.querySelector('[data-cord-wave],[data-fluid-wave]'))return
- audition=true;idle=0;testStart=performance.now();schedule()
+ audition=true;catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 },destroy(){
  audio?.close().catch(()=>{})
  destroyed=true;visible=false;clearTimeout(wake)

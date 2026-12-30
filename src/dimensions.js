@@ -400,7 +400,7 @@ function mirrorScene(){
   }
   c.restore()
  }
- function draw({c,t,p,lag=0,angle,pull,accent,density,dark,main,opt,schedule,x,y,scale,force=.5}){
+ function draw({c,t,p,lag=0,angle,pull,accent,density,dark,main,opt,schedule,x,y,scale,force=.5,gaze=0}){
   if(!sources.length)bind(main,schedule)
   if(!glass||glass.dark===dark||dirty){
    glass?.host.remove()
@@ -409,8 +409,8 @@ function mirrorScene(){
   if(!p)lean=dark?-1:1
   // Keep the glass seated in its frame while the image slides behind it.
   const turn=lean*(sin(PI*p)**2+.38*sin(PI*p*5)*Math.exp(-3*p))
-  pose=angle+.19*sin(t*1.4)+lean*pull*(.43+.4*force)+.38*turn-.23*lag
-  const parallax=.09*sin(t*.87)-.24*lag-.32*turn
+  pose=angle+.2*gaze+.19*sin(t*1.4)+lean*pull*(.43+.4*force)+.38*turn-.23*lag
+  const parallax=-.24*gaze+.09*sin(t*.87)-.24*lag-.32*turn
   glass.place(x,y,54*scale,pose*.26,pose,0,parallax)
   c.save();c.rotate(pose*.26)
   const swing=sin(PI*p*7)*Math.exp(-3*p)*(1-p)*(.72+.56*force)

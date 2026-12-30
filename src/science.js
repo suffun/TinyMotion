@@ -50,7 +50,7 @@ function eyeScene(){
     c.restore()
     c.beginPath(); c.arc(0,0,30,.45,1.38); c.lineWidth=2; c.strokeStyle='#cffbffba'; c.stroke()
   }
-  function draw({c,t,p,lag=0,dark,accent,density,pull,angle}){
+  function draw({c,t,p,lag=0,dark,accent,density,pull,angle,gaze:pointer=0}){
     c.save(); c.rotate(angle*.48)
     const gold=paint(c.createLinearGradient(-48,-46,40,54),'#96552d','#fff6b9','#d28d42','#fff1ae','#a35a29')
     const pulse=sin(p*Math.PI), blink=Math.pow(Math.max(0,cos(t*.94+2)),180)
@@ -87,7 +87,7 @@ function eyeScene(){
     c.save(); c.clip()
     c.fillStyle=paint(c.createLinearGradient(0,-h,0,h),'#625580','#eee2ee','#fffbea','#b7b2d6')
     c.fillRect(-80,-50,160,100)
-    const look=(12*scan-8*lag)*(1-pulse)+focus*16+angle*13
+    const look=((1-Math.abs(pointer))*9*scan+18*pointer-8*lag)*(1-pulse)+focus*16+angle*13
     c.translate(look,3*cos(1.4*t)-3*scan+pull*7)
     c.scale(1-.11*Math.min(1,Math.abs(look)/20),1)
     c.rotate(focus*.45)
@@ -173,10 +173,10 @@ function galaxyScene(){
     for(const [u,v] of [[1,0],[0,1.5],[-1,0],[0,-1.5]]) c.quadraticCurveTo(x,y,x+r*u,y+r*v)
     c.fillStyle='#fffff3'; c.fill()
   }
-  function draw({c,t,p,lag=0,dark,accent,density,pull,angle}){
+  function draw({c,t,p,lag=0,dark,accent,density,pull,angle,gaze=0}){
     if(!p)turn=dark?-1:1
     const wave=sin(p*Math.PI), torque=turn*(pull*1.3+wave*1.9)
-    const spin=t*.21+turn*p*tau, squash=.62+.05*sin(t*.8)-pull*.18+wave*.18
+    const spin=t*.21+turn*p*tau+.18*gaze, squash=.62+.09*gaze+.05*sin(t*.8)-pull*.18+wave*.18
     // Wind the inner arms faster, keeping dust and stars on the same curve.
     const shear=2.6*torque+.86*sin(t*.69)-lag
     const twist=r=>spin+shear*(1-r)**2

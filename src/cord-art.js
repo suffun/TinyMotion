@@ -2313,7 +2313,7 @@ function tentaclePhysics(){
    const vx=(p.x-p.ox)*.936,vy=(p.y-p.oy)*.95;
    p.ox=p.x;p.oy=p.y;
    const current=Math.sin(time*1.25+tent.phase-f*5)*.045+
-    Math.sin(time*.62-f*3)*.027;
+    Math.sin(time*.62-f*3)*.027+Math.sin(1.73*time+tent.phase-8*f)*.014*f;
    const wave=Math.exp(-(((f-signal)*5)**2));
    const wake=jet*Math.sin(PI*f)*Math.sin(7*f-jet*6+tent.phase*.25);
    // The wake bends the tips after the bell has finished contracting.
@@ -2885,7 +2885,7 @@ function mass(X,Y,R,stretch,t){
  const b=a+rot+.028*swell+lean,dx=cos(b),dy=sin(b),near=pull?exp(9*(cos(b-angle)-1))*pull:0
  // A traveling ridge of peaks wraps around the pull axis.
  const ridge=field?cos(3*(b-bearing)-field*3.8+z*3):0
- const q=scale*(1+field*(.32*ridge+.19*cos(b-bearing))+.105*swell+.08*sin(seed+t*2.2)+.1*cos(7*b+t*1.6)+near*1.38)
+ const q=scale*(1+field*(.32*ridge+.19*cos(b-bearing))+.105*swell+.08*sin(seed+t*2.2+field*cos(3*b-bearing))+.1*cos(7*b+t*1.6)+near*1.38)
  const len=big?R*(.26+.35*s*q):R*(.06+.14*s*q),width=big?R*(.43+.15*z):R*.11
  const tip=R*s*((big?.87:.86)+(big?.39:.15)*q+.027*sin(5*b+t))
  const col=Math.round(((b-lightShift+.08*swell+(near?.12*near*sin(angle-b):0))%T)*A/T+A)%A,row=Math.floor(z*D)

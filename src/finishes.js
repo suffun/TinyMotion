@@ -228,5 +228,15 @@ function makeFinish(c,settings){
   Silk:[1.45,.855,1.15],Steel:[.52,.73,2.4],Brass:[.62,.78,1.85],
   Rope:[.86,.765,1.6],Elastic:[1.18,.89,3.65],Neon:[1,.82,2.75]
  }[material]
- return {gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
+ // Resting impulse follows each handle's gesture and suspension material.
+ const idleBeat={
+  mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
+  water:[3.7,.052,.16],eye:[4.4,.03,0],galaxy:[4.1,.085,-.04],spider:[5.2,.04,.12],
+  frost:[5,.024,.03],magnetic:[4.7,.07,-.08],butterfly:[2.6,.135,-.18],glitch:[6,.03,.04],
+  bubble:[2.9,.115,-.2],gravity:[5,.05,-.17],candle:[4.3,.066,.01],dna:[3.6,.077,-.06],
+  whale:[3.2,.13,-.12],ferrofluid:[4.1,.045,-.09],eclipse:[6.8,.033,0],edison:[7,.03,.014],
+  bioluminescence:[2.8,.075,-.16],hourglass:[6.5,.026,.03],feather:[2.5,.18,-.09],
+  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],prism:[5.1,.052,.01],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
+ }[id]
+ return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
 }

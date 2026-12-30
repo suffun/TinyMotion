@@ -8,7 +8,8 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
   if(!e)target=0
   else{
    const b=main.getBoundingClientRect()
-   target=Math.tanh((e.clientX-b.left-position.x)/95)
+   const dx=e.clientX-b.left-position.x,dy=e.clientY-b.top-position.y
+   target=Math.tanh(dx/80)*Math.exp(-Math.hypot(dx,dy)/380)
   }
   schedule()
  }
@@ -17,7 +18,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
   // Difference from a trailing angle gives soft parts inertia at any frame rate.
   if(reduced||follow===undefined)follow=angle
   else follow+=(angle-follow)*(1-Math.exp(-dt*8))
-  if(opt.art==='butterfly'){
+  if(['butterfly','eye','galaxy','mirror','water','frost','dragon'].includes(opt.art)){
    paint.track=track
    gaze=reduced?0:gaze+(target-gaze)*(1-Math.exp(-dt*7))
   }

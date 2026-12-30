@@ -26,8 +26,8 @@ function dragonScene(){
   function draw({c,t,p,lag=0,dark,accent,density,pull,angle,force=.5,opt}){
     if(!p)inhale=dark
     // A slow inhale lifts the sail, then the ear and tail follow the exhale.
-    const breath=sin(t*2), sigh=Math.max(0,cos(t*.94+1))**6
-    const wake=clamp(pull+sin(PI*clamp(p*1.3))**2)
+    const breath=.85*sin(t*2)+.15*sin(t*4-.65), sigh=Math.max(0,cos(t*.94+1))**6
+    const wake=clamp(pull+.23*Math.max(0,cos(t*1.5+2))**28+sin(PI*clamp(p*1.3))**2)
     const thrust=(inhale?-1:1)*sin(PI*clamp(p/.56))**2*(.55+.55*force)
     const stroke=v=>sin(tau*v)*sin(PI*v)**2
     const flap=stroke(clamp(p/.69))*(.72+.42*force)
@@ -472,7 +472,7 @@ function butterflyScene(){
       paint(c,'M7 8 L58 5 Q63 18 53 20 Q57 32 42 31 Q37 45 29 38 Q12 43 7 8',shade(c,4,6,54,38,...lowerTones))
       paint(c,'M8 7 L51 22 M9 8 L41 32 M9 10 L28 39',null,vein,1.65)
       // The hindwing follows the same change in incidence as the forewing.
-      const incidence=fold-.18*side*bank
+      const incidence=fold-.18*side*bank+.085*sin(phase+side*.38)
       paint(c,'M14 24 Q27 43 39 31 Q53 31 56 13 Q56 35 42 35 Q27 48 14 24Z',
         shade(c,9+14*incidence,24,45+14*incidence,32,...lowerTones.slice(1)))
       oval(c,35,31,9,8,brass?'#ffdc98':lowerTones[3],lining,2)
