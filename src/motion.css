@@ -147,8 +147,8 @@ small,kbd,code,pre,output{font-family:"Geist Mono",monospace}
  .hero h1{font-size:clamp(40px,11vw,68px)}
 
  .demonstration{margin-top:0}
- .tools #download span{display:none}
- .tools #download{width:40px}
+
+
  .toolbar{flex-wrap:wrap}
  #install{display:block}
  #install h2{margin-bottom:16px}
@@ -214,7 +214,7 @@ small,kbd,code,pre,output{font-family:"Geist Mono",monospace}
 @media(max-width:1024px){
  .chooser{padding:16px}
  #runtime{display:none}
- 
+
  #compare span{bottom:8px}
 }
 @media(max-width:800px){
@@ -228,7 +228,7 @@ small,kbd,code,pre,output{font-family:"Geist Mono",monospace}
  .library-title p{max-width:32em}
 }
 @media(max-width:480px){
- 
+
  .actions i,.actions svg{display:none}
  #compare span{bottom:auto;top:50%;transform:translate(-50%,-50%)}
  footer{flex-wrap:wrap;gap:16px}

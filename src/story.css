@@ -47,8 +47,8 @@ header nav{justify-content:center;gap:clamp(14px,2vw,32px)}
  #home .first-actions button:hover,.chapters :is(button,a):hover{transform:translateY(-3px)}
 }
 @media(max-width:1100px){
- header #download{width:40px;padding:0}
- header #download span{display:none}
+
+
 }
 @media(max-width:900px){
  header .brand span{display:none}

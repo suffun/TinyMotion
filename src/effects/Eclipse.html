@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,7vw,96px);letter-spacing:-.06em;margin:0}
 <main><h1>Eclipse</h1><p>Tap the moon. Tap again to reverse.</p></main>
 <!-- MIT License
 
-Copyright (c) 2026 Vishal Kaithoju
+Copyright (c) 2026 Sufiyan Khan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="module">
-// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+// Symbiote · Copyright (c) 2026 Sufiyan Khan · MIT License
 
 /**
  * Attach a reversible theme transition to a button.
@@ -496,7 +496,7 @@ function attachTheme(button, updateIcon) {
   });
 }
 
-function eclipse(canvas,wash,x,y,spreading,mobile,createWash) {
+function eclipse(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,cGain=1]=[]) {
   const w=root.clientWidth,h=root.clientHeight;
   const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2600000/(w*h)));
   canvas.width=wash.width=Math.ceil(w*ratio);
@@ -509,7 +509,7 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash) {
   const clamp=v=>Math.max(0,Math.min(1,v));
   const ease=v=>clamp(v)**2*(3-2*clamp(v));
   const far=Math.hypot(Math.max(x,w-x),Math.max(y,h-y));
-  const radius=Math.min(mobile?39:57,w*.097,h*.084);
+  const radius=aGain*Math.min(mobile?39:57,w*.097,h*.084);
   const penumbra=Math.min(410,far*.36);
   const cx=Math.max(radius*2,x-Math.min(w*.2,radius*3.2));
   const cy=Math.min(h*.29,y+radius*1.94);
@@ -537,7 +537,7 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash) {
   return t=>{
     const arrival=ease(t/.24),exit=ease((t-.74)/.26);
     const visible=arrival*(1-exit);
-    const coverage=ease((t-(spreading?.11:.096))/.425);
+    const coverage=ease((t-(spreading?.11:.096))/(.425/Math.max(.72,cGain)));
     const total=ease((t-.41)/.12);
     const offset=2.08*(1-coverage);
     // Approximate the exposed solar area from the overlap of two unit discs.
@@ -570,7 +570,7 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash) {
       ctx.fillRect(0,0,w,h);
     }
     const dusk=visible*ease((t-.14)/.31);
-    ctx.globalAlpha=dusk*.77;
+    ctx.globalAlpha=dusk*(.66+.11*(1-light));
     ctx.fillStyle=sky;
     ctx.fillRect(0,0,w,h);
     ctx.fillStyle='#fff9e9';
@@ -591,8 +591,9 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash) {
     ctx.globalAlpha=visible*Math.sqrt(light);
     glow(3.6,[[0,'#fffced'],[.28,'#ffc766f0'],[.43,'#f68a2b60'],[1,'#ffb54300']]);
     ctx.restore();
-    ctx.globalAlpha=visible*(.045+.955*total);
-    ctx.drawImage(corona,-4,-4,8,8);
+    ctx.globalAlpha=Math.min(1,bGain*visible*(.045+.955*total));
+    const halo=4*(1+.15*(bGain-1)+.025*Math.sin(t*9));
+    ctx.drawImage(corona,-halo,-halo,2*halo,2*halo);
     // Only the sun's illuminated crescent is visible before totality.
     ctx.save();
     ctx.beginPath();

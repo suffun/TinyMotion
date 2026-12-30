@@ -1,4 +1,4 @@
-function network(canvas,wash,x,y,spreading,mobile,createWash){
+function network(canvas,wash,x,y,spreading,mobile,createWash,[aGain=1,bGain=1,cGain=1]=[]){
  const w=root.clientWidth,h=root.clientHeight
  const dpr=Math.min(devicePixelRatio,1.6,Math.sqrt(1600000/(w*h)))
  canvas.width=wash.width=Math.ceil(w*dpr)
@@ -50,7 +50,7 @@ function network(canvas,wash,x,y,spreading,mobile,createWash){
    links.splice(at,0,{p,l})
    if(links.length>3)links.pop()
   }
-  n.links=n.links.filter(({l},j)=>!j||l<scale*1.55)
+  n.links=n.links.filter(({l},j)=>!j||l<scale*1.55*aGain)
   for(const [j,link] of n.links.entries()){
    const {p,l}=link
    const bend=(random()-.5)*.32
@@ -92,16 +92,16 @@ function network(canvas,wash,x,y,spreading,mobile,createWash){
    const tail=power*smooth(1-max(0,age)/3.5)
    for(const {p,cx,cy,span,weight} of n.links){
     const start=spreading?p:n,end=spreading?n:p
-    const f=clamp((spreading?1:0)+(age+.32)*scale/span)
+    const f=clamp((spreading?1:0)+(age+.32)*scale*bGain/span)
     if(!f)continue
     const u=1-f,qx=u*start.x+f*cx,qy=u*start.y+f*cy
     const a=u*qx+f*(u*cx+f*end.x),b=u*qy+f*(u*cy+f*end.y)
-    const light=tail*weight*smooth(f*3)
+    const light=tail*weight*smooth(f*3)*(.84+.16*sin(f*PI+n.depth))
     c.beginPath();c.moveTo(start.x,start.y);c.quadraticCurveTo(qx,qy,a,b)
     c.globalAlpha=.18*light;c.strokeStyle=spreading?'#4855df':'#915ccf';c.lineWidth=2+3*weight;c.stroke()
     c.globalAlpha=light*.82;c.strokeStyle=spreading?'#a2ecff':'#e8ceff';c.lineWidth=.5+weight;c.stroke()
     if(f<1){
-     const s=scale*(.10+.22*weight)
+     const s=cGain*scale*(.10+.22*weight)
      c.globalAlpha=light*smooth(u*4)
      c.drawImage(bloom,a-s,b-s,2*s,2*s)
     }

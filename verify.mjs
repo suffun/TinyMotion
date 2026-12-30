@@ -6,13 +6,13 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const html=readFileSync('index.html','utf8')
 const src=readFileSync('src/app.js','utf8')
 const factories=html.slice(html.indexOf('const license='),html.indexOf('function titleArt('))
-const templates=src.slice(src.indexOf('function moduleCode('),src.indexOf('const usageExamples='))
+const templates=readFileSync('src/transition-export.js','utf8')
 const {effects,sample,posterScene,sculpture,quietStage,moduleCode}=new Function(
  factories+readFileSync('src/lettering.js','utf8')+
  readFileSync('src/sculpture.js','utf8')+readFileSync('src/console.js','utf8')+
  'const document={querySelector:()=>({textContent:""})},position={selectedIndex:0},direction=position,places=["top:20px;right:20px"],picture="",previewId=1,options=()=>({duration:900,intensity:"Medium"}),icon=()=>"";'+templates+
  ';return {effects,sample,posterScene,sculpture,quietStage,moduleCode}')()
-assert.equal(effects.length,11)
+assert.equal(effects.length,9)
 const butterfly=effects.find(item=>item.id==='butterfly-aurora')
 assert.equal(butterfly.ms,1650)
 const auroraExport=moduleCode(butterfly,{duration:1650})
@@ -45,7 +45,15 @@ for(const [w,h] of [[360,540],[768,700],[1216,690],[1440,390]]){
 }
 for(const item of effects){
  assert(!quietStage().includes('<text'))
- const moduleText=item.mount.toString()
+ // Exercise the copy path with custom timing, a manual origin and a second renderer.
+ const layer=item.id==='neural-network'?'pixel-dissolve':'neural-network'
+ const mixed=moduleCode(item,{duration:1370,intensity:'Subtle',layer,origin:[.19,.74],
+  tuning:[.8,1.2,1],curve:[.22,.76],easing:'custom',blend:.35})
+ assert(mixed.includes('origin=[0.19,0.74]') && mixed.includes('curve=[0.22,0.76]'),item.id)
+ assert(mixed.includes('overlay=function mount') && mixed.includes('duration=1370'),item.id)
+ new Function(mixed)
+ const moduleText=moduleCode(item,{duration:item.ms,intensity:'Medium'})
+ assert(!moduleText.includes('transitionRuntime('))
  assert(moduleText.includes('render(dark?eased:1-eased)'))
  const mod=await import('data:text/javascript;charset=utf-8,'+encodeURIComponent(moduleText+'\nexport default mount'))
  assert.equal(typeof mod.default,'function')
@@ -69,7 +77,7 @@ for(const item of effects){
   if(mode==='copy')assert(script.includes("easing='linear'"))
  }
 }
-console.log('Verified 11 effects × 7 generated templates and 4 poster sizes.')
+console.log('Verified 9 effects × 7 generated templates and 4 poster sizes.')
 
 const cord=readFileSync('examples/pull-cords/Pull-Cord.html','utf8')
 assert(html.includes('href="#cord"') && html.includes('id="cord"'))

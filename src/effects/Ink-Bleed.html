@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,7vw,96px);letter-spacing:-.06em;margin:0}
 <main><h1>Ink Bleed</h1><p>Tap the moon. Tap again to reverse.</p></main>
 <!-- MIT License
 
-Copyright (c) 2026 Vishal Kaithoju
+Copyright (c) 2026 Sufiyan Khan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="module">
-// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+// Symbiote · Copyright (c) 2026 Sufiyan Khan · MIT License
 
 /**
  * Attach a reversible theme transition to a button.
@@ -606,7 +606,7 @@ function buildPigment() {
 }
 
 
-function inkBleed(canvas,wash,x,y,spreading,mobile,createWash) {
+function inkBleed(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,cGain=1]=[]) {
   const w=root.clientWidth,h=root.clientHeight;
   const ratio=Math.min(devicePixelRatio,1.6,Math.sqrt(2200000/(w*h)));
   canvas.width=wash.width=Math.ceil(w*ratio);
@@ -623,7 +623,7 @@ function inkBleed(canvas,wash,x,y,spreading,mobile,createWash) {
   // Precompute forked channels in paper coordinates: each tip grows from
   // a fixed point until the main pool catches up with it.
   const veins=[];
-  const speed=spreading?2.7:1.85;
+  const speed=aGain*(spreading?2.7:1.85);
   const pool='#090c12';
   ctx.lineCap='round';
   ctx.lineJoin='round';
@@ -653,24 +653,25 @@ function inkBleed(canvas,wash,x,y,spreading,mobile,createWash) {
       const a=Math.atan2(py-y,px-x),d=Math.hypot(px-x,py-y);
       if(d<80*unit)continue;
       const reach=unit*(15+77*Math.random()**2);
-      grow(px,py,a,arrival(a,d),reach,unit*.47+reach*.018,reach>46*unit?2:1);
+      grow(px,py,a,arrival(a,d),reach,unit*.47+reach*.018,reach*bGain>46*unit?2:1);
     }
     veins.sort((a,b)=>a.start-b.start);
   }
   function channels(front,fade){
     // Retreat drains the fine forks first, leaving small concentrated tide marks.
-    const lifetime=unit*(spreading?118:144)*(gpu ? .8 : 1);
+    const lifetime=cGain*unit*(spreading?118:144)*(gpu ? .8 : 1);
     ctx.save();
     for(const vein of veins){
       const age=front-vein.start;
       if(age<=0)break;
       if(age>=lifetime)continue;
-      const wet=age/lifetime,fill=Math.min(1,age*speed/vein.distance);
+      // The wetting front slows as more of the paper fiber fills.
+      const wet=age/lifetime,fill=Math.sqrt(Math.min(1,age*speed/vein.distance));
       const opacity=fade*Math.min(1,age/(5*unit),4*(1-wet));
       ctx.setLineDash([vein.distance*fill,1000]);
       if(vein.depth){
-        ctx.strokeStyle='#7196af';ctx.lineWidth=vein.width*3.1;
-        ctx.globalAlpha=opacity*.23;ctx.stroke(vein.path);
+        ctx.strokeStyle='#7196af';ctx.lineWidth=vein.width*(2.1+1.7*Math.sqrt(wet));
+        ctx.globalAlpha=opacity*(.24-.095*wet);ctx.stroke(vein.path);
       }
       ctx.strokeStyle=vein.depth?'#173653':'#365774';
       ctx.lineWidth=vein.width*(.65+.55*wet);

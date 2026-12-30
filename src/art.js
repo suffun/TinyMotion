@@ -155,7 +155,7 @@ function makeRibbon(canvas,hero,reduced){
 const atlas=new Image()
 atlas.src='data:image/webp;base64,GALLERY_DATA'
 const covers=atlas.decode()
-const slots=['neural-network','eclipse','liquid-metal','firestorm','pixel-dissolve','black-hole','glass-shatter','lightning-strike',null,'ink-bleed','butterfly-aurora','symbiote']
+const slots=['neural-network','eclipse','liquid-metal',null,'pixel-dissolve','black-hole','glass-shatter',null,null,'ink-bleed','butterfly-aurora','symbiote']
 async function poster(canvas,id){
  const i=slots.indexOf(id)
  await covers

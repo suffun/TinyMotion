@@ -21,6 +21,16 @@ function setupGallery(){
   tilted.style.setProperty('--gx',position(x,bounds.left,bounds.width).toFixed(3))
   tilted.style.setProperty('--gy',position(y,bounds.top,bounds.height).toFixed(3))
   tilted.classList.add('galleryTilt')
+  // Move the highlight layer only. The theme mask stays aligned with the page.
+  const ink=tilted.querySelector('iframe')?.contentDocument?.querySelector('[data-symbiote="ink"]')
+  if(ink){
+    const depth={'liquid-metal':5,'black-hole':3,'butterfly-aurora':6,'neural-network':2}
+    const amplitude=depth[tilted.querySelector('img')?.dataset.id]||0
+    if(amplitude){
+      ink.style.transition='translate 180ms ease-out'
+      ink.style.translate=amplitude*position(x,bounds.left,bounds.width)+'px '+amplitude*position(y,bounds.top,bounds.height)+'px'
+    }
+  }
  }
  function move(e){
   const art=e.currentTarget
@@ -68,9 +78,13 @@ function setupGallery(){
     if(owner&&owner!==art)cancelPreview()
     cancelAnimationFrame(queued)
     owner=art
+    const rect=art.getBoundingClientRect()
+    const point=event?.type==='pointerenter'
+      ? [Math.min(.87,Math.max(.13,(event.clientX-rect.left)/rect.width)),Math.min(.85,Math.max(.15,(event.clientY-rect.top)/rect.height))]
+      : [.72,.28]
     queued=requestAnimationFrame(()=>{
      queued=0
-     if(!document.hidden&&!card.hidden)startHover(art,item,true)
+     if(!document.hidden&&!card.hidden)startHover(art,item,true,point)
     })
    }
    else audition?.call(art,event?.type==='pointerenter'?event:{pointerType:'mouse'})
@@ -111,7 +125,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
  const open=document.createElement('button')
  open.className='galleryOpen'
  open.type='button'
- open.innerHTML=icon('play')+'Exhibition'
+ open.innerHTML=icon('play')+'Motion Cinema'
  open.setAttribute('aria-haspopup','dialog')
  title.querySelector('h2').after(open)
  const empty=document.querySelector('#empty')
@@ -121,12 +135,12 @@ function setupTransitionExhibition(title,clear,reducedMotion){
 
  const dialog=document.createElement('dialog')
  dialog.id='transitionExhibition'
- dialog.setAttribute('aria-label','Transition exhibition')
+ dialog.setAttribute('aria-label','Motion Cinema')
  dialog.innerHTML=`<div class="gxRoom">
   <div class="gxTop">
-   <span>Exhibition</span><span class="gxIndex"></span>
+   <span>Motion Cinema</span><span class="gxIndex"></span>
    <button type="button" aria-label="Fullscreen" aria-pressed="false">${icon('full')}<span>Fullscreen</span></button>
-   <button type="button" aria-label="Close exhibition" title="Close (Esc)">×</button>
+   <button type="button" aria-label="Close Motion Cinema" title="Close (Esc)">×</button>
   </div>
   <div class="gxStage"></div>
   <div class="gxTrack"><i></i></div>
@@ -144,7 +158,36 @@ function setupTransitionExhibition(title,clear,reducedMotion){
  const room=dialog.firstElementChild,stage=room.querySelector('.gxStage')
  const [full,close,prev,play,next]=room.querySelectorAll('button')
  const edit=room.querySelector('a')
- let list=[],index=0,job=0,start
+ const auto=document.createElement('button'),heart=document.createElement('button'),take=document.createElement('button')
+ const top=room.querySelector('.gxTop')
+ top.insertBefore(auto,full)
+ top.insertBefore(heart,full)
+ edit.before(take)
+ take.textContent='Copy HTML'
+ let list=[],index=0,job=0,start,timer,playing=false
+ function advance(){
+  clearTimeout(timer)
+  if(playing&&dialog.open&&!document.hidden&&list.length>1){
+   timer=setTimeout(()=>show(index+1),list[index].ms+1850)
+  }
+ }
+ function autoplay(value){
+  playing=value&&!reducedMotion.matches&&list.length>1
+  auto.disabled=reducedMotion.matches||list.length<2
+  auto.textContent=playing?'Pause':'Auto'
+  auto.setAttribute('aria-pressed',String(playing))
+  advance()
+ }
+ auto.onclick=()=>autoplay(!playing)
+ document.addEventListener('visibilitychange',advance)
+ function syncHeart(){
+  const item=list[index],saved=favorites.has('transition:'+item.id)
+  heart.textContent=saved?'♥':'♡'
+  heart.setAttribute('aria-label','Favorite '+item.name)
+  heart.setAttribute('aria-pressed',String(saved))
+ }
+ heart.onclick=()=>{list[index].el.querySelector('.favorite').click();syncHeart()}
+ take.onclick=()=>{autoplay(false);copy(sample(list[index],'copy'),take)}
  function show(n){
   index=(n+list.length)%list.length
   const item=list[index]
@@ -152,6 +195,8 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   room.querySelector('h2').textContent=item.name
   room.querySelector('p').textContent=item.group+' · '+item.ms/1000+'\u00a0s'
   room.querySelector('i').style.transform='scaleX('+((index+1)/list.length)+')'
+  syncHeart()
+  advance()
   edit.href='#studio/'+item.id
   stage.replaceChildren()
   cancelAnimationFrame(job)
@@ -166,6 +211,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   })
  }
  function replay(){
+  autoplay(false)
   const view=stage.firstElementChild
   if(!view)return
   if(view.dataset.mode==='still'){
@@ -198,6 +244,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   cancelAnimationFrame(job)
   stage.replaceChildren()
   start=null
+  autoplay(false)
   exitFull()
   dialog.close()
   open.focus({preventScroll:true})
@@ -209,6 +256,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   prev.disabled=next.disabled=list.length===1
   dialog.showModal()
   show(0)
+  autoplay(true)
  }
  prev.onclick=()=>show(index-1)
  next.onclick=()=>show(index+1)
@@ -244,6 +292,136 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)(dx<0?next:prev).click()
   else if(Math.hypot(dx,dy)<9)replay()
  }
- reducedMotion.addEventListener('change',()=>{if(dialog.open)show(index)})
+ reducedMotion.addEventListener('change',()=>{if(dialog.open){autoplay(false);show(index)}})
  window.addEventListener('hashchange',exit)
+}
+
+function setupPair(){
+  const dialog=document.createElement('dialog')
+  dialog.id='pairView'
+  dialog.setAttribute('aria-labelledby','pairTitle')
+  dialog.innerHTML=`
+    <div class="pairBar"><h2 id="pairTitle">Compare transitions</h2><button class="btn" data-close>Close ×</button></div>
+    <div class="pairGrid"></div>
+    <div class="pairBar"><button class="btn black" data-play>Play both</button>
+    <input aria-label="Shared playback position" type="range" min="0" max="1000" value="450">
+    <button class="btn" data-reverse>Light → Dark</button></div>
+    <p role="status"></p>`
+  document.body.append(dialog)
+  const play=dialog.querySelector('[data-play]')
+  const reverse=dialog.querySelector('[data-reverse]')
+  const seek=dialog.querySelector('input')
+  const status=dialog.querySelector('p')
+  let reverseMode=false, frame=0, revision=0,match=null
+  const sides=[1,2].map((initial,index)=>{
+    const side=document.createElement('div')
+    side.innerHTML='<select aria-label="Transition '+(index+1)+'"></select><div class="pairScreen"></div><a>Customize →</a>'
+    dialog.querySelector('.pairGrid').append(side)
+    const select=side.querySelector('select')
+    for(const item of effects)select.add(new Option(item.name,item.id))
+    select.selectedIndex=initial
+    select.onchange=loadPair
+    return {select,screen:side.querySelector('.pairScreen'),link:side.querySelector('a')}
+  })
+  function stop(){
+    cancelAnimationFrame(frame)
+    frame=0
+    play.textContent='Play both'
+  }
+  function draw(){
+    for(const side of sides)side.screen.querySelector('iframe')?.contentWindow.seekFrame?.(+seek.value/1000)
+  }
+  function loadPair(){
+    stop()
+    const token=++revision
+    play.disabled=seek.disabled=reverse.disabled=true
+    status.textContent=reduced.matches?'Reduced motion · Still previews':'Preparing previews…'
+    let ready=0
+    for(const side of sides){
+      const item=effects.find(e=>e.id===side.select.value)
+      side.link.href='#studio/'+item.id+(match?'?'+new URLSearchParams({
+        ms:match.ms,d:Number(reverseMode),i:match.intensity==='Subtle'?0:1,
+        a:match.pair[0].slice(1),b:match.pair[1].slice(1),t:45
+      }):'')
+      side.link.textContent='Customize '+item.name+' →'
+      side.link.onclick=()=>dialog.close()
+      for(const option of side.select.options)option.disabled=option.value===sides.find(s=>s!==side).select.value
+      const image=new Image()
+      image.src=posters[item.id]
+      image.alt=item.name
+      side.screen.replaceChildren(image)
+      if(reduced.matches)continue
+      const view=document.createElement('iframe')
+      view.title=item.name+' comparison'
+      view.tabIndex=-1
+      view.onload=()=>{
+        if(token!==revision)return
+        if(!view.contentWindow.seekFrame){
+          view.remove()
+          status.textContent='Live comparison unavailable · Showing poster'
+          return
+        }
+        image.remove()
+        if(++ready===2){
+          play.disabled=seek.disabled=reverse.disabled=false
+          status.textContent='Shared duration · '+(match?.ms||2400)/1000+' seconds'
+          draw()
+        }
+      }
+      view.srcdoc=sample(item,reverseMode?'rewind':'timeline',false,specimen,null,match)
+      side.screen.append(view)
+    }
+  }
+  play.onclick=()=>{
+    if(frame){stop();play.textContent='Resume';return}
+    const resume=play.textContent==='Resume'
+    const start=performance.now()-(resume?Number(seek.value)*(match?.ms||2400)/1000:0)
+    play.textContent='Pause'
+    function tick(now){
+      seek.value=Math.min(1000,(now-start)*1000/(match?.ms||2400))
+      draw()
+      if(+seek.value>=1000)return stop()
+      frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+  }
+  seek.oninput=()=>{stop();draw()}
+  reverse.onclick=()=>{
+    reverseMode=!reverseMode
+    reverse.textContent=reverseMode?'Dark → Light':'Light → Dark'
+    loadPair()
+  }
+  function openComparison(result){
+    match=result
+    reverseMode=Boolean(match?.dark)
+    reverse.textContent=reverseMode?'Dark → Light':'Light → Dark'
+    const choices=match?match.choices.map(id=>effects.find(e=>e.id===id)):effects
+    sides.forEach(({select},i)=>{
+      select.replaceChildren(...choices.map(item=>new Option(item.name,item.id)))
+      select.selectedIndex=i
+    })
+    stopHover()
+    dialog.showModal()
+    loadPair()
+  }
+  $('#comparePair').onclick=()=>openComparison(null)
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close()
+  let resizeTimer
+  window.addEventListener('resize',()=>{
+    if(!dialog.open)return
+    stop()
+    clearTimeout(resizeTimer)
+    resizeTimer=setTimeout(()=>{if(dialog.open)loadPair()},180)
+  })
+  dialog.onclose=()=>{
+    clearTimeout(resizeTimer)
+    revision++
+    match=null
+    stop()
+    for(const side of sides)side.screen.replaceChildren()
+  }
+  reduced.addEventListener('change',()=>{if(dialog.open)loadPair()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  window.addEventListener('hashchange',()=>dialog.close())
+  return openComparison
 }

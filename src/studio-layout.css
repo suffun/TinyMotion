@@ -1,0 +1,83 @@
+#studio .layoutBar {
+  display:flex; align-items:center; gap:16px; padding:0 16px; min-height:44px;
+  border-bottom:1px solid var(--line); font-size:14px; color:var(--dim);
+}
+.layoutBar button { min-height:44px }
+#compareThemes { margin-left:auto;color:var(--accent);font-weight:550 }
+#movePanel { cursor:grab;touch-action:none }
+#movePanel:active { cursor:grabbing }
+#resizePanel { display:none }
+@media(min-width:961px){
+  #studio .studio {
+    grid-template-columns:minmax(0,min(var(--previewWidth,68%),100% - 312px)) 24px minmax(0,1fr);
+    grid-template-areas:"canvas grip options"; gap:0;
+  }
+  #studio .studio.previewRight {
+    grid-template-columns:minmax(0,1fr) 24px minmax(0,min(var(--previewWidth,68%),100% - 312px));
+    grid-template-areas:"options grip canvas";
+  }
+  #studio .stage { grid-area:canvas }
+  #studio aside { grid-area:options; min-width:0 }
+  #resizePanel { grid-area:grip;display:grid;place-items:center;touch-action:none;cursor:col-resize;align-self:stretch }
+  #resizePanel::before { content:"";height:64px;width:4px;border-radius:4px;background:var(--line) }
+  #resizePanel:is(:hover,:focus-visible)::before { background:var(--accent) }
+}
+@media(max-width:960px){
+  #movePanel,#restoreLayout { display:none }
+}
+#studio #frameBox { grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) }
+#studio #frameBox :is(#preview,#afterTheme,#splitThemes) { grid-area:1/1 }
+#afterTheme { width:100%;max-width:100%;height:100%;pointer-events:none;border:none;z-index:1 }
+#studio #splitThemes {
+  width:100%;height:100%;appearance:none;cursor:ew-resize;z-index:2;margin:0;touch-action:pan-y;
+  background:linear-gradient(to right,transparent calc(var(--cut) - 1px),#8894e9 calc(var(--cut) - 1px) calc(var(--cut) + 1px),transparent calc(var(--cut) + 1px));
+}
+#splitThemes::-webkit-slider-thumb { appearance:none;width:32px;height:40px;border:2px solid white;border-radius:12px;background:#2432a8 }
+#splitThemes::-moz-range-thumb { width:32px;height:40px;border:2px solid white;border-radius:12px;background:#2432a8 }
+#motionMatch { border-bottom:1px solid var(--line);padding-bottom:8px }
+#motionMatch summary { line-height:44px;font-weight:600;color:var(--accent) }
+#motionMatch p { font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 }
+#matchResult { display:grid; gap:8px; padding:8px 0;font-size:14px }
+#matchResult div { display:flex;gap:8px;flex-wrap:wrap }
+#matchResult button,#matchResult a { display:inline-flex;align-items:center;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px }
+#matchResult button[title] { flex:1;min-width:32px }
+#matchResult span { display:flex;align-items:center;gap:6px;font:13px 'Geist Mono',monospace }
+#matchResult span::before {content:"";width:18px;height:18px;border-radius:4px;background:var(--chip);border:1px solid var(--line)}
+#matchResult :is(a,button):hover { border-color:var(--accent) }
+#savedEntries button[aria-pressed=true]{color:var(--accent)}
+#studio :is(button,summary,input,select,[role=separator]):focus-visible { outline:2px solid var(--accent);outline-offset:2px }
+#studio .stage,#studio .studio,#studio aside,#studio .editPanel,#matchResult { min-width:0 }
+#studio #afterTheme[hidden] { display:none }
+@media(max-width:640px){
+  #studio .toolbar .row { flex-wrap:wrap; max-width:100% }
+  #studio .stage #frameBox { max-width:100% }
+  #studio #preview,#studio #afterTheme { min-width:0;max-width:100% }
+}
+
+.studioMode {display:flex;padding:4px;gap:4px;background:var(--soft);border-radius:8px}
+.studioMode button {flex:1;min-height:40px;font-weight:550;font-size:14px;color:var(--dim);border:1px solid transparent;border-radius:6px}
+.studioMode button[aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--fg)}
+#studio.simpleMode :is(#fineMotion,#composer,#frameLabel,#bloomTab,#curvePanel,label:has(#easing),label:has(#speed),label:has(#switchShape),label:has(#switchSize)){display:none}
+#studio.simpleMode .editTabs:has(#bloomTab:not([hidden])) button{flex:1}
+#matchResult section {display:grid;grid-template-columns:1fr;gap:4px;width:100%;padding:12px 0;border-top:1px solid var(--line)}
+#matchResult section button {grid-row:1;justify-self:start;color:var(--accent);font-weight:550}
+#matchResult section p {margin:0}
+#matchResult .btn {width:100%}
+.gxTop button[aria-label^="Favorite"]{font-size:24px}
+.gxTop button[aria-label^="Favorite"][aria-pressed=true]{color:#ffabbc}
+.gxControls{flex-wrap:wrap}
+@media(max-width:680px){
+ .gxTop{gap:2px}
+ .gxTop>span:first-child{font-size:14px}
+ .gxTop .gxIndex{font-size:11px;padding:0}
+ .gxTop button{padding:0 4px}
+ .gxFoot .gxControls{display:grid;grid-template-columns:1fr 2fr 1fr}
+ .gxFoot .gxControls button:last-of-type{grid-column:1/3}
+ .gxFoot .gxControls a{margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .studioMode button,.gxControls button,#matchResult button{transition:color .18s,background .18s,scale .16s}
+ .studioMode button:active,.gxControls button:active,#matchResult button:active{scale:.97}
+ #studio .editPanel:not([hidden]){animation:revealSettings .22s ease-out}
+ @keyframes revealSettings{from{opacity:.45;transform:translateY(3px)}}
+}

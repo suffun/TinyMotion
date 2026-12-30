@@ -83,8 +83,8 @@ html:not(.dark) .hero:not(.expanded-preview) .night{display:none}
  .dark .first-actions #theme:hover .switch-track:before{translate:-3px}
  .switch-track:before{transition:translate .24s,transform .32s cubic-bezier(.2,.8,.2,1)}
 }
-header .tools #download{background:transparent;color:var(--fg);border-color:var(--line)}
-header .tools #download:hover{background:var(--soft)}
+
+
 .advanced-head,.collection-meta{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .advanced-head{padding:16px 0}.advanced-head p{font-size:14px}
 #library .library-title{flex:1 1 400px}

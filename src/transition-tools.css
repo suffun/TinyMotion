@@ -87,10 +87,57 @@ header .tools #theme.tmSwitch{position:relative;min-width:0;width:48px;padding:0
 #studio #bloomSliders input{margin:4px 0 0}
 #studio .editTabs:has(#bloomTab:not([hidden])){gap:0}
 #studio .editTabs:has(#bloomTab:not([hidden])) button{font-size:13px}
-/* The difference wash inverts saturated blues to yellow. Keep interface
-   accents achromatic while the edge passes, leaving the artwork in color. */
-html:has(body>canvas[data-bloom]){
- --accent:var(--fg);
- --blue:var(--fg);
+/* The reveal uses difference blending. Neutralize UI accents before its
+   first frame, including color transitions already running on hover. */
+html:has(body > canvas[data-symbiote="wash"]) {
+  --accent: var(--fg);
+  --blue: var(--fg);
 }
-body:has(>canvas[data-bloom]) :is(header .tmSwitch,#studio aside,#studio .controls){filter:grayscale(1)}
+body:has(> canvas[data-symbiote="wash"]) :is(
+  header .brand svg, header .tmSwitch, header nav, #storySaved,
+  #library .toolbar, #library .collection-meta, #library .info,
+  #studio aside, #studio .controls, #studio .toolbar,
+  #install, .tm-end
+) {
+  filter: grayscale(1);
+}
+body:has(> canvas[data-symbiote="wash"]) :is(header, #library, #studio, .tm-end) :is(a, button, select, input, label, .select, .search) {
+  transition-property: opacity, transform, translate, scale;
+}
+
+#studio #curvePad {
+  width:100%;display:block;touch-action:none;cursor:ns-resize;
+  border:1px solid var(--line);border-radius:8px;background:var(--soft);
+}
+#curvePad circle { fill:var(--bg);stroke:var(--accent);stroke-width:3 }
+#originControls { display:grid;gap:16px }
+#studio #originPad {
+  position:absolute;z-index:4;cursor:crosshair;touch-action:none;
+  background:#20234522;outline:2px solid var(--accent);outline-offset:-2px;
+}
+#originPad::before {
+  content:'';position:absolute;left:var(--ox);top:var(--oy);
+  width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%;
+  border:3px solid white;background:#2432a8;box-shadow:0 0 0 1px #1118;
+}
+#originPad span {
+  position:absolute;bottom:12px;background:var(--fg);color:var(--bg);
+  font-size:13px;padding:8px 12px;border-radius:8px;pointer-events:none;
+}
+#studio .editTabs { flex-wrap:wrap;gap:4px }
+#studio .editTabs button { padding:0 4px;font-size:13px }
+#studio .editTabs:has(#bloomTab:not([hidden])) button { flex-basis:45% }
+#savedEntries button:has(.presetThumb) { display:flex;gap:12px;align-items:center;flex:1 }
+#savedEntries .presetThumb { width:56px;height:40px;border-radius:6px;object-fit:cover }
+#savedEntries small { margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums }
+#home .welcome #demoHelp { text-wrap:balance;max-width:45ch;line-height:1.5 }
+#home .welcome h1 { text-wrap:balance }
+@media (prefers-reduced-motion:no-preference){
+  #studio .editTabs button,#studio .btn,#library #comparePair { transition:color .18s,background-color .18s,scale .16s }
+  #studio .editTabs button:active,#studio .btn:active,#library #comparePair:active { scale:.97 }
+}
+@media(max-width:600px){
+  #studio .editTabs button { min-height:48px }
+  #home .welcome #demoHelp { line-height:1.4;max-width:34ch }
+  #composer input[type=range],#curvePanel input[type=range],#fineMotion input[type=range] { min-height:36px }
+}

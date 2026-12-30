@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,7vw,96px);letter-spacing:-.06em;margin:0}
 <main><h1>Glass Shatter</h1><p>Tap the moon. Tap again to reverse.</p></main>
 <!-- MIT License
 
-Copyright (c) 2026 Vishal Kaithoju
+Copyright (c) 2026 Sufiyan Khan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="module">
-// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+// Symbiote · Copyright (c) 2026 Sufiyan Khan · MIT License
 
 /**
  * Attach a reversible theme transition to a button.
@@ -499,7 +499,7 @@ function attachTheme(button, updateIcon) {
 }
 
 let releasePane;
-function glassShatter(canvas,wash,x,y,spreading,mobile,createWash) {
+function glassShatter(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,cGain=1]=[]) {
   const w=root.clientWidth,h=root.clientHeight;
   const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2400000/(w*h)));
   canvas.width=wash.width=Math.ceil(w*ratio);
@@ -630,7 +630,7 @@ function glassShatter(canvas,wash,x,y,spreading,mobile,createWash) {
   return t=>{
     const tension=ease((t-.08)/.19)*(1-ease((t-.28)/.26));
     page.style.filter=tension>.001?'url(#prism-pane)':saved;
-    lens.setAttribute('scale',tension*unit*18);
+    lens.setAttribute('scale',tension*unit*18*aGain);
     const mask=new Path2D();
     // The wash adds its own complement when returning to light.
     mask.rect(0,0,w,h);
@@ -675,17 +675,18 @@ function glassShatter(canvas,wash,x,y,spreading,mobile,createWash) {
       const travel=spreading?p*(1.32-.32*p):p*p*(2-p);
       const bank=spreading?0:Math.sin(Math.PI*p)*p*(s.seed-.5)*1.8;
       const depth=1/(1-s.vz*travel);
-      const spin=s.spin*s.kick*travel+bank;
-      const tilt=s.tumble*travel+bank*.8;
+      const spin=s.spin*s.kick*travel+bank+.09*Math.sin(p*Math.PI)*(s.seed-.5);
+      const tilt=s.tumble*travel*bGain+bank*.8;
       const ct=Math.cos(tilt),st=Math.sin(tilt),cs=Math.cos(spin),sn=Math.sin(spin);
       const u=s.axisX,v=s.axisY,xy=u*v*(1-ct);
       // Rotating the face normal moves the reflection independently of its edges.
       const nx=(cs*v+sn*u)*st,ny=(sn*v-cs*u)*st;
       const reflection=(nx*.54+ny*.84)*ct*2;
-      const spec=Math.max(0,1-Math.abs(reflection+.29)*5)**3;
+      const highlight=Math.abs(reflection+.29);
+      const spec=.8*Math.max(0,1-highlight*5)**3+.2*Math.max(0,1-highlight*2.2)**2;
       const b=s.extent;
       const px=s.cx+(s.vx*travel-s.vy*bank)*depth;
-      const py=s.cy+(s.vy*travel+s.vx*bank)*depth+unit*(spreading?342*p*p:270*travel*travel);
+      const py=s.cy+(s.vy*travel+s.vx*bank)*depth+unit*cGain*(spreading?342*p*p:270*travel*travel);
       const reach=b*depth+4;
       if(px+reach<0||px-reach>w||py+reach<0||py-reach>h)continue;
       ctx.save();

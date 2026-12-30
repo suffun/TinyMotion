@@ -13,7 +13,7 @@ h1{font-size:clamp(30px,7vw,96px);letter-spacing:-.06em;margin:0}
 <main><h1>Black Hole</h1><p>Tap the moon. Tap again to reverse.</p></main>
 <!-- MIT License
 
-Copyright (c) 2026 Vishal Kaithoju
+Copyright (c) 2026 Sufiyan Khan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,7 +34,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  -->
 <script type="module">
-// Symbiote · Copyright (c) 2026 Vishal Kaithoju · MIT License
+// Symbiote · Copyright (c) 2026 Sufiyan Khan · MIT License
 
 /**
  * Attach a reversible theme transition to a button.
@@ -545,7 +545,7 @@ function makeDisk(mobile) {
   dc.putImageData(image,0,0);
   return disk;
 }
-function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
+function blackHole(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,cGain=1]=[]) {
   const w=root.clientWidth,h=root.clientHeight;
   const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2200000/(w*h)));
   canvas.width=wash.width=Math.ceil(w*ratio);
@@ -567,7 +567,7 @@ function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
     [...document.body.children].find(el=>el.clientWidth>w*.6&&el.clientHeight>h*.3);
   if(!target)return null;
   const bounds=target.getBoundingClientRect();
-  const base=Math.min(mobile?41:68,Math.min(w,h)*.101);
+  const base=aGain*Math.min(mobile?41:68,Math.min(w,h)*.101);
   const cx=w*.5,cy=h*.5;
   const reach=Math.hypot(cx,cy);
   // The same lens follows the falling core, then releases the new theme.
@@ -626,7 +626,7 @@ function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
     if(active){
       field.setAttribute('x',px-bounds.left-size/2);
       field.setAttribute('y',py-bounds.top-size/2);
-      distort.setAttribute('scale',base*(spreading?1.86:1.58)*pull);
+      distort.setAttribute('scale',base*bGain*(spreading?1.86:1.58)*pull);
     }
     if(refracting!==active){
       refracting=active;
@@ -654,11 +654,11 @@ function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
       for(const [a,b,k] of stars){
         const q=(b+2-spin*t*(.58+.65*k))%1;
         const distance=base*(.94+(4+1.6*k)*q*q);
-        const angle=a+.78/(.16+q)+spin*t*.4;
+        const angle=a+.78/(.16+q)+spin*t*cGain*(.32+.36/(1+q*5));
         const parallax=(k-.5)*.13*q;
         ctx.strokeStyle=k>.7?'#ffcca0':'#e2e9ff';
         ctx.globalAlpha=pull*Math.sin(q*Math.PI)*(.25+.74*k);
-        ctx.lineWidth=.4+k;
+        ctx.lineWidth=.4+k*(.6+.4*q);
         ctx.beginPath();
         ctx.arc((cx-px)*parallax,(cy-py)*parallax,distance,angle,angle+.005+.18*(1-q)**5);
         ctx.stroke();
@@ -691,7 +691,7 @@ function blackHole(canvas,wash,x,y,spreading,mobile,createWash) {
         const seed=i*.618034%1;
         const u=(seed+3-spin*t*2.6)%1;
         const orbit=r*(1.09+u*u*3.5);
-        const angle=i*2.4+spin*t*(7+seed*6)-5*u;
+        const angle=i*2.4+spin*t*cGain*(7+seed*6)-5*u;
         const span=.12+.28*(1-u);
         const mid=angle+span*.5;
         const side=Math.cos(mid)*orbit/r;

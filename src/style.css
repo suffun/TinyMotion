@@ -80,7 +80,7 @@ nav{position:relative}
 @media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
 #docs p{font-size:16px;line-height:1.75;letter-spacing:-.01em}
 #docs h2{font-size:24px;letter-spacing:-.75px}
-@media(max-width:365px){.tools #download span{display:none}.brand{font-size:20px}}
+@media(max-width:365px){.brand{font-size:20px}}
 
 
 /* A single opaque base prevents a flash of page background between views. */
@@ -99,4 +99,61 @@ nav{position:relative}
   animation:page-in 290ms cubic-bezier(.3,0,.16,1) both,page-glide 390ms cubic-bezier(.18,.74,.18,1) both
  }
  @keyframes page-glide{from{transform:translateX(var(--entry))}to{transform:translateX(0)}}
+}
+
+/* Shared site footer */
+footer.tm-end {
+  display: block;
+  margin: 64px 0 0;
+  padding: 0;
+  color: var(--fg);
+  border-top: 1px solid var(--line);
+}
+.tm-end .end-links {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 32px;
+  padding: 64px 0;
+}
+.tm-end .end-links > div { display: flex; flex-direction: column; align-items: start }
+.tm-end h2 {
+  font: 500 13px/24px "Geist Mono", monospace;
+  color: var(--dim);
+  margin: 0 0 16px;
+}
+.tm-end p { max-width: 32ch; color: var(--dim); font: 400 16px/1.55 Geist,sans-serif; margin: 16px 0 0 }
+.tm-end :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font: 500 15px/1.4 Geist,sans-serif;
+  transition: color .18s;
+}
+.tm-end .end-word { font-size: 32px; font-weight: 750; letter-spacing: -.06em; gap: 8px }
+.end-word svg { width: 32px; color: var(--accent); transition: transform .5s ease }
+.tm-end :is(a,button):hover { color: var(--accent) }
+.tm-end :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+@media (prefers-reduced-motion:no-preference) {
+  .end-word:hover svg { transform: rotate(180deg) }
+}
+.tm-end .end-base {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 14px;
+}
+@media(max-width: 900px) {
+  .tm-end .end-links { grid-template-columns: repeat(3,1fr); padding: 40px 0; gap: 32px 16px }
+  .end-links > div:first-child { grid-column: 1/-1 }
+  .tm-end p { max-width: 48ch }
+  .tm-end :is(a,button) { min-height: 44px }
+}
+@media(max-width: 600px) {
+  .tm-end .end-links { grid-template-columns: repeat(2,1fr) }
+  .tm-end .end-links > div:last-child { grid-column: 1/-1 }
+  .tm-end h2 { margin-bottom: 8px }
+  .tm-end :is(a,button):not(.end-word) { font-size: 14px }
 }

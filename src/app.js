@@ -1,4 +1,3 @@
-const offline='<!doctype html>\n'+document.documentElement.outerHTML
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const paths={
  undo:'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3',redo:'M15 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v3',
@@ -21,7 +20,7 @@ const positions=[[.94,.08],[.06,.08],[.5,.5],[.94,.92],[.06,.92]]
 const editor=setupEditor(),tint=$('#tint'),start=$('#startColor'),end=$('#endColor')
 const switchSize=$('#switchSize'),switchShape=$('#switchShape')
 const refreshSegments=[speed,intensity,direction,position,switchShape].map(segmentControl)
-const filename=()=>['index.html','ThemeToggle.jsx','motion.js',current.id+'.txt'][format.selectedIndex]
+const filename=()=>['index.html','ThemeToggle.jsx','motion.js',current.id+'.txt','ThemeToggle.vue'][format.selectedIndex]
 const codeSheet=$('#codeSheet')
 function openCode(){
  if(!codeSheet.open)codeSheet.showModal()
@@ -54,7 +53,6 @@ function save(name,data){
  a.href=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.download=name;a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-$('#download').onclick=()=>save('TinyMotion.html',offline)
 async function copy(text,button){
  try{await navigator.clipboard.writeText(text)}catch{
  const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return notice('Clipboard unavailable. Use Download instead.')
@@ -83,6 +81,9 @@ function updateThemeLabel(dark){
  else theme.title='Switch to '+label
 }
 // One WebGL context for repeated page-level pours. Release it after inactivity.
+// Lower the next render's resolution after sustained slow frames. Never resize
+// a running canvas, which would erase a frame of the reveal.
+let studioBudget=0
 const pool={}
 let expiry
 function retainSurface(){
@@ -96,7 +97,7 @@ function bind(item,opts={}){
  if(item.id==='liquid-metal'||item.id==='eclipse')retainSurface()
  active?.destroy();chosen=item
  let installing=true
- const budget=theme.parentElement.id==="dial"?(navigator.hardwareConcurrency<=4?460000:820000):0
+ const budget=theme.parentElement.id==="dial"?(navigator.hardwareConcurrency<=4?460000:820000):navigator.hardwareConcurrency<=4?1350000:0
  active=item.mount(theme,{pool,budget,...opts,storageKey:'tinymotion-theme',onChange(dark){
  theme.removeAttribute('aria-pressed')
  if(installing)return
@@ -108,7 +109,34 @@ function bind(item,opts={}){
 }
 function play(item,opts){
  stopHover()
- bind(item,opts);active.toggle();notice(item.name,item,opts?.duration??item.ms)
+ const gallery=!$('#transitions').hidden
+ const toast=$('#toast')
+ toast.hidden=true
+ clearTimeout(timeout)
+ bind(item,opts)
+ active.toggle()
+ if(!gallery)return notice(item.name,item,opts?.duration??item.ms)
+ // Keep the artwork unobstructed until the renderer has released its layers.
+ const showActions=()=>{
+   if($('#transitions').hidden||chosen!==item)return
+   if(document.querySelector('[data-symbiote]')){
+     timeout=setTimeout(showActions,80)
+     return
+   }
+   toast.getAnimations().forEach(animation=>animation.cancel())
+   toast.innerHTML='<button data-again>↻ Replay</button><a href="#studio/'+item.id+'">Customize</a><button data-copy>Copy HTML</button><button data-dismiss aria-label="Dismiss">×</button>'
+   toast.hidden=false
+   toast.querySelector('[data-again]').onclick=()=>play(item,opts)
+   const duplicate=toast.querySelector('[data-copy]')
+   duplicate.onclick=()=>copy(sample(item,'copy'),duplicate)
+   toast.querySelector('[data-dismiss]').onclick=()=>{toast.hidden=true}
+   const close=()=>{
+     if(toast.matches(':hover,:focus-within'))timeout=setTimeout(close,1200)
+     else toast.hidden=true
+   }
+   timeout=setTimeout(close,6800)
+ }
+ showActions()
 }
 function randomPlay(){
  const pool=effects.filter(item=>item!==chosen&&item.id!==$('#picker').value)
@@ -127,7 +155,7 @@ function stopHover(){
  if(reduced.matches||document.hidden)old.remove()
  else setTimeout(()=>old.remove(),180)
 }
-function startHover(el,item,tap=false){
+function startHover(el,item,tap=false,point){
  stopHover()
  if(!tap&&(reduced.matches||!matchMedia('(hover:hover)').matches))return
  hoverTimer=setTimeout(()=>{
@@ -135,15 +163,22 @@ function startHover(el,item,tap=false){
  const frame=hover=document.createElement('iframe')
  frame.tabIndex=-1;frame.setAttribute('aria-hidden','true')
  frame.onload=()=>{if(hover===frame)frame.classList.add('running')}
- frame.srcdoc=sample(item,tap?'hero':'hover');el.append(frame)
+ frame.srcdoc=sample(item,tap?'hero':'hover',false,specimen,point);el.append(frame)
  if(tap)hoverTimer=setTimeout(stopHover,(reduced.matches?0:item.ms)+800)
  },tap?0:220)
 }
 reduced.addEventListener('change',stopHover)
 document.addEventListener('visibilitychange',stopHover)
-new IntersectionObserver(entries=>{
- for(const entry of entries)if(!entry.isIntersecting&&entry.target.contains(hover))stopHover()
-}).observe($('#cards'))
+const posterObserver=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!isIntersecting)continue
+  target.src=posters[target.dataset.poster]
+  posterObserver.unobserve(target)
+ }
+},{rootMargin:'360px'})
+const galleryObserver=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(!entry.isIntersecting&&hover&&entry.target.contains(hover))stopHover()
+})
 // Set srcdoc before connecting the frame so the browser does not push
 // each preview load onto the top-level Back/Forward history.
 function replacePreview(frame,html){
@@ -157,10 +192,12 @@ function replacePreview(frame,html){
 for(const item of effects){
  effect.add(new Option(item.name,item.id))
  const el=document.createElement('article')
- el.innerHTML=`<div class="art"><img data-id="${item.id}" src="${posters[item.id]}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Try on page — ${item.name}"><span class="play">${icon('play')}<span>Try on page</span></span></button></div>
+ el.innerHTML=`<div class="art"><img data-id="${item.id}" loading="lazy" data-poster="${item.id}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Try on page — ${item.name}"><span class="play">${icon('play')}<span>Try on page</span></span></button></div>
  <div class="info"><h3>${item.name}</h3><time datetime="PT${item.ms/1000}S">${item.ms/1000}s</time><div class="card-buttons"><a href="#studio/${item.id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a><button class="duplicate" aria-label="Copy HTML for ${item.name}">${icon('copy')}Copy HTML</button></div></div>`
  el.querySelector('.info').append(favoriteButton("transition:"+item.id,item.name,()=>filter()))
  const art=el.querySelector('.art')
+ galleryObserver.observe(art)
+ posterObserver.observe(art.querySelector("img"))
  art.querySelector('button').onclick=()=>play(item)
  art.onpointerenter=e=>{if(e.pointerType==='mouse')startHover(art,item)}
  art.onpointerleave=e=>{if(e.pointerType==='mouse')stopHover()}
@@ -168,15 +205,6 @@ for(const item of effects){
  $('#cards').append(el);item.el=el
 
 }
-// Decode the first rows outside the click path, one per idle slot.
-const firstRowImages=all('#cards img[data-id]').slice(0,6)
-function prepareGallery(){
- const img=firstRowImages.shift()
- if(!img)return
- const next=()=>window.requestIdleCallback?requestIdleCallback(prepareGallery):setTimeout(prepareGallery,60)
- img.decode().then(next,next)
-}
-if(window.requestIdleCallback)requestIdleCallback(prepareGallery)
 const category=$('#category')
 const categories=document.createElement('div')
 categories.className='categoryStrip'
@@ -224,141 +252,17 @@ function segments(attr,cb){
 segments('view',v=>arrange(()=>$('#cards').className=v))
 segments('size',v=>{preview.style.width=v;replay()})
 function options(){
- return {bloom:current.id==='symbiote'?bloomValues():undefined,buttonSize:+switchSize.value,radius:['99px','10px','3px'][switchShape.selectedIndex],easing:easing.value,duration:Math.round(+duration.value*[1.5,1,.68][speed.selectedIndex]),intensity:intensity.value,tint:tint.value/100,startColor:start.value,endColor:end.value}
+ return {...composition(),bloom:current.id==='symbiote'?bloomValues():undefined,buttonSize:+switchSize.value,radius:['99px','10px','3px'][switchShape.selectedIndex],easing:easing.value,duration:Math.round(+duration.value*[1.5,1,.68][speed.selectedIndex]),intensity:intensity.value,tint:tint.value/100,startColor:start.value,endColor:end.value}
 }
-function moduleCode(item,opts){
- return '/* '+license+'*/\n'+item.mount.toString().replace('bloom=[]','bloom='+JSON.stringify(opts.bloom||[])).replace('duration='+item.ms,'duration='+opts.duration).replace("intensity='Medium'","intensity='"+opts.intensity+"'")
-  .replace("easing='linear'","easing='"+(opts.easing||'linear')+"'").replace('tint=0,','tint='+(opts.tint||0)+',').replace('#3155ff',opts.startColor||'#3155ff').replace('#a954ff',opts.endColor||'#a954ff')
-}
-const [uiFont,monoFont]=Array.from(document.querySelector('style').textContent.matchAll(/base64,([\w+/=]+)/g),m=>m[1])
-function sample(item,mode,playNow=false,scene=specimen){
- const demo=mode==='demo',mini=!['demo','export','copy'].includes(mode),still=mode==='still'
- const defaults=mini||mode==='copy'
- const opts=defaults?{duration:item.ms,intensity:'Medium'}:options()
- const dark=defaults?(mode==='reverse'||mode==='rewind'):direction.selectedIndex===1
- const where=defaults?'top:16px;right:16px':places[position.selectedIndex]
- const content=mini?scene:demo?'':`<h1>${item.name}</h1><p>Switch themes to see the effect.</p>`
- let src=moduleCode(item,opts)
- const useDeck=mini||demo&&!picture
- const plain=useDeck&&scene===specimen&&!["timeline","rewind"].includes(mode)
- if(useDeck){
-  src=src.replace('render(dark?eased:1-eased)','render(dark?eased:1-eased);paintDeck(wash,dark)')
- }
- if(mode==='timeline'||mode==='rewind'){
-  // The parent drives only the hero. Exports keep the independent playback loop.
-  src=src.replace(/let previous = performance.now\(\)[\s\S]*?resetTimeout\(\)\s*frame = requestAnimationFrame\(paint\)/,`
-   window.seekFrame=t=>{
-    if(running!==state)return
-    try{
-     render(dark?t:1-t)
-     paintDeck(wash,dark)
-    }catch{lost()}
-   }`)
- }
- if(still){
-  // Stable compositions across viewport changes, without changing live randomness.
-  if(item.id==='black-hole'){
-   src=src.replace("target.style.filter=refracting?'url(#gravity-lens)':saved;", '').replace("sky.addColorStop(1,'#19142800')","sky.addColorStop(1,'#100f1b')").replace("sky.addColorStop(.52,'#11092183')","sky.addColorStop(.52,'#110921f8')").replace('const depth=base*6.4;', 'const depth=base*18;').replace('const r=base*onset','const r=1.6*base*onset')
-  }
-  // Preserve the existing gallery framing when a transition is retired.
-  const slot=effects.indexOf(item)
-  const seed=137+(slot>=8?slot+1:slot)*7919
-  src=`let seed=${seed}
-function stillRandom(){
- seed=(Math.imul(seed,1664525)+1013904223)>>>0
- return seed/4294967296
-}
-`+src.replaceAll('Math.random()', 'stillRandom()')
-  // Freeze the effect at its gallery frame for poster generation.
-  src=src.replace('reduced.matches ||','').replace('const settle = () => finish()', 'const settle = () => {}')
-  const progress=({
-   'neural-network':.5,eclipse:.51,'liquid-metal':.53,firestorm:.57,
-   'pixel-dissolve':.425,'black-hole':.405,'glass-shatter':.49,'lightning-strike':.36,
-   'ink-bleed':.48,'butterfly-aurora':.49,symbiote:.405
-  })[item.id]??.5
-  src=src.replace(/let previous = performance.now\(\)[\s\S]*?resetTimeout\(\)\s*frame = requestAnimationFrame\(paint\)/,'render('+progress+');paintDeck(wash,dark)')
- }
- return `<!doctype html><html lang="en" class="${dark?'dark':''}"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${item.name} · TinyMotion</title>
-<style>
-body{margin:0;background:#fff;color:#111;font:16px system-ui}
-${still&&item.id==='black-hole'?'html body{background:#090812!important}':''}
-.dark body{background:#0a0a0a;color:#eee}
-main{min-height:100svh;display:grid;place-content:center;text-align:center;padding:0 12px}
-small{display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.055em;font-weight:750;font-size:17px}small svg{width:26px;height:24px}
-h1{font-size:clamp(34px,8vw,100px);letter-spacing:-.065em;margin:12px 0}
-p{opacity:.62;margin:0;font-size:14px}
-${demo&&picture?'main{background:url('+picture+') center top / cover no-repeat}html'+(dark?':not(.dark)': '.dark')+' main{filter:invert(1) hue-rotate(180deg)}button{background:#7776!important}':''}
-button{position:fixed;${where};border:1px solid #8887;border-radius:50%;background:transparent;color:inherit;width:44px;height:44px;font-size:24px;cursor:pointer}
-${where.startsWith('top:50%')?'main{padding-bottom:135px;box-sizing:border-box}':''}
-${mini||demo&&!picture?`${plain?'':`@font-face{font-family:Geist;src:url(data:font/woff2;base64,${uiFont});font-weight:100 900}@font-face{font-family:Mono;src:url(data:font/woff2;base64,${monoFont});font-weight:100 900}`}
-${consoleStyle}
-
-body{background:#fafaf8}.dark body{background:#0e0e10}
-main{padding:0;display:flex;align-items:center;overflow:hidden;height:100svh}
-.deck{max-height:100%}
-button{background:#fafaf8;color:#141414;border-radius:8px;font:500 14px Geist;width:auto;min-width:44px;padding:0 12px}button:focus-visible{outline:3px solid #657afb}.dark button{background:#0e0e10;color:#ededed}
-${mini?'button{visibility:hidden}':'main{box-sizing:border-box;justify-content:center;cursor:pointer}.deck{max-width:960px}'}
-`:''}
-${!mini?`
-${switchCSS}
-button.tmSwitch{--switch-width:${opts.buttonSize||56}px;--track:${opts.radius||'99px'};--knob:${opts.radius==='99px'?'50%':opts.radius||'50%'}}
-${demo?'main{padding:0;cursor:pointer}body:has([data-symbiote]) button:not(:focus-visible){opacity:0}':''}
-`:''}
-</style></head>
-<body class="${demo?'demo':''}"><main>${content}</main><button class="${mini?'':'tmSwitch'}" role="switch" aria-label="Dark mode" aria-checked="${dark}"></button>
-<script type="module">
-${useDeck?deckRenderer(plain):''}
-${src}
-const button=document.querySelector('button')
-function labelTheme(dark){
- button.removeAttribute('aria-pressed')
- button.setAttribute('aria-checked',String(dark))
-}
-let motion=mount(button,{${mode==='still'||mode==='hover'?'origin:[.82,.21],':''}storageKey:${mini||demo?'null':"'tiny-theme'"},onChange:labelTheme})
-${mode==='timeline'||mode==='rewind'?'motion.toggle();parent.postMessage("tm-ready","*")':mini&&mode!=='hover'?'motion.toggle()':mini?'motion.toggle();setInterval(motion.toggle,'+(item.ms+500)+')':demo?`
-document.querySelector('main').onclick=()=>button.click()
-document.onkeydown=e=>{if(e.key==="Escape")parent.postMessage("exit-preview","*")}
-let generation=${previewId}
-function styleSwitch(width,radius){
- button.style.setProperty('--switch-width',width+'px')
- button.style.setProperty('--track',radius)
- button.style.setProperty('--knob',radius==='99px'?'50%':radius)
-}
-function run(id){
- let first=0,count=0
- function measure(now){
-  if(id!==generation)return
-  if(!first)first=now
-  if(document.querySelector('[data-symbiote]')){
-    count++;requestAnimationFrame(measure)
-  }else parent.postMessage({preview:id,fps:count>1?Math.round(1000*count/(now-first)):0},"*")
- }
- requestAnimationFrame(()=>{if(id===generation){motion.toggle();requestAnimationFrame(measure)}})
-}
-if(${playNow})run(generation)
-window.addEventListener('message',event=>{
- if(event.source!==parent)return
- if(event.data?.kind==='tm-button'){
-  styleSwitch(event.data.size,event.data.radius)
-  return
- }
- if(event.data?.kind!=='tm-playback')return
- const {id,opts,play,dark}=event.data
- generation=id
- styleSwitch(opts.buttonSize,opts.radius)
- motion.destroy()
- const html=document.documentElement
- html.classList.toggle('dark',dark)
- html.dataset.theme=dark?'dark':'light'
- motion=mount(button,{...opts,storageKey:null,onChange:labelTheme})
- if(play)run(id)
-})
-`:''}
-</script></body></html>`
-}
+/*TRANSITION_EXPORT*/
 const usageExamples={
+ Vue:`<script setup>
+import ThemeToggle from './ThemeToggle.vue'
+</script>
+
+<template>
+  <ThemeToggle />
+</template>`,
  React:`import ThemeToggle from './ThemeToggle.jsx'
 
 export default function App() {
@@ -393,12 +297,32 @@ export default function ThemeToggle(){
  return <><style>{${JSON.stringify(switchCSS)}}</style><button ref={button} type="button" className="tmSwitch" role="switch" aria-label="Dark mode" aria-checked="false" 
  style={{position:'fixed',zIndex:10,${style.split(';').map(a=>a.split(':')[0]+":'"+a.split(':')[1]+"'").join(',')},'--switch-width':'${opts.buttonSize}px','--track':'${opts.radius}','--knob':'${opts.radius==='99px'?'50%':opts.radius}'}} /></>
 }`
- const data=[()=>sample(current,'export'),()=>react,()=>src+'\nexport default mount',()=>'Integrate this TinyMotion '+current.name+' theme transition into my website. Mount it on the existing theme button at '+position.value+'. Use my current theme system, preserve content and respect reduced motion. Clean up with destroy() on unmount. Here is the complete module:\n'+src][format.selectedIndex]()
+ const vue=()=>`<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+${src}
+const button = ref(null)
+let motion
+onMounted(() => {
+  motion = mount(button.value, {onChange(dark){
+    button.value.removeAttribute('aria-pressed')
+    button.value.setAttribute('aria-checked',String(dark))
+  }})
+})
+onBeforeUnmount(() => motion?.destroy())
+<\/script>
+<template>
+  <button ref="button" type="button" class="tmSwitch" aria-label="Dark mode" role="switch" aria-checked="false" />
+</template>
+<style scoped>
+${switchCSS}
+button.tmSwitch {position:fixed;z-index:10;${style};--switch-width:${opts.buttonSize}px;--track:${opts.radius};--knob:${opts.radius==='99px'?'50%':opts.radius}}
+</style>`
+ const data=[()=>sample(current,'export'),()=>react,()=>src+'\nexport default mount',()=>'Integrate this TinyMotion '+current.name+' theme transition into my website. Mount it on the existing theme button at '+position.value+'. Use my current theme system, preserve content and respect reduced motion. Clean up with destroy() on unmount. Here is the complete module:\n'+src,vue][format.selectedIndex]()
  editor(data,filename())
  const example=usageExamples[format.value]||''
  $('#usage').hidden=!example
  $('#usageCode').textContent=example
- $('#help').textContent=['Save as index.html and open in a browser. No dependencies.','Save as ThemeToggle.jsx and render <ThemeToggle />. Requires React. Style your dark theme with html.dark.','Save as motion.js beside your HTML file. Use html.dark for dark colors. Serve both files over HTTP.','Paste into your coding assistant with your website project open.'][format.selectedIndex]+' · '+(new Blob([data]).size/1024).toFixed(1)+' KB'
+ $('#help').textContent=['Save as index.html and open in a browser. No dependencies.','Save as ThemeToggle.jsx and render <ThemeToggle />. Requires React. Style your dark theme with html.dark.','Save as motion.js beside your HTML file. Use html.dark for dark colors. Serve both files over HTTP.','Paste into your coding assistant with your website project open.','Save as ThemeToggle.vue and render <ThemeToggle /> in Vue 3. Style html.dark globally.'][format.selectedIndex]+' · '+(new Blob([data]).size/1024).toFixed(1)+' KB'
 }
 const easeGraph=document.createElementNS('http://www.w3.org/2000/svg','svg')
 easeGraph.setAttribute('viewBox','0 0 48 22');easeGraph.setAttribute('class','easeCurve');easeGraph.setAttribute('aria-hidden','true')
@@ -411,6 +335,7 @@ function syncSettings(){
  const curve=['L46 2','C20 20 46 2 46 2','C2 20 28 2 46 2','C22 20 26 2 46 2'][easing.selectedIndex]
  easeGraph.innerHTML='<path d="M2 20 '+curve+'"/>'
 
+ displayComposition()
  for(const [i,b] of all('.quickSet button').entries()){
   b.setAttribute('aria-pressed',+duration.value===current.ms&&speed.selectedIndex===i&&intensity.selectedIndex===i&&easing.selectedIndex===[3,0,2][i])
  }
@@ -424,6 +349,11 @@ function syncSettings(){
 }
 let loadedPreview='',loadingPreview=0
 function update(playNow=false){
+ clearTimeout(liveEditTimer)
+ endComparison()
+ inspectFrame.value=0
+ showFrameValue()
+ $('#frameLabel').hidden=reduced.matches
  saveEdit()
  clearTimeout(pendingCode)
  clearTimeout(pendingColor)
@@ -436,7 +366,7 @@ function update(playNow=false){
  preview.title=current.name+' theme transition preview'
  const track=$('.stage .controls')
  track.classList.remove('playing')
- const key=[current.id,position.selectedIndex].join(':')
+ const key=[current.id,position.selectedIndex,layerChoice.value,picture?direction.selectedIndex:"",picture?"image":"deck"].join(':')
  const startTrack=()=>{
   if(playNow&&!reduced.matches){
    void track.offsetWidth
@@ -444,8 +374,8 @@ function update(playNow=false){
    track.classList.add('playing')
   }
  }
- if(loadedPreview===key&&!picture){
-  preview.contentWindow.postMessage({kind:'tm-playback',id:previewId,opts:options(),play:playNow,dark:direction.selectedIndex===1},'*')
+ if(loadedPreview===key){
+  preview.contentWindow.postMessage({kind:'tm-playback',id:previewId,opts:{...options(),budget:studioBudget},play:playNow,dark:direction.selectedIndex===1},'*')
   startTrack()
   return
  }
@@ -453,7 +383,7 @@ function update(playNow=false){
  const token=++loadingPreview
  preview.onload=()=>{
   if(token!==loadingPreview)return
-  if(!picture)loadedPreview=key
+  loadedPreview=key
   startTrack()
  }
  replacePreview(preview,sample(current,'demo',playNow))
@@ -461,10 +391,15 @@ function update(playNow=false){
 function replay(){update(true)}
 $('#exit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();leave()}
 function screenshotAction(){
+ $('#matchUpload').textContent=picture?'Remove screenshot':'Choose screenshot'
+ if(!picture)showMatch(null)
+ $('#tryScreen').textContent=picture?'Remove screenshot':'Use your screenshot'
  const local=$('#local')
  local.setAttribute('aria-label',picture?'Remove screenshot':'Use a screenshot')
  local.innerHTML=icon(picture?'remove':'picture')
 }
+$('#matchUpload').onclick=()=>$('#local').click()
+$('#tryScreen').onclick=()=>$('#local').click()
 $('#local').onclick=()=>{
  if(picture){picture='';screenshotAction();update()}
  else $('#image').click()
@@ -479,12 +414,18 @@ $('#image').onchange=async e=>{
   const surface=document.createElement('canvas')
   surface.width=bitmap.width*factor;surface.height=bitmap.height*factor
   surface.getContext('2d').drawImage(bitmap,0,0,surface.width,surface.height)
-  bitmap.close();picture=surface.toDataURL('image/jpeg',.92)
+  bitmap.close()
+  if($('#studio').hidden)return
+  showMatch(analyzeScreen(surface))
+  $('#motionMatch').open=true
+  picture=surface.toDataURL('image/jpeg',.92)
   screenshotAction();update()
  }catch{notice('Could not open this image')}
 }
 window.addEventListener('message',e=>{
  if(e.source===preview.contentWindow&&e.data?.preview===previewId){
+  if(e.data.fps>=10&&e.data.fps<35)studioBudget=850000
+  else if(e.data.fps>54)studioBudget=0
   $('#fps').textContent=reduced.matches?'Reduced motion':e.data.fps?'~'+e.data.fps+' FPS':'Instant switch'
   $('.stage .controls').classList.remove('playing')
  }
@@ -495,6 +436,7 @@ reduced.addEventListener('change',()=>{
 })
 $('#replay').onclick=replay
 $('#resetSettings').onclick=()=>{
+ restoreComposition(new URLSearchParams())
  notice('Settings reset')
  loadBloom(bloomDefaults)
  duration.value=current.ms
@@ -503,7 +445,7 @@ $('#resetSettings').onclick=()=>{
  start.value='#3155ff';end.value='#a954ff';tint.value=0;switchSize.value=64;switchShape.selectedIndex=0
  update()
 }
-$('#live').onclick=()=>play(current,{...options(),origin:positions[position.selectedIndex]})
+$('#live').onclick=()=>play(current,{...options(),overlay:effects.find(e=>e.id===layerChoice.value)?.mount,origin:composition().origin||positions[position.selectedIndex]})
 $('#full').onclick=async()=>{
  try{await box.requestFullscreen()}catch{box.classList.add('expanded')}
  replay()
@@ -516,7 +458,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#copy').onclick=e=>{code();copy($('#source').value,e.currentTarget)}
 $('#save').onclick=()=>{code();save(filename(),$('#source').value)}
-function studioHash(){return '#studio/'+current.id+'?'+new URLSearchParams({ms:duration.value,e:easing.selectedIndex,s:speed.selectedIndex,i:intensity.selectedIndex,d:direction.selectedIndex,p:position.selectedIndex,a:start.value.slice(1),b:end.value.slice(1),t:tint.value,z:switchSize.value,r:switchShape.selectedIndex,...(current.id==='symbiote'?{bloom:bloomValues().join('.')}: {})})}
+function studioHash(){return '#studio/'+current.id+'?'+new URLSearchParams({x:originX.value,y:originY.value,fine:readFine().join(","),detail:detailDensity.value,layer:layerChoice.value,mix:strength.value,c1:early.value,c2:late.value,from:revealPoint.selectedIndex,ms:duration.value,e:easing.selectedIndex,s:speed.selectedIndex,i:intensity.selectedIndex,d:direction.selectedIndex,p:position.selectedIndex,a:start.value.slice(1),b:end.value.slice(1),t:tint.value,z:switchSize.value,r:switchShape.selectedIndex,...(current.id==='symbiote'?{bloom:bloomValues().join('.')}: {})})}
 $('#effectPresets').onclick=()=>presetDialog(current.name,studioHash(),hash=>{
  history.replaceState(null,'',hash);route()
 })
@@ -544,15 +486,29 @@ effect.onchange=()=>{
  if(!next||next===current)return
  if(+duration.value===current.ms)duration.value=next.ms
  current=next
- if(current.id==='symbiote')$('#bloomTab').click()
+ renderFine()
+ if(layerChoice.value===next.id)layerChoice.value=""
+ if(current.id==='symbiote'&&advancedMode)$('#bloomTab').click()
  bind(current)
  // Keep the live controls, focus and scroll position when comparing effects.
  history.replaceState(null,'',studioHash())
  replay()
 }
+// During a continuous edit, leave the form and undo history alone. Only
+// update the isolated preview after the pointer briefly pauses.
+let liveEditTimer
+$('#studio aside').addEventListener('input',event=>{
+ if(!event.target.matches('input[type=range]')||event.target===inspectFrame)return
+ clearTimeout(liveEditTimer)
+ liveEditTimer=setTimeout(()=>{
+  if(!loadedPreview||$('#studio').hidden||reduced.matches||!$('#afterTheme').hidden)return
+  preview.contentWindow.postMessage({kind:'tm-playback',id:++previewId,opts:options(),play:true,dark:direction.selectedIndex===1},'*')
+ },140)
+})
 function restoreEdit(q){
   const params=new URLSearchParams(q)
   clearTimeout(pendingColor)
+  restoreComposition(params)
   loadBloom(params.get('bloom')?.split('.').map(Number)||bloomDefaults)
   switchSize.value=+params.get('z')||64
 
@@ -574,8 +530,8 @@ document.addEventListener('click',event=>{
  galleryReturn={link,gallery,top:link.getBoundingClientRect().top}
 })
 function route(){
- if(/^#studio\/smoke(?:[/?]|$)/.test(location.hash))history.replaceState(null,'','#library')
- stopHover();leave();if(['#home','#library'].includes(location.hash))picture='';screenshotAction();$('#toast').hidden=true
+ if(/^#studio\/(?:smoke|firestorm|lightning-strike)(?:[/?]|$)/.test(location.hash))history.replaceState(null,'','#library')
+ endComparison();closePlacement();stopHover();leave();if(!location.hash.startsWith('#studio'))picture='';screenshotAction();$('#toast').hidden=true
  const [path,q]=location.hash.slice(1).split('?'),[page,id,target]=path.split('/')
  const view=page==='library'?'transitions':['studio','docs','cord'].includes(page)?page:'home'
  const onHome=view==='home'
@@ -600,7 +556,7 @@ function route(){
   effect.value=current.id
   if(current!==chosen)bind(current)
   restoreEdit(q)
-  if(current.id==='symbiote')$('#bloomTab').click()
+  if(current.id==='symbiote'&&advancedMode)$('#bloomTab').click()
   editPast.length=editFuture.length=0
   editCheckpoint=studioHash()
   update()
@@ -816,7 +772,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')dismissTip()})
 // Keep keyboard activations and taps as responsive as mouse clicks.
 document.addEventListener('click',e=>{
  if(reduced.matches)return
- const action=e.target.closest('#replay,#download,#save,#surprise,#jump,#full')
+ const action=e.target.closest('#replay,#save,#surprise,#jump,#full')
  const glyph=action?.querySelector('svg')
  if(!glyph)return
  const frames={
@@ -832,6 +788,7 @@ document.addEventListener('click',e=>{
 
 setupStory(setupLake())
 setupGallery()
+const compareMatches=setupPair()
 
 setupGarden()
 const metalItem=effects.find(e=>e.id==='liquid-metal')
@@ -850,11 +807,17 @@ function warmSun(){
 let metalDelay,solarDelay
 function queueMetal(){
  clearTimeout(metalDelay);clearTimeout(solarDelay)
- solarDelay=setTimeout(()=>{if(metalTry.offsetWidth)warmSun()},760)
- metalDelay=setTimeout(()=>{if(metalTry.offsetWidth)warmSurface()},460)
+ solarDelay=setTimeout(()=>{if(metalTry.getBoundingClientRect().top<innerHeight&&metalTry.offsetWidth)warmSun()},760)
+ metalDelay=setTimeout(()=>{if(metalTry.getBoundingClientRect().top<innerHeight&&metalTry.offsetWidth)warmSurface()},460)
 }
 window.addEventListener('scroll',queueMetal,{passive:true})
 metalTry.addEventListener('focus',warmSurface)
 metalTry.addEventListener('pointerenter',warmSurface)
 metalItem.el.addEventListener('focusin',warmSurface)
 metalItem.el.addEventListener('pointerenter',warmSurface)
+
+$('#endSaved').onclick = () => $('#storySaved').click()
+$('#endTop').onclick = () => {
+  document.querySelector('header .brand').focus({preventScroll: true})
+  window.scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'})
+}

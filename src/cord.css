@@ -1,6 +1,6 @@
 @media(max-width:1090px){
- header #download{width:40px;padding:0}
- header #download span{display:none}
+
+
 }
 @media(max-width:840px){header nav{gap:16px}}
 @media(max-width:740px){

@@ -257,7 +257,7 @@ function makeField(canvas, wash, x, y, spreading, mobile, createWash) {
         const u=i/steps
         const phase = ((base + reach * u) / scale) * 0.064 - wave + seed
         const taper = 0.72 * (1 - u) ** 2 + 0.28 * (1 - u) + 0.08
-        const bulge = (0.15 * sin(phase) + 0.09 * cos(phase * 1.86)) * smooth(u * 6)
+        const bulge = (0.15 * sin(phase) + 0.09 * cos(phase * 1.86 + elastic * u * u)) * smooth(u * 6)
         const tip = (0.11 + .17*grasp) * grip * smooth((u - 0.84) * 9)
         const r = thickness * (taper * (1 + bulge) + tip) * Math.sqrt(clamp((1 - u) * 18))
         points.push({ ...center(u), r, phase })

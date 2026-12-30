@@ -405,6 +405,14 @@ function setupLake(){
   wake()
  }
  function center(){tx=ty=0;wake()}
+ section.addEventListener('pointerup',e=>{
+  if(reduced.matches||paused||!visible||!W||!e.target.closest('#hanging'))return
+  const rect=panes[1].getBoundingClientRect()
+  ripples.push({x:W*clamp((e.clientX-rect.left)/rect.width),y:shore+.26*(H-shore),birth:clock})
+  if(ripples.length>6)ripples.shift()
+  activeUntil=clock+1800
+  wake()
+ },{passive:true})
  section.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||paused||reduced.matches||!visible||!W||e.target.closest('a,button,input,select,textarea'))return
   aim(e)
@@ -447,6 +455,26 @@ function setupLake(){
   sky.addColorStop(1,tone('#ffdfb4','#ffe88c','#cf96a2'))
   c.fillStyle=sky;c.fillRect(0,0,W,H)
   const dusk=smooth((phase-.46)/.54),t=clock*.001
+  // Two banks of thin cirrus drift at different depths, clear of the headline.
+  c.save()
+  for(let layer=0;layer<2;layer++){
+   const width=W*(layer?.22:.34)
+   for(let i=0;i<4;i++){
+    const u=((.17+i*.33+t*(layer?.003:.0012)+layer*.28)%1.6)-.3
+    const x=u*W+dx*12*(1+layer),y=shore*(.31+.088*i+.11*layer)
+    const edge=clamp((Math.abs(u-.5)-.16)*5)
+    c.globalAlpha=edge*(1-.9*dusk)*(.28+.2*layer)
+    const haze=c.createLinearGradient(x-width/2,y,x+width/2,y)
+    haze.addColorStop(0,'#fff8ec00')
+    haze.addColorStop(.55,tone('#ffffff','#ffe4bc','#bbc6eb'))
+    haze.addColorStop(1,'#fff8ec00')
+    c.fillStyle=haze
+    c.beginPath();c.moveTo(x-width/2,y)
+    c.bezierCurveTo(x-width*.1,y-2,x,y-12-layer*7,x+width/2,y-3)
+    c.quadraticCurveTo(x+.07*width,y+3,x-width/2,y);c.fill()
+   }
+  }
+  c.restore()
   seed=1024
   if(dusk>0){
    c.globalAlpha=dusk

@@ -53,11 +53,23 @@ function presetDialog(title,hash,apply){
  let records=localList('presets').filter(v=>v&&typeof v.name==='string'&&typeof v.hash==='string'&&/^#(studio|cord)\/[a-z0-9-]+\?/.test(v.hash))
  function render(){
   entries.replaceChildren()
-  const matching=records.filter(v=>v.hash.split('?')[0]===key)
+  const matching=records.filter(v=>v.hash.split('?')[0]===key).sort((a,b)=>Number(!!b.star)-Number(!!a.star))
   label.textContent=matching.length?'Saved on this device':'No presets saved for '+title+' yet.'
   for(const item of matching){
    const row=document.createElement('div'),load=document.createElement('button'),remove=document.createElement('button')
    load.textContent=item.name;load.title='Apply '+item.name
+   const poster=posters[key.replace('#studio/','')]
+   if(key.startsWith('#studio/') && poster){
+    const thumb=new Image()
+    thumb.src=poster
+    thumb.alt=''
+    thumb.className='presetThumb'
+    const params=new URLSearchParams(item.hash.split('?')[1])
+    const meta=document.createElement('small')
+    meta.textContent=Number(params.get('ms'))+' ms'
+    load.prepend(thumb)
+    load.append(meta)
+   }
    load.onclick=()=>{dialog.close();apply(item.hash);notice('Applied '+item.name)}
    remove.className='icon';remove.innerHTML=icon('remove')
    remove.setAttribute('aria-label','Delete '+item.name)
@@ -66,7 +78,18 @@ function presetDialog(title,hash,apply){
     if(!storeList('presets',next))return
     records=next;render();field.focus()
    }
-   row.append(load,remove);entries.append(row)
+   const star=document.createElement('button')
+   star.className='icon'
+   star.textContent=item.star?'★':'☆'
+   star.setAttribute('aria-label','Favorite '+item.name)
+   star.setAttribute('aria-pressed',String(!!item.star))
+   star.onclick=()=>{
+    const next=records.map(v=>v===item?{...v,star:!v.star}:v)
+    if(!storeList('presets',next))return
+    records=next;render()
+    Array.from(entries.querySelectorAll('[aria-pressed]')).find(b=>b.getAttribute('aria-label')===star.getAttribute('aria-label'))?.focus()
+   }
+   row.append(load,star,remove);entries.append(row)
   }
  }
  $('#savedTitle').textContent=title+' presets'

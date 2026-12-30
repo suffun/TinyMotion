@@ -60,8 +60,8 @@ header .tools .btn {
 
 header #theme { min-width: 128px }
 header #theme:hover { background: var(--soft) }
-header #download { border-color: transparent }
-header #download:hover { background: var(--accent) }
+
+
 
 header :is(a, button):focus-visible {
   outline: 2px solid var(--accent);
@@ -94,8 +94,8 @@ header :is(a, button):focus-visible {
 }
 
 @media (max-width: 800px) {
-  header #download { width:40px; padding:0 }
-  header #download span { display:none }
+
+
 }
 @media (max-width: 460px) {
   header .tools #theme { padding:0 8px; min-width:108px; font-size:13px; gap:8px }

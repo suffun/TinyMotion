@@ -287,3 +287,85 @@ html:has(#transitionExhibition[open]){overflow:hidden}
  .gxFoot{flex-direction:column;gap:4px;align-items:stretch}
  .gxFoot h2{font-size:17px}
 }
+
+/* Keep the poster still while the live frame loads. */
+#library #cards:not(.list) .art { aspect-ratio: 1.42 }
+#library #cards .art img { transition: transform .55s cubic-bezier(.2,.7,.2,1) }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #library #cards .art:hover img { transform: scale(1.025) }
+}
+#library #cards .art:focus-within { outline: 2px solid var(--accent); outline-offset: 4px }
+#toast:has([data-again]) {
+  gap: 0;
+  padding: 4px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 96vw;
+}
+#toast :is(button,a) { min-height: 44px; display: inline-flex; align-items: center }
+#toast:has([data-again]) :is(button,a) {
+  padding: 0 clamp(8px,2vw,16px);
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+}
+#toast button[data-dismiss] { font-size: 20px; min-width: 40px }
+#toast :is(button,a):hover { background: #8883 }
+#composer {
+  border-block: 1px solid var(--line);
+  padding: 8px 0;
+}
+#composer summary { color: var(--accent); font-weight: 550; line-height: 44px }
+#composer[open], #curvePanel { display: grid; gap: 16px; padding-bottom: 16px }
+#composer label, #curvePanel label { display: grid; gap: 8px }
+#composer output, #frameLabel output { color: var(--accent); font-variant-numeric: tabular-nums }
+#studio:has(#curvePanel:not([hidden])) .easeCurve { width: 72px; height: 32px }
+@media(prefers-reduced-motion:reduce){
+  #frameLabel { display: none }
+  #library #cards .art img { transition: none }
+}
+
+#comparePair {
+  min-height:44px;
+  color:var(--accent);
+  font-weight:550;
+}
+#comparePair:hover,.pairGrid a:hover { text-decoration:underline; text-underline-offset:4px }
+#pairView {
+  width:min(1120px,96vw);
+  max-height:94dvh;
+  margin:auto;
+  padding:24px;
+  color:var(--fg);
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+#pairView::backdrop { background:#09091299 }
+#pairTitle { font-size:clamp(20px,3vw,32px); font-weight:550; letter-spacing:-.04em; margin:0 }
+.pairGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:24px 0 }
+.pairGrid select { background:var(--bg); border:1px solid var(--line); border-radius:8px; width:100%; height:44px; padding:0 12px }
+.pairGrid a { color:var(--accent); font-size:14px; display:inline-flex; align-items:center; min-height:44px }
+.pairScreen { position:relative; height:clamp(220px,43vh,440px); overflow:hidden; border-radius:8px; border:1px solid var(--line); margin-top:8px }
+.pairScreen :is(img,iframe) { position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; pointer-events:none }
+.pairBar { display:flex; justify-content:space-between; align-items:center; gap:16px }
+.pairBar input { flex:1; min-width:0; accent-color:var(--accent) }
+#pairView p { color:var(--dim); font-size:14px; margin:8px 0 0 }
+#fineMotion summary { color:var(--accent); font-weight:550; line-height:44px }
+#fineMotion[open] { display:grid; gap:16px; padding-bottom:16px }
+#fineMotion output { float:right; font-variant-numeric:tabular-nums }
+@media(max-width:640px){
+  #pairView { padding:16px }
+  .pairGrid { grid-template-columns:1fr; margin:8px 0; gap:4px }
+  .pairScreen { height:clamp(120px,21dvh,200px) }
+  .pairBar { gap:8px; flex-wrap:wrap }
+  .pairBar input { order:3; flex-basis:100%; height:28px }
+  #pairView .btn { padding:0 12px }
+}
+@media(min-width:1000px){
+  #library #cards:not(.list) { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:40px }
+}
+@media(prefers-reduced-motion:no-preference){
+  #transitions :is(.card-buttons,.favorite,.collection-meta,.filters) { transition:opacity .2s }
+  body:has(>canvas[data-symbiote]) #transitions :is(.card-buttons,.favorite,.collection-meta,.filters):not(:focus-within) { opacity:0; pointer-events:none }
+}
