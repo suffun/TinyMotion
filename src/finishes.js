@@ -21,7 +21,7 @@ function makeFinish(c,settings){
   whale:['Rope','Slide',.61,1.03,1.3,.92],
   ferrofluid:['Steel','Release',1.32,.9,.7,.4],
   eclipse:['Silk','Slide',.94,1.11,.95,.6],
-  edison:['Brass','Tug',1.46,1.12,.87,.69],
+  edison:['Brass','Tug',.94,.72,.87,.69],
   bioluminescence:['Neon','Release',.62,.84,1.13,.81],
   hourglass:['Brass','Wrap',1.15,.95,.95,1.42],
   feather:['Silk','Slide',.61,.8,1.48,1.2],

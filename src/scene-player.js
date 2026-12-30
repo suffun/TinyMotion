@@ -9,7 +9,9 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
   else{
    const b=main.getBoundingClientRect()
    const dx=e.clientX-b.left-position.x,dy=e.clientY-b.top-position.y
-   target=Math.tanh(dx/80)*Math.exp(-Math.hypot(dx,dy)/380)
+   const next=Math.tanh(dx/72)*Math.exp(-Math.hypot(dx,dy)/340)
+   if(Math.abs(target-next)<.006)return
+   target=next
   }
   schedule()
  }

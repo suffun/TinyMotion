@@ -26,7 +26,7 @@ function setupExhibition(presets){
  film.setAttribute('role','dialog');film.setAttribute('aria-modal','true');film.setAttribute('aria-label','Pull cord showcase')
  film.innerHTML=`<div class="screen"></div>
  <div class="filmTop"><span aria-live="polite"></span><button aria-label="Close showcase">Close ×</button></div>
- <div class="filmBar"><button aria-label="Previous cord">←</button><button>Try pull</button><button aria-pressed="false">Auto tour</button><a>Customize ↗</a><button aria-label="Next cord">→</button></div>`
+ <div class="filmBar"><button aria-label="Previous cord">←</button><button>Try pull</button><button aria-pressed="false">Auto tour</button><a href="#cord">Customize ↗</a><button aria-label="Next cord">→</button></div>`
  document.body.append(film)
  const screen=film.querySelector('.screen'),count=film.querySelector('.filmTop span')
  const [close,prev,play,tour,next]=film.querySelectorAll('button'),edit=film.querySelector('a')

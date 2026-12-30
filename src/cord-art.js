@@ -2975,9 +2975,8 @@ function flood(p,X,Y,old,w,h){
  field+=polarity*.62*rebound
  let X=cx+x,Y=cy+y+.024*r*sin(t*1.9),R=r,stretch=max(.72,min(1.48,1+.26*y/r-.21*rebound)),link=1
  if(start){
- const ox=cx+start.x,oy=cy+start.y
+ // The flood keeps its release origin while the nucleus follows the returning spring.
  if(p<.7){
- X=ox;Y=oy;stretch=max(.72,min(1.48,1+.26*start.y/r))
  // Keep a liquid nucleus visible between the outgoing and returning waves.
  R=r*(1-.78*smooth(p*3.75));link=1-.8*smooth(p*7)
  }else{
@@ -3033,7 +3032,7 @@ function flood(p,X,Y,old,w,h){
   ink.scale(d,d)
   ;(document.fullscreenElement||document.body).append(wave)
   const begin=performance.now(),duration=opt.duration*1000
-  burst={x:position.x-cx,y:position.y-cy,progress:0}
+  burst={progress:0}
   let applied=false,frame
   function finish(){
    cancelAnimationFrame(frame)

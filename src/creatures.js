@@ -566,10 +566,10 @@ function butterflyScene(){
     // Quick paired strokes separated by a glide with the wings spread.
     const flutter=(.5+.5*cos(t*1.65))**2
     const phase=4.95*t+1.25*sin(t*1.65)+p*tau*4+(force-.5)*1.8*sin(tau*p)+pull*2
-    const bank=Math.tanh(angle*3-.9*lag+gaze*.46)+.5*sin(p*tau*2)*sin(PI*p)
+    const bank=Math.tanh(angle*3-.9*lag+gaze*.72)+.5*sin(p*tau*2)*sin(PI*p)
     c.save();c.globalAlpha*=1-away
     const opacity=c.globalAlpha
-    c.rotate(angle*.48+gaze*.055+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+sin(PI*p)*(4+7*force)*cos(phase))
+    c.rotate(angle*.48+gaze*.11+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+sin(PI*p)*(4+7*force)*cos(phase))
     c.lineJoin=c.lineCap='round'
     // The downstroke pushes pollen outwards. A slower eddy trails each wing.
     const pulse=(.5+.5*cos(phase-.6))*(.4+flutter+pull)

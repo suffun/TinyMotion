@@ -36,7 +36,7 @@ function makeFinish(c,settings){
   whale:['Rope','Slide',.61,1.03,1.3,.92],
   ferrofluid:['Steel','Release',1.32,.9,.7,.4],
   eclipse:['Silk','Slide',.94,1.11,.95,.6],
-  edison:['Brass','Tug',1.46,1.12,.87,.69],
+  edison:['Brass','Tug',.94,.72,.87,.69],
   bioluminescence:['Neon','Release',.62,.84,1.13,.81],
   hourglass:['Brass','Wrap',1.15,.95,.95,1.42],
   feather:['Silk','Slide',.61,.8,1.48,1.2],
@@ -1534,7 +1534,9 @@ function step(){
   const spring=.014*opt.spring*finish.stiffness*(1+stiffening*extension**2)/(mass*(opt.elasticity||1))
   const radial=vx*nx+vy*ny
   const gravity=.46*(opt.gravity||1)
-  const force=Math.max(0,gravity+(radius-rest)*spring+radial*(1.15-.16*(opt.elasticity||1))*Math.sqrt(spring)*opt.damping*finish.loss)
+  // Keep enough radial energy for a soft overshoot without changing lateral drag.
+  const loss=Math.min(finish.loss,.78)
+  const force=Math.max(0,gravity+(radius-rest)*spring+radial*(1.15-.16*(opt.elasticity||1))*Math.sqrt(spring)*opt.damping*loss)
   const air=.0014*Math.abs(vx*ny-vy*nx)*opt.size
   const drag=Math.exp(-(.022*finish.loss*opt.damping+air)/Math.sqrt(mass))
   vx=(vx-nx*force)*drag
@@ -1591,6 +1593,15 @@ function prepareArt(){
 if(!mini)prepareArt()
 main.addEventListener('pointermove',e=>{if(paintArt?.track){idle=0;paintArt.track(e)}})
 main.addEventListener('pointerleave',()=>paintArt?.track?.(null))
+ // The homepage handle is small. Let the wings bank before the cursor reaches it.
+ const meadow=main.closest('#liveCord')?.closest('.hero')
+ function followPointer(e){
+  if(!visible||mouse.down||reduced.matches||opt.art!=='butterfly'||e.pointerType!=='mouse')return
+  idle=0
+  paintArt?.track?.(e.type==='pointerleave'?null:e)
+ }
+ meadow?.addEventListener('pointermove',followPointer)
+ meadow?.addEventListener('pointerleave',followPointer)
 let waveAge=1,waveKick=0,windup=0,previousTurn=0,turn=0,latched=false
 function instruction(){return finish.verb+' or tap to switch themes.'}
 function steer(x,amount){
@@ -1709,12 +1720,6 @@ function render(now){
  const shadow=opt.quality||economy||!opt.lightLevel?colorFilter||'none':
    colorFilter+' drop-shadow('+sx+'px '+sy+'px '+Math.ceil(depth*.84)+'px rgba(12,10,30,'+(opt.art==='butterfly'?(dark?.125:.072):(dark?.24:.125))*Math.min(1.4,opt.lightLevel)+'))'
  if(shadow!==lastShadow){canvas.style.filter=lastShadow=shadow}
- if(mouse.down&&activeId!==null){
-  const R=handleSize*.56
-  c.save();c.beginPath();c.arc(p.x,p.y,R,-PI/2,-PI/2+TAU*mouse.progress)
-  c.strokeStyle=mouse.ready?opt.glow:(luminance>.18?'#202337aa':'#ffffffaa')
-  c.lineWidth=2.5;c.lineCap='round';c.stroke();c.restore()
- }
  handle.style.transform='translate('+(p.x-handleSize/2)+'px,'+(p.y-handleSize/2)+'px)'
  idle=mouse.down||elapsed<1?0:idle+dt
  const settling=!mini&&(Math.abs(vx)+Math.abs(vy)>.09||Math.abs(angularV)>.001)
@@ -1779,8 +1784,8 @@ function reveal(toggle,flight){
  html[data-tm-reveal]::view-transition-group(root),
  html[data-tm-reveal]::view-transition-group(tm-edge),
  html[data-tm-reveal]::view-transition-group(tm-current){animation:none!important}
- html[data-tm-reveal]::view-transition-group(tm-edge){z-index:1}
- html[data-tm-reveal]::view-transition-group(tm-current){z-index:2}
+ html[data-tm-reveal]::view-transition-group(tm-edge){z-index:2}
+ html[data-tm-reveal]::view-transition-group(tm-current){z-index:3}
  html[data-tm-reveal]::view-transition-old(tm-edge),
  html[data-tm-reveal]::view-transition-old(tm-current){display:none}
  html[data-tm-reveal]::view-transition-new(tm-edge),
@@ -1803,10 +1808,19 @@ function reveal(toggle,flight){
   document.body.append(lens)
   style.textContent+='html[data-tm-reveal]::view-transition-new(root){filter:url(#tm-water-lens)}'
  }
+ // Keep the released cord live over both theme snapshots, below the effect layers.
+ const foreground=main.querySelector('.disk')
+ foreground.dataset.tmCord=''
+ style.textContent+=`
+ html[data-tm-reveal] [data-tm-cord]{view-transition-name:tm-cord!important}
+ html[data-tm-reveal]::view-transition-group(tm-cord){animation:none!important;z-index:1}
+ html[data-tm-reveal]::view-transition-old(tm-cord){display:none}
+ html[data-tm-reveal]::view-transition-new(tm-cord){animation:none!important;opacity:1;mix-blend-mode:normal}`
  const reactions=[]
  let transition,frame
  function stop(){transition?.skipTransition()}
  function clear(){
+  foreground.removeAttribute("data-tm-cord")
   lens?.remove()
   interrupt=null
   reactions.forEach(a=>a.cancel())
@@ -1942,6 +1956,11 @@ function release(e){
   // A transverse kick travels up through the suspension after the hand lets go.
   for(let i=1;i<8;i++)points[i].v=(points[i].v||0)+vx*Math.sin(i*PI/8)*finish.flex*.55
  }
+ // Even a sub-threshold pull should start returning on the first released frame.
+ if(distance>=6&&!reduced.matches&&end.y>rest+2){
+  const kick=Math.min((end.y-rest)*.12,finish.rebound*(.45+.65*force))
+  vy=Math.min(vy,-kick)
+ }
  if(accepted){
   if(distance<6&&!reduced.matches)test()
   else activate()
@@ -2045,6 +2064,8 @@ return {resize,test,preview(){
  audition=true;catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 },destroy(){
  audio?.close().catch(()=>{})
+ meadow?.removeEventListener('pointermove',followPointer)
+ meadow?.removeEventListener('pointerleave',followPointer)
  destroyed=true;visible=false;clearTimeout(wake)
  clearTimeout(resizeTimer)
  observer.disconnect();intersection.disconnect();mutation.disconnect()

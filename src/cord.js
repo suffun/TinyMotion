@@ -1319,7 +1319,9 @@ function step(){
   const spring=.014*opt.spring*finish.stiffness*(1+stiffening*extension**2)/(mass*(opt.elasticity||1))
   const radial=vx*nx+vy*ny
   const gravity=.46*(opt.gravity||1)
-  const force=Math.max(0,gravity+(radius-rest)*spring+radial*(1.15-.16*(opt.elasticity||1))*Math.sqrt(spring)*opt.damping*finish.loss)
+  // Keep enough radial energy for a soft overshoot without changing lateral drag.
+  const loss=Math.min(finish.loss,.78)
+  const force=Math.max(0,gravity+(radius-rest)*spring+radial*(1.15-.16*(opt.elasticity||1))*Math.sqrt(spring)*opt.damping*loss)
   const air=.0014*Math.abs(vx*ny-vy*nx)*opt.size
   const drag=Math.exp(-(.022*finish.loss*opt.damping+air)/Math.sqrt(mass))
   vx=(vx-nx*force)*drag
@@ -1376,6 +1378,15 @@ function prepareArt(){
 if(!mini)prepareArt()
 main.addEventListener('pointermove',e=>{if(paintArt?.track){idle=0;paintArt.track(e)}})
 main.addEventListener('pointerleave',()=>paintArt?.track?.(null))
+ // The homepage handle is small. Let the wings bank before the cursor reaches it.
+ const meadow=main.closest('#liveCord')?.closest('.hero')
+ function followPointer(e){
+  if(!visible||mouse.down||reduced.matches||opt.art!=='butterfly'||e.pointerType!=='mouse')return
+  idle=0
+  paintArt?.track?.(e.type==='pointerleave'?null:e)
+ }
+ meadow?.addEventListener('pointermove',followPointer)
+ meadow?.addEventListener('pointerleave',followPointer)
 let waveAge=1,waveKick=0,windup=0,previousTurn=0,turn=0,latched=false
 function instruction(){return finish.verb+' or tap to switch themes.'}
 function steer(x,amount){
@@ -1494,12 +1505,6 @@ function render(now){
  const shadow=opt.quality||economy||!opt.lightLevel?colorFilter||'none':
    colorFilter+' drop-shadow('+sx+'px '+sy+'px '+Math.ceil(depth*.84)+'px rgba(12,10,30,'+(opt.art==='butterfly'?(dark?.125:.072):(dark?.24:.125))*Math.min(1.4,opt.lightLevel)+'))'
  if(shadow!==lastShadow){canvas.style.filter=lastShadow=shadow}
- if(mouse.down&&activeId!==null){
-  const R=handleSize*.56
-  c.save();c.beginPath();c.arc(p.x,p.y,R,-PI/2,-PI/2+TAU*mouse.progress)
-  c.strokeStyle=mouse.ready?opt.glow:(luminance>.18?'#202337aa':'#ffffffaa')
-  c.lineWidth=2.5;c.lineCap='round';c.stroke();c.restore()
- }
  handle.style.transform='translate('+(p.x-handleSize/2)+'px,'+(p.y-handleSize/2)+'px)'
  idle=mouse.down||elapsed<1?0:idle+dt
  const settling=!mini&&(Math.abs(vx)+Math.abs(vy)>.09||Math.abs(angularV)>.001)
@@ -1564,8 +1569,8 @@ function reveal(toggle,flight){
  html[data-tm-reveal]::view-transition-group(root),
  html[data-tm-reveal]::view-transition-group(tm-edge),
  html[data-tm-reveal]::view-transition-group(tm-current){animation:none!important}
- html[data-tm-reveal]::view-transition-group(tm-edge){z-index:1}
- html[data-tm-reveal]::view-transition-group(tm-current){z-index:2}
+ html[data-tm-reveal]::view-transition-group(tm-edge){z-index:2}
+ html[data-tm-reveal]::view-transition-group(tm-current){z-index:3}
  html[data-tm-reveal]::view-transition-old(tm-edge),
  html[data-tm-reveal]::view-transition-old(tm-current){display:none}
  html[data-tm-reveal]::view-transition-new(tm-edge),
@@ -1588,10 +1593,19 @@ function reveal(toggle,flight){
   document.body.append(lens)
   style.textContent+='html[data-tm-reveal]::view-transition-new(root){filter:url(#tm-water-lens)}'
  }
+ // Keep the released cord live over both theme snapshots, below the effect layers.
+ const foreground=main.querySelector('.disk')
+ foreground.dataset.tmCord=''
+ style.textContent+=`
+ html[data-tm-reveal] [data-tm-cord]{view-transition-name:tm-cord!important}
+ html[data-tm-reveal]::view-transition-group(tm-cord){animation:none!important;z-index:1}
+ html[data-tm-reveal]::view-transition-old(tm-cord){display:none}
+ html[data-tm-reveal]::view-transition-new(tm-cord){animation:none!important;opacity:1;mix-blend-mode:normal}`
  const reactions=[]
  let transition,frame
  function stop(){transition?.skipTransition()}
  function clear(){
+  foreground.removeAttribute("data-tm-cord")
   lens?.remove()
   interrupt=null
   reactions.forEach(a=>a.cancel())
@@ -1727,6 +1741,11 @@ function release(e){
   // A transverse kick travels up through the suspension after the hand lets go.
   for(let i=1;i<8;i++)points[i].v=(points[i].v||0)+vx*Math.sin(i*PI/8)*finish.flex*.55
  }
+ // Even a sub-threshold pull should start returning on the first released frame.
+ if(distance>=6&&!reduced.matches&&end.y>rest+2){
+  const kick=Math.min((end.y-rest)*.12,finish.rebound*(.45+.65*force))
+  vy=Math.min(vy,-kick)
+ }
  if(accepted){
   if(distance<6&&!reduced.matches)test()
   else activate()
@@ -1830,6 +1849,8 @@ return {resize,test,preview(){
  audition=true;catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 },destroy(){
  audio?.close().catch(()=>{})
+ meadow?.removeEventListener('pointermove',followPointer)
+ meadow?.removeEventListener('pointerleave',followPointer)
  destroyed=true;visible=false;clearTimeout(wake)
  clearTimeout(resizeTimer)
  observer.disconnect();intersection.disconnect();mutation.disconnect()
@@ -1978,6 +1999,15 @@ function setupCord(){
  search.oninput=()=>filters.querySelector('[aria-pressed=true]').click()
  const groups={ferrofluid:'Machines',eclipse:'Cosmos',edison:'Objects',bioluminescence:'Creatures',hourglass:'Objects',feather:'Nature',lantern:'Objects',saturn:'Cosmos',prism:'Objects',mercury:'Machines',ember:'Cosmos'}
  const filters=$('#cordFilters')
+ const clearCords=document.createElement('button')
+ clearCords.className='btn'
+ clearCords.textContent='Clear filters'
+ clearCords.onclick=()=>{
+  search.value=collection.value=''
+  filters.firstElementChild.click()
+  filters.firstElementChild.focus()
+ }
+ $('#cordEmpty').append(clearCords)
  for(const group of ['All','Favorites','Nature','Creatures','Cosmos','Machines','Objects']){
   const button=document.createElement('button')
   button.textContent=group
@@ -1998,6 +2028,7 @@ function setupCord(){
     }
    }
    $('#cordEmpty').textContent=(collection.value||search.value.trim())?'No matches. Try another name, material or gesture.':'Tap the heart on a cord to save it here.'
+   $('#cordEmpty').append(clearCords)
    $('#cordEmpty').hidden=count>0
    filterToggle.textContent=(group==='All'?'Filters':group)+' · '+count
    $('#cordCount').textContent=count+(count===1?' cord':' cords')
@@ -2016,7 +2047,7 @@ function setupCord(){
   <button aria-label="Try ${item.name} cord"><span>${icon('play')}Try cord</span></button></div>
   <div class="cordMeta"><h2>${item.name}</h2><span>${style.material} · ${style.latch}</span></div>
   <div class="cordActions"><a href="#cord/${id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a>
-  <button aria-label="Copy HTML for ${item.name}">${icon('copy')}Copy HTML</button></div>`
+  <button aria-label="Copy code for ${item.name}">${icon('copy')}Copy code</button></div>`
   $('#cordCards').append(card)
   card.querySelector('.cordMeta').append(favoriteButton("cord:"+id,item.name,()=>{
    if(filters.children[1].getAttribute('aria-pressed')==='true')filters.children[1].click()
@@ -2024,7 +2055,7 @@ function setupCord(){
   function thumbnail(){
    if(!thumbs.has(id)){
     const settings=drafts.get(id)||item.settings
-    thumbs.set(id,mountCord(card.querySelector('.orbit'),()=>active.toggle(),{...settings,size:settings.size*1.22},true))
+    thumbs.set(id,mountCord(card.querySelector('.orbit'),()=>active.toggle(),{...settings,size:settings.size*1.28},true))
     nearCards.unobserve(card)
     pendingThumbs.delete(card)
    }
@@ -2141,7 +2172,7 @@ function setupCord(){
   for(const key of ['a','b'])next[key+'Out']=Math.max(next[key+'Out'],next[key+'In']+10)
   Object.assign(options,next)
  }
- $('#cordShare').onclick=e=>copy(location.href.split('#')[0]+hash(),e.currentTarget)
+ $('#cordShare').onclick=e=>copy(shareURL(hash()),e.currentTarget)
  $('#cordPresets').onclick=()=>presetDialog(preset.name,hash(),value=>{
   restore(value.split('?')[1]);refresh();player.preview()
  })
@@ -2284,7 +2315,7 @@ function setupCord(){
   gallery.hidden=!!preset;studio.hidden=!preset
   if(!preset){
    for(const [key,settings] of drafts){
-    thumbs.get(key)?.change({...settings,size:settings.size*1.22})
+    thumbs.get(key)?.change({...settings,size:settings.size*1.28})
     const card=gallery.querySelector('[data-cord="'+key+'"]')
     const finish=makeFinish(null,settings)
     card.querySelector('.cordMeta span').textContent=finish.material+' · '+finish.latch
@@ -2309,12 +2340,30 @@ function setupCord(){
   }
   refresh()
   if(play==='play'){
-   history.replaceState(null,'','#cord/'+id)
+   replaceRoute('#cord/'+id)
    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(preset?.id===id&&!$('#cord').hidden)player.test()}))
   }
  }
 
  show.dress=config=>{hanging.change(config);requestAnimationFrame(()=>hanging.resize())}
+ // Reuse the gallery renderer and its native pull, tap and keyboard gestures.
+ let headerCord
+ show.header=visible=>{
+  if(visible&&!headerCord){
+   headerCord=document.createElement('div')
+   headerCord.id='headerCord'
+   headerCord.innerHTML=cordMarkup.replaceAll('cordHint','headerCordHint')
+   $('.tools').append(headerCord)
+   const orbit=headerCord.querySelector('.orbit')
+   orbit.dataset.hanging=''
+   const solar=presets.find(item=>item.id==='eclipse')
+   const control=mountCord(orbit,()=>active.toggle(),{...solar.settings,scale:2,length:.84,size:1.3,travel:24},true)
+   const button=orbit.querySelector('.handle')
+   button.title='Pull or tap Solar Eclipse to switch themes'
+   button.onpointerenter=e=>{if(e.pointerType==='mouse')control.nudge()}
+  }
+  if(headerCord)headerCord.hidden=!visible
+ }
  show.home=id=>{
   const item=presets.find(v=>v.id===id)||defaultCord
   const settings=drafts.get(item.id)||item.settings
