@@ -98,7 +98,7 @@ function setupStory(travel){
   if(!returning&&!reduced.matches)pages[i].animate([{opacity:.15,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
   const visible=[0,2,3,5].includes(i)
   hanging.hidden=!visible
-  if(!i)showCord.home(new URLSearchParams(location.hash.split('?')[1]).get('cord'))
+  if(!i)showCord.home(new URLSearchParams(routeKey().split('?')[1]).get('cord'))
   if(i===2)showCord.dress(scenes.find(v=>v.id==='butterfly').settings)
   if(i===3)dress(look)
   if(i===4)sampleSite(last===3&&!reduced.matches&&!$('#stillWater').title.startsWith('Resume'))
@@ -131,10 +131,11 @@ function setupStory(travel){
    if(idx!==look)dress(idx)
   }
   const delta=i-p,t=Math.min(1,Math.max(0,(Math.abs(delta)-.28)/.22))
-  const opacity=reduced.matches?1:1-.24*t*t*(3-2*t)
+  const fade=t*t*(3-2*t)
+  const opacity=reduced.matches?1:1-.34*fade
   for(const [j,el] of pages.entries()){
    el.hidden=i!==j
-   if(i===j){el.style.opacity=opacity;el.style.translate=reduced.matches||i===1?'none':'0 '+(delta*52*t)+'px'}
+   if(i===j){el.style.opacity=opacity;el.style.translate=reduced.matches||i===1?'none':'0 '+(delta*42*fade)+'px'}
   }
   $('.first-actions').hidden=i!==0
   $('.first-actions').style.opacity=hanging.style.opacity=opacity
@@ -159,7 +160,7 @@ function setupStory(travel){
  })
  reduced.addEventListener('change',schedule)
  for(const link of all('header a[href="#home"]'))link.addEventListener('click',e=>{
-  if(location.hash==='#home'){e.preventDefault();go(0)}
+  if(routeKey()==='#home'){e.preventDefault();go(0)}
  })
  // Reset the story only when entering it, after the route has scrolled.
  // A hash change also fires while the outgoing page is still on screen.

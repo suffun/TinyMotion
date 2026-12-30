@@ -8,7 +8,8 @@ function saveEdit(){
   if(editPast.length>50)editPast.shift()
   editFuture.length=0
   editCheckpoint=hash
-  history.replaceState(null,'',hash)
+  replaceRoute(hash)
+  pageIdentity("studio",current.id)
  }
  $('#undoEdit').disabled=!editPast.length
  $('#redoEdit').disabled=!editFuture.length
@@ -22,7 +23,8 @@ function recallEdit(from,to){
  effect.value=current.id
  if(chosen!==current)bind(current)
  restoreEdit(query)
- history.replaceState(null,'',editCheckpoint)
+ replaceRoute(editCheckpoint)
+ pageIdentity("studio",current.id)
  update($('#editToggle').hidden)
 }
 $('#undoEdit').onclick=()=>recallEdit(editPast,editFuture)

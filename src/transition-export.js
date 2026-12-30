@@ -20,12 +20,13 @@ function moduleCode(item,opts){
   .replace('overlay=null',()=>secondary?'overlay='+standalone(secondary):'overlay=null')
 }
 const [uiFont,monoFont]=Array.from(document.querySelector('style').textContent.matchAll(/base64,([\w+/=]+)/g),m=>m[1])
-function sample(item,mode,playNow=false,scene=specimen,point,match=null){
+function sample(item,mode,playNow=false,scene=specimen,point,match=null,level=null){
  const demo=mode==='demo',mini=!['demo','export','copy'].includes(mode),still=mode==='still'
  const defaults=mini||mode==='copy'
  const opts=defaults?{duration:item.ms,intensity:'Medium',origin:point}:options()
  if(mini&&mode!=='still'&&typeof navigator!=='undefined'&&navigator.hardwareConcurrency<=4)opts.particleScale=.72
  if(match)Object.assign(opts,{intensity:match.intensity,tint:.45,startColor:match.pair[0],endColor:match.pair[1]})
+ if(level)opts.intensity=level
  const dark=defaults?(mode==='reverse'||mode==='rewind'):direction.selectedIndex===1
  const where=defaults?'top:16px;right:16px':places[position.selectedIndex]
  const content=match?"":mini?scene:demo?'':`<h1>${item.name}</h1><p>Switch themes to see the effect.</p>`

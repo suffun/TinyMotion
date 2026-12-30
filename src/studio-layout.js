@@ -9,7 +9,7 @@ function setupStudioLayout(){
     move.title=right?'Move preview left':'Move preview right'
   }
   function resizePanel(value){
-    const width=Math.round(Math.max(46,Math.min(72,value)))
+    const width=Math.round(Math.max(46,Math.min(75,value)))
     layout.style.setProperty('--previewWidth',width+'%')
     resize.setAttribute('aria-valuenow',width)
     resize.setAttribute('aria-valuetext',width+' percent')
@@ -43,7 +43,7 @@ function setupStudioLayout(){
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
     e.preventDefault()
     const step=(e.key==='ArrowRight'?2:-2)*(layout.classList.contains('previewRight')?-1:1)
-    resizePanel(e.key==='Home'?46:e.key==='End'?72:Number(resize.getAttribute('aria-valuenow'))+step)
+    resizePanel(e.key==='Home'?46:e.key==='End'?75:Number(resize.getAttribute('aria-valuenow'))+step)
   }
   $('#restoreLayout').onclick=()=>{
     dock(false);layout.style.removeProperty('--previewWidth')

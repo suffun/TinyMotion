@@ -207,19 +207,24 @@ const posters=Object.fromEntries(items.map(([file])=>{
  const id=file.toLowerCase()
  return [id,'data:image/webp;base64,'+fs.readFileSync(folder+'posters/'+id+'.webp').toString('base64')]
 }))
-const js='const posters='+JSON.stringify(posters)+';\nconst license='+JSON.stringify(license)+';\n'+runtime+'\nconst effects=['+effects.join(',\n')+'];\n'+art+'\n'+cord+'\n'+read('src/editor.js')+'\n'+read('src/saved.js')+'\n'+read('src/lake.js')+'\n'+read('src/gallery.js')+'\n'+read('src/garden.js')+'\n'+read('src/journey.js')+'\n'+read('src/story.js')+'\n'+read('src/app.js').replace('/*TRANSITION_EXPORT*/',()=>read('src/transition-export.js')).replace('/*EDIT_TOOLS*/',()=>['transition-tools','motion-match','studio-layout'].map(name=>read('src/'+name+'.js')).join('\n'))
+const js='const posters='+JSON.stringify(posters)+';\nconst license='+JSON.stringify(license)+';\n'+runtime+'\nconst effects=['+effects.join(',\n')+'];\n'+art+'\n'+cord+'\n'+read('src/editor.js')+'\n'+read('src/saved.js')+'\n'+read('src/lake.js')+'\n'+read('src/gallery.js')+'\n'+read('src/garden.js')+'\n'+read('src/journey.js')+'\n'+read('src/story.js')+'\n'+read('src/navigation.js')+'\n'+read('src/docs.js')+'\n'+read('src/app.js').replace('/*TRANSITION_EXPORT*/',()=>read('src/transition-export.js')).replace('/*EDIT_TOOLS*/',()=>['transition-tools','motion-match','studio-layout'].map(name=>read('src/'+name+'.js')).join('\n'))
 new Function(js)
 // A deployed build can supply an absolute URL for social crawlers.
-const site=process.env.TINYMOTION_PUBLIC_URL
+const site=process.env.TINYMOTION_PUBLIC_URL||(process.env.NETLIFY==='true'?process.env.URL:undefined)
 const socialImage=site?new URL('src/posters/eclipse.webp',site).href:'src/posters/eclipse.webp'
 const html=read('src/page.html')
  .replace('SOCIAL_IMAGE',socialImage)
  .replace('MARK_INLINE',mark)
  .replace('MARK_URI','data:image/svg+xml;base64,'+Buffer.from(mark).toString('base64'))
- .replace('/*CSS*/',()=>read('src/style.css').replace('FONT_DATA',font).replace('MONO_DATA',serif)+read('src/studio.css')+read('src/motion.css')+read('src/identity.css')+read('src/collection.css')+read('src/hero.css')+cordStyles+read('src/cord.css')+read('src/timeline.css')+read('src/backdrop.css')+read('src/atelier.css')+read('src/refine.css')+read('src/export.css')+read('src/mixer.css')+read('src/dna.css')+read('src/exhibition.css')+read('src/modes.css')+read('src/capture.css')+read('src/gallery.css')+read('src/lake.css')+read('src/story.css')+read('src/garden.css')+read('src/transition-tools.css')+read('src/studio-layout.css'))
+ .replace('/*CSS*/',()=>read('src/style.css').replace('FONT_DATA',font).replace('MONO_DATA',serif)+read('src/studio.css')+read('src/motion.css')+read('src/identity.css')+read('src/collection.css')+read('src/hero.css')+cordStyles+read('src/cord.css')+read('src/timeline.css')+read('src/backdrop.css')+read('src/atelier.css')+read('src/refine.css')+read('src/export.css')+read('src/mixer.css')+read('src/dna.css')+read('src/exhibition.css')+read('src/modes.css')+read('src/capture.css')+read('src/gallery.css')+read('src/lake.css')+read('src/story.css')+read('src/garden.css')+read('src/transition-tools.css')+read('src/studio-layout.css')+read('src/design.css'))
  .replace('/*APP*/',()=>js.replaceAll('</script','<\\/script'))
  .replace('LICENSES',()=>engineLicense)
  .replace('GEIST_LICENSE',()=>read(folder+'geist-license.txt'))
  .replace('MONO_LICENSE',()=>read(folder+'mono-license.txt'))
 fs.writeFileSync('index.html',html)
 console.log(html.length)
+if(process.argv.includes('--site')){
+ const {publish}=await import('./publish.mjs')
+ const butterfly=scenes.find(item=>item.id==='butterfly').settings
+ publish({html,items,site,posters,butterfly,example:cordHTML(butterfly),cords:[...scenes,...newCords,{id:'mercury',name:'Mercury'},{id:'ember',name:'Ember'}]})
+}

@@ -95,7 +95,7 @@ function showMatch(result){
     const item=effects.find(entry=>entry.id===id)
     const suggestion=add('section','',actions)
     add('p',reasons[id],suggestion)
-    add('button',item.name,suggestion).onclick=()=>{
+    add('button','Preview '+item.name,suggestion).onclick=()=>{
       current=item
       effect.value=id
       restoreEdit('')
@@ -103,6 +103,11 @@ function showMatch(result){
       direction.selectedIndex=Number(dark)
       intensity.value=level
       start.value=pair[0];end.value=pair[1];tint.value=45
+      renderFine()
+      bind(current)
+      if(matchMedia('(max-width:960px)').matches){
+        $('#studio .stage').scrollIntoView({block:'start',behavior:'instant'})
+      }
       replay()
     }
   }

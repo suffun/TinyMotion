@@ -153,3 +153,23 @@ Heart a design, then use My collections to group saved transitions and cords. Co
 Record & performance shows the React file size, recent rendering rate and canvas dimensions. Record demo captures five seconds of silent WebM on supported browsers. Wait for the current transition to finish first. The recorder reconstructs canvas layers and the clipped theme reveal, so browser-only filters, surrounding page text and DOM transforms can differ. A supplied screenshot may be visible in your video. Recording requires no microphone or screen sharing.
 
 See [installation examples](docs/INSTALL.md) for HTML, Vue, React and Next.js. Generated standalone files and minified embeds require no network connection.
+
+## Static deployment
+
+The offline build stays in `index.html`. For a public site, set `TINYMOTION_PUBLIC_URL` to the HTTPS origin where the site will be served. Deploy at the domain root. Netlify can use its assigned production URL automatically. Other hosts should supply the variable at build time.
+
+Run these commands from the project directory with Node 22 or later.
+
+```sh
+node build.mjs --site
+node verify.mjs
+node visual-check.mjs
+node check-site.mjs
+node preview.mjs
+```
+
+Open [the compressed local preview](http://127.0.0.1:4192/). Without a public origin, the preview uses localhost in canonical links, social images and the sitemap. Rebuild with the public origin before uploading. Publish only the generated `dist/` folder from a fresh checkout. Enable directory indexes, compression and custom 404 handling. Hosts without Netlify header support need equivalent rules from `dist/_headers`. Only the fingerprinted script gets immutable caching.
+
+The hosted site serves separate gallery posters and a shared application script. The standalone offline file embeds those assets. Both versions support existing fragment links. Hosted navigation uses routes such as `/cord/edison/`, `/studio/eclipse/` and `/docs/react/`. Verify direct reload, back navigation and the copied configuration URL after deployment.
+
+Press `?` for shortcuts or `/` to search a gallery. The footer can reopen the most recently viewed design. Save a preset to retain its settings. Uploaded screenshots stay in the current tab and are excluded from shared links.

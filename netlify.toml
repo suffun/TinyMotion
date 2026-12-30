@@ -1,0 +1,6 @@
+[build]
+  command = "node build.mjs --site && node verify.mjs && node visual-check.mjs && node check-site.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

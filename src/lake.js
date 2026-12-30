@@ -10,7 +10,7 @@ function lakeDial(night){
  <g class="orb">${night?'<circle cx="120" cy="40" r="33" fill="#fffbe7"/><g fill="#e5dfce"><circle cx="109" cy="30" r="6"/><circle cx="129" cy="54" r="5"/><circle cx="112" cy="49" r="3"/></g>':'<circle cx="40" cy="40" r="34" fill="#fff4bb"/><circle cx="40" cy="40" r="28" fill="#ffbb38"/>'}
  </g></svg>`
 }
-function setupLake(){
+function setupLake(commit){
  const section=$('.hero'),scene=$('.almanac'),panes=[...scene.children]
  const ripples=[]
  const skyCanvas=document.createElement('canvas')
@@ -44,13 +44,13 @@ function setupLake(){
  // Reuse a single soft lantern sprite for both banks.
  const spark=document.createElement('canvas')
  spark.width=spark.height=40
- const light=spark.getContext('2d'),halo=light.createRadialGradient(20,20,0,20,20,20)
+ const light=spark.getContext('2d',{willReadFrequently:true}),halo=light.createRadialGradient(20,20,0,20,20,20)
  halo.addColorStop(0,'#fffde0');halo.addColorStop(.12,'#fff8aa')
  halo.addColorStop(.23,'#ffda605e');halo.addColorStop(1,'#ffc94000')
  light.fillStyle=halo;light.fillRect(0,0,40,40)
  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  function pen(i){
-  c=panes[i].getContext('2d')
+  c=panes[i].getContext('2d',{willReadFrequently:true})
   c.setTransform(panes[i].width/W,0,0,panes[i].height/H,0,0)
   const top=i===1?Math.max(0,shore-.4*S-4):0
   c.clearRect(0,top,W,H-top)
@@ -116,7 +116,7 @@ function setupLake(){
   const layer=terrain[index]
   if(ready.has(index))return layer
   const d=layer.height/(H-crop)
-  c=layer.getContext('2d')
+  c=layer.getContext('2d',{willReadFrequently:true})
   c.setTransform(layer.width/W,0,0,d,0,-crop*d)
   c.clearRect(0,crop,W,H-crop)
   ink=palettes[index]
@@ -130,7 +130,7 @@ function setupLake(){
   c.fillStyle=lake;c.fillRect(0,shore,W,H-shore)
   // Snapshot the ridge once into the display pane before composing it.
   // Sampling the destination itself can force a full copy for every row.
-  const mirror=panes[0],scratch=mirror.getContext('2d')
+  const mirror=panes[0],scratch=mirror.getContext('2d',{willReadFrequently:true})
   scratch.setTransform(1,0,0,1,0,0)
   scratch.clearRect(0,0,layer.width,layer.height)
   scratch.drawImage(layer,0,0)
@@ -146,6 +146,43 @@ function setupLake(){
   }
   ready.add(index)
   return layer
+ }
+ // Render the two other times of day away from the input thread. The first
+ // frame and any cache miss still use the exact same synchronous drawing code.
+ let terrainJob
+ function warmTerrain(){
+  terrainJob?.terminate()
+  if(!window.Worker||!window.OffscreenCanvas||navigator.connection?.saveData)return
+  const missing=[0,1,2].filter(i=>!ready.has(i))
+  if(!missing.length)return
+  const program=`
+   onmessage=({data:{W,H,S,crop,shore,width,height,palettes,missing}})=>{
+    let c,ink,seed
+    const rnd=${rnd},ready=new Set(),terrain=[],panes=[new OffscreenCanvas(width,height)]
+    ${poly}
+    ${line}
+    ${ridge}
+    ${landscape}
+    for(const index of missing){
+     terrain[index]=new OffscreenCanvas(width,height)
+     const bitmap=landscape(index).transferToImageBitmap()
+     postMessage({index,bitmap},[bitmap])
+    }
+    close()
+   }`
+  const url=URL.createObjectURL(new Blob([program],{type:'text/javascript'}))
+  try{
+   const job=terrainJob=new Worker(url)
+   job.onmessage=({data:{index,bitmap}})=>{
+    if(job===terrainJob&&!ready.has(index)){
+     terrain[index].getContext('2d',{willReadFrequently:true}).drawImage(bitmap,0,0)
+     ready.add(index)
+    }
+    bitmap.close()
+   }
+   job.onerror=()=>job.terminate()
+   job.postMessage({W,H,S,crop,shore,width:terrain[0].width,height:terrain[0].height,palettes,missing})
+  }catch{terrainJob?.terminate()}finally{URL.revokeObjectURL(url)}
  }
  function size(layer,width,height){
   const w=Math.max(1,Math.round(width)),h=Math.max(1,Math.round(height))
@@ -173,6 +210,7 @@ function setupLake(){
   foreground()
   if(!paused&&!reduced.matches)parallax()
   present(drag||flight?phase:storyTime??+night)
+  warmTerrain()
  }
  function foreground(){
   seed=745
@@ -255,6 +293,7 @@ function setupLake(){
     else circles[1].style.opacity=1-lum
    }
   }
+  panes[2].style.filter=phase>0?"brightness("+(1-.44*smooth(phase))+")":"none"
   sky();drawLife()
   measure(start)
  }
@@ -271,7 +310,7 @@ function setupLake(){
    c.lineCap='round'
    for(let i=0;i<count;i++){
     const u=(i+.5)/count,f=u*(.55+.45*u),y=shore+f*water
-    const wave=Math.sin(13*i+t*(1.2+f)),spread=S*(.028+.11*f)
+    const wave=.72*Math.sin(13*i+t*(1.2+f))+.28*Math.sin(i*.43-t*2.4+f*5),spread=S*(.028+.11*f)
     const x=orbX+spread*(.65*Math.sin(43*i)+.15*wave)
     const width=S*(.004+.019*(1-f)+.008*wave)
     c.globalAlpha=strength*(.48+.32*Math.cos(i*7+t*1.8))*(1-.55*f)
@@ -367,6 +406,9 @@ function setupLake(){
   const start=performance.now(),dt=Math.min(250,t-last)
   last=t;clock+=dt
   const moving=dx!==tx||dy!==ty
+  // Rock the near treetops about their roots without repainting the forest.
+  const breeze=.11*Math.sin(clock*.00074)+.045*Math.sin(clock*.0018+.7)
+  panes[2].style.rotate=breeze.toFixed(3)+'deg'
   if(moving){
    dx=Math.abs(tx-dx)<.002?tx:dx+(tx-dx)*.18
    dy=Math.abs(ty-dy)<.002?ty:dy+(ty-dy)*.18
@@ -385,6 +427,7 @@ function setupLake(){
  }
  function resume(){
   clearTimeout(delay);cancelAnimationFrame(tick);tick=0
+  if(reduced.matches)panes[2].style.rotate=""
   pause.hidden=reduced.matches
   pause.title=paused?'Resume landscape animation':'Pause landscape animation'
   pause.setAttribute('aria-label',pause.title)
@@ -446,7 +489,7 @@ function setupLake(){
  document.addEventListener('visibilitychange',resume)
  function sky(){
   lastSky=clock
-  c=skyCanvas.getContext('2d')
+  c=skyCanvas.getContext('2d',{willReadFrequently:true})
   c.setTransform(skyCanvas.width/W,0,0,skyCanvas.height/H,0,0)
   const sky=c.createLinearGradient(0,0,0,shore)
   sky.addColorStop(0,tone('#faf9f3','#ffc8aa','#0b1132'))
@@ -577,8 +620,11 @@ function setupLake(){
    }
    flight=0
    if(goal!==+night&&!blocked()){
-    const effect=chosen
-    bind(effect,{duration:0});active.toggle();bind(effect)
+    if(commit)commit()
+    else{
+     const effect=chosen
+     bind(effect,{duration:0});active.toggle();bind(effect)
+    }
     storyTime=null;syncTheme()
     if(phase!==+night)present(+night)
     return
@@ -661,7 +707,7 @@ function setupLake(){
   const d=Math.min(pixelRatio,1.25,Math.sqrt((lean?600000:1100000)/(rect.width*rect.height)))
   plate.width=mask.width=Math.round(rect.width*d)
   plate.height=mask.height=Math.round(rect.height*d)
-  const source=plate.getContext('2d'),paint=mask.getContext('2d')
+  const source=plate.getContext('2d',{willReadFrequently:true}),paint=mask.getContext('2d',{willReadFrequently:true})
   if(!source||!paint)return
   const layers=[skyCanvas,...panes].map(layer=>[layer,layer.getBoundingClientRect()])
   source.scale(plate.width/rect.width,plate.height/rect.height)

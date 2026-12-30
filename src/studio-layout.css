@@ -9,11 +9,11 @@
 #resizePanel { display:none }
 @media(min-width:961px){
   #studio .studio {
-    grid-template-columns:minmax(0,min(var(--previewWidth,68%),100% - 312px)) 24px minmax(0,1fr);
+    grid-template-columns:minmax(0,min(var(--previewWidth,75%),100% - 312px)) 24px minmax(0,1fr);
     grid-template-areas:"canvas grip options"; gap:0;
   }
   #studio .studio.previewRight {
-    grid-template-columns:minmax(0,1fr) 24px minmax(0,min(var(--previewWidth,68%),100% - 312px));
+    grid-template-columns:minmax(0,1fr) 24px minmax(0,min(var(--previewWidth,75%),100% - 312px));
     grid-template-areas:"options grip canvas";
   }
   #studio .stage { grid-area:canvas }

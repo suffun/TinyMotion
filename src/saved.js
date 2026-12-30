@@ -131,7 +131,10 @@ queueMicrotask(()=>{
   bar.className='personalBar'
   bar.innerHTML='<button type="button" class="openCollections" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 5h8l2 3h10v12H2z"/></svg>My collections</button><span></span><div></div>'
   bar.querySelector('button').onclick=()=>openPersonalCollections()
-  if(cards.id==='cards')document.querySelector('.collection-meta').append(bar);else cards.before(bar)
+  if(cards.id==='cards')document.querySelector('.collection-meta').append(bar);else {
+   bar.append(document.querySelector('#randomCord'))
+   cards.before(bar)
+  }
  }
  refreshCollectionBars()
 })

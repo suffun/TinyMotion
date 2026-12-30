@@ -20,7 +20,7 @@ try {
 <header><div class="wrap bar">
 <a href="#home" class="brand" aria-label="TinyMotion">MARK_INLINE<span>tinymotion</span></a>
 <nav><a href="#home">Home</a><a href="#library">Transitions</a><a href="#cord">Pull Cords</a><a href="#docs">Docs</a></nav>
-<div class="row tools"><button id="storySaved" aria-label="Saved collections" title="Saved collections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z"/></svg></button></div>
+<div class="row tools"><button id="storySaved" aria-label="Saved collections" title="Saved collections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z"/></svg></button><button id="homeSwitch" role="switch" aria-label="Dark mode" aria-checked="false"></button></div>
 </div></header>
 <main id="home">
 <section class="hero" aria-label="Interactive theme preview">
@@ -29,13 +29,13 @@ try {
 <div class="almanac" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
 <div class="welcome" data-fx-item>
 <h1><span>Every switch</span><br><span>tells a story.</span> <span id="dial"></span></h1>
-<p id="demoHelp">Pull the butterfly to switch themes. Find a transition or cord you love, then copy the code for your site.</p>
+<p id="demoHelp">Light and dark mode for your website. Try a transition, pull a cord, then copy the code.</p>
 </div>
 <div class="advanced-head wrap" hidden><p>Drag the divider to compare themes. Press Play to watch the transition.</p><button class="btn" id="closePreview">Done</button></div>
 <div id="compare" data-fx-item role="group" aria-label="Light and dark poster">
 <input type="range" min="0" max="100" value="50" id="split" aria-label="Compare light and dark themes">
 <span aria-hidden="true"><svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3 3 8l5 5m8-10 5 5-5 5"/></svg></span></div>
-<div class="first-actions" data-fx-item><button id="theme" class="btn blue"></button><button data-jump="1">Explore transitions ↓</button><button class="openFilm">Watch showcase</button><a id="browseCords" href="#cord"></a></div>
+<div class="first-actions" data-fx-item><button id="theme" class="btn blue"></button><button data-jump="1">Explore transitions ↓</button><button id="tryCord">Try a pull cord</button><a id="browseCords" href="#cord"></a></div>
 <div class="chapters">
 <section><small>01 &nbsp; / &nbsp; Theme transitions</small><h2>Change the light.</h2>
 <p>Watch the whole page shift from one theme to the other. Pick an effect to try it here.</p>
@@ -68,14 +68,14 @@ try {
 <main id="transitions" hidden>
 <div class="wrap">
 <section id="library">
-<div class="toolbar"><div class="library-title"><h2>Transitions</h2><p>Click a preview to switch this page between light and dark.</p></div>
+<div class="toolbar"><div class="library-title"><h2>Transitions</h2><p>Select a preview to switch the whole page between light and dark.</p></div>
 <button class="btn" id="filtersToggle" aria-expanded="false" aria-controls="filters"><i data-i="filter"></i>Search &amp; filter</button><div id="filters" class="row filters"><label class="search"><i data-i="search"></i><input type="search" placeholder="Search transitions" aria-label="Search transitions"><kbd>/</kbd></label>
 <label class="select"><i data-i="filter"></i><select aria-label="Category" id="category"><option value="">All categories</option><option>Favorites</option><option>Cosmic</option><option>Digital</option><option>Material</option><option>Organic</option></select><i data-i="down"></i></label>
 <div class="row view"><button aria-label="Grid view" data-view="grid" class="active"><i data-i="grid"></i></button><button aria-label="List view" data-view="list"><i data-i="list"></i></button></div></div></div>
-<div class="collection-meta"><div role="status"><span id="count"></span> <span id="effectWord">effects</span></div><button id="comparePair">Compare</button><button id="advanced" aria-expanded="false" aria-controls="advancedControls"><i data-i="sliders"></i>Advanced preview</button></div>
-<div id="cards"></div><div id="empty" hidden>No matching transitions. <button id="reset">Clear filters</button></div>
+<div class="collection-meta"><div role="status"><span id="count"></span> <span id="effectWord">effects</span></div><button id="randomEffect" title="Play a random visible transition"><i data-i="shuffle"></i> Surprise me</button><button id="comparePair">Compare</button><button id="advanced" aria-expanded="false" aria-controls="advancedControls"><i data-i="sliders"></i>Advanced preview</button></div>
+<div id="cards"></div><div id="empty" role="status" hidden>No matching transitions. <button id="reset">Clear filters</button></div>
 </section>
-<section id="install"><h2>Add it to your site</h2><div><p>Use <strong>Copy HTML</strong> to try a complete example in a new HTML file. Already have a theme button? Choose <strong>Customize</strong>, select JavaScript under Get the code, and save the export as <code>motion.js</code>.</p>
+<section id="install"><h2>Add it to your site</h2><div><p>Use <strong>Copy code</strong> to try a complete example in a new HTML file. Already have a theme button? Choose <strong>Customize</strong>, select JavaScript under Get the code, and save the export as <code>motion.js</code>.</p>
 <pre><code>import mount from './motion.js'
 mount(document.querySelector('#theme'))</code></pre>
 <p>Set your dark colors under <code>html.dark</code>. <a href="#docs">Read the setup guide →</a></p></div></section>
@@ -83,10 +83,10 @@ mount(document.querySelector('#theme'))</code></pre>
 </main>
 <section id="cord" class="wrap panel" aria-label="Pull Cord" hidden>
 <div id="cordGallery">
-<div class="cordTitle"><h1>Pull Cord</h1><div class="filmLinks"><button class="openFilm">Showcase</button><a class="atelierLink" href="#cord/butterfly?material=3&amp;reveal=4">Open Atelier <span aria-hidden="true">→</span></a></div></div>
-<p>Pull to switch themes. Customize a cord, then copy it into your site.</p>
+<div class="cordTitle"><h1>Pull Cords</h1><div class="filmLinks"><button id="randomCord" title="Open a random visible cord">Surprise me</button><button class="openFilm">Showcase</button><a class="atelierLink" href="#cord/butterfly?material=3&amp;reveal=4">Open Atelier <span aria-hidden="true">→</span></a></div></div>
+<p>Pull or tap a cord to switch themes. Customize it to get the code.</p>
 <button id="filterToggle" aria-expanded="false" aria-controls="cordBrowse">Filters · 28</button><div class="cordBrowse" id="cordBrowse"><div id="cordFilters" role="group" aria-label="Filter pull cords"></div><div class="cordQuery"><input id="cordSearch" type="search" aria-label="Search cords by name, material or gesture" aria-controls="cordCards" placeholder="Name, material or gesture"><span id="cordCount" role="status" aria-atomic="true"></span></div></div>
-<div id="cordCards" role="group" aria-label="Pull cord previews"></div><p id="cordEmpty" hidden>Tap the heart on a cord to save it here.</p>
+<div id="cordCards" role="group" aria-label="Pull cord previews"></div><p id="cordEmpty" role="status" hidden>Tap the heart on a cord to save it here.</p>
 <section class="featured" aria-labelledby="featuredTitle">
 <div class="wrap"><div class="filmTitle"><h2 id="featuredTitle">Featured creations</h2><button class="openFilm">Showcase</button></div>
 <p>Three handles, each paired with a different reveal. Try one or tour all 28 cords.</p></div>
@@ -176,14 +176,14 @@ mount(document.querySelector('#theme'))</code></pre>
 <input id="splitThemes" type="range" min="0" max="100" value="50" aria-label="Compare before and after" hidden>
 <button id="originPad" hidden aria-label="Drag to position the reveal. Use arrow keys to move, Enter to apply or Escape to cancel."><span>Drag to position · Release to play</span></button></div>
 <div class="row controls"><button id="replay" aria-label="Play transition" class="btn black"><i data-i="play"></i>Play</button><span id="fps" role="status">Local preview</span><div class="row view"><button data-size="100%" class="active" aria-label="Desktop"><i data-i="desktop"></i></button><button data-size="768px" aria-label="Tablet"><i data-i="tablet"></i></button><button data-size="375px" aria-label="Mobile"><i data-i="mobile"></i></button></div><button class="icon" id="local" aria-label="Use a screenshot"><i data-i="picture"></i></button><input hidden type="file" accept="image/jpeg,image/png,image/webp" id="image"><button id="full" aria-label="Play fullscreen" class="icon"><i data-i="full"></i></button></div></div>
-<div role="separator" id="resizePanel" aria-label="Preview width" aria-orientation="vertical" aria-valuemin="46" aria-valuemax="72" aria-valuenow="68" tabindex="0"></div>
+<div role="separator" id="resizePanel" aria-label="Preview width" aria-orientation="vertical" aria-valuemin="46" aria-valuemax="75" aria-valuenow="75" tabindex="0"></div>
 <aside aria-label="Transition settings"><div class="settings-title"><label for="effect">Transition</label><div class="editActions"><button id="undoEdit" aria-label="Undo edit" title="Undo"><i data-i="undo"></i></button><button id="redoEdit" aria-label="Redo edit" title="Redo"><i data-i="redo"></i></button><button id="resetSettings">Reset</button></div></div>
 <div class="studioMode" role="group" aria-label="Editor controls">
 <button aria-pressed="true">Simple</button><button aria-pressed="false">Advanced</button></div>
 <details id="motionMatch"><summary>Motion Match</summary>
 <p>Choose a screenshot to find colors, effects and cords. Analysis runs on this device.</p>
 <button class="btn" id="matchUpload">Choose screenshot</button>
-<div id="matchResult" hidden></div></details>
+<div id="matchResult" aria-live="polite" hidden></div></details>
 <div class="choice"><select id="effect" aria-label="Transition"></select><i data-i="down"></i></div>
 <div class="editTabs" role="group" aria-label="Edit transition">
 <button aria-pressed="true" aria-controls="editMotion">Motion</button>
@@ -258,9 +258,10 @@ mount(document.querySelector('#theme'))</code></pre>
 <section id="docs" hidden class="wrap panel"><a class="back" href="#library">← Library</a>
 <h1>Documentation</h1>
 <p>TinyMotion runs in your browser. The library, demos, font and code exporters work offline. No account, API key, CDN or build step required.</p>
-<h2>Pull Cord</h2><p>Open <a href="#cord">Pull Cord</a> and choose Customize. Atelier lets you pair any handle with a different page reveal. Open Motion Mixer to choose a recipe or add two accents. Move the round points to set the start and end. The diamond sets peak intensity. Inspect mix lets you scrub the sequence. Save recipe stores your mix with the current handle in this browser. Focus hides the editor until you open Settings. Shuffle pairing tries a new combination of finish, color and motion. Check the spring graph under Motion curves and use Position to place a floating embed. Each cord has a material and a gesture. Try a short tug, a sideways slide or a circular drag for Wrap. For Release, keep the cord stretched until you let go. A straight pull works on every design. Choose Small, Medium or Large to resize the whole cord. Adjust distance, spring tension and timing in Motion. Choose a strand, palette and light direction in Appearance. Undo or redo edits with Ctrl or Command + Z and Shift + Ctrl or Command + Z. Inspect reveal lets you scrub the theme change or compare its timing with the original. Bring Your Website places the cord over local screenshots. Desktop and mobile frames crop the image to fit. Dragging saves relative placement in links and floating exports. Adjust the pixel insets in Position to switch back. Drag the grip to move it, or focus the grip and press the arrow keys. Images stay out of links and downloads. A tap, Enter or Space also switches themes. Tap a heart to favorite a design. Use Presets to save a named setup on this device. Copy link includes your settings and requires a reachable copy of TinyMotion. Choose Try on site to preview your cord hanging from the homepage. Get code offers a floating HTML snippet, a React component and a complete demo. The floating versions toggle html.dark and data-theme. Style both themes with your own page colors.</p><h2>Try a transition</h2><p>Switch the theme on the home page to see an effect. Browse effects and press any preview to play it on the whole page. Choose Advanced preview for more controls.</p><p>Drag the divider to compare themes. Transitions and press Play. Pause to inspect a detail or drag the timeline to find a frame. Use the arrow keys on either slider for small adjustments. Escape returns to the split view. Canvas switches to the gallery artwork.</p>
-<h2>Get started</h2><p>Hover over a card for a preview. Copy HTML gives you a standalone example. Transitions in the <a href="#studio">playground</a>. Play transition tests your chosen direction on a sample page. The fullscreen control expands the sample. “Try on this page” switches TinyMotion itself from its current theme.</p>
-<h2>HTML & JavaScript</h2><p>Save the HTML export as index.html and open it. For an existing website, save the JavaScript export as motion.js, add a button, and import the module. Use the .dark class on the root element for your colors.</p>
+<h2>Get started</h2><p>Choose a preview in <a href="#library">Transitions</a> to switch the whole page. Select <strong>Copy code</strong> for a standalone HTML example, or <strong>Customize</strong> to adjust the timing and colors.</p>
+<p>In the <a href="#studio">studio</a>, Play tests the effect inside the preview. Try on this page applies it to TinyMotion.</p>
+<h2>Try a transition</h2><p>Switch the theme on the home page to see an effect. Browse effects and press any preview to play it on the whole page. Choose Advanced preview for more controls.</p><p>Drag the divider to compare themes. Select an effect and press Play. Pause to inspect a detail or drag the timeline to find a frame. Use the arrow keys on either slider for small adjustments. Escape returns to the split view. Canvas switches to the gallery artwork.</p>
+<h2>Pull Cord</h2><p>Open <a href="#cord">Pull Cord</a> and choose Customize. Atelier lets you pair any handle with a different page reveal. Open Motion Mixer to choose a recipe or add two accents.</p><p>Move the round points to set the start and end. The diamond sets peak intensity. Inspect mix lets you scrub the sequence. Save recipe stores your mix with the current handle in this browser. Focus hides the editor until you open Settings. Shuffle pairing tries a new combination of finish, color and motion. Check the spring graph under Motion curves and use Position to place a floating embed. Each cord has a material and a gesture. Try a short tug, a sideways slide or a circular drag for Wrap. For Release, keep the cord stretched until you let go. A straight pull works on every design.</p><p>Choose Small, Medium or Large to resize the whole cord. Adjust distance, spring tension and timing in Motion. Choose a strand, palette and light direction in Appearance. Undo or redo edits with Ctrl or Command + Z and Shift + Ctrl or Command + Z. Inspect reveal lets you scrub the theme change or compare its timing with the original. Bring Your Website places the cord over local screenshots. Desktop and mobile frames crop the image to fit. Dragging saves relative placement in links and floating exports. Adjust the pixel insets in Position to switch back. Drag the grip to move it, or focus the grip and press the arrow keys. Images stay out of links and downloads.</p><p>A tap, Enter or Space also switches themes. Tap a heart to favorite a design. Use Presets to save a named setup on this device. Copy link includes your settings and requires a reachable copy of TinyMotion.</p><p>Choose Try on site to preview your cord hanging from the homepage. Get code offers a floating HTML snippet, a React component and a complete demo. The floating versions toggle html.dark and data-theme. Style both themes with your own page colors.</p><h2>HTML & JavaScript</h2><p>Save the HTML export as index.html and open it. For an existing website, save the JavaScript export as motion.js, add a button, and import the module. Use the .dark class on the root element for your colors.</p>
 <pre>&lt;button id="theme"&gt;Switch theme&lt;/button&gt;
 &lt;script type="module"&gt;
   import mount from './motion.js'
@@ -287,6 +288,8 @@ mount(document.querySelector('#theme'))</code></pre>
 <p>Wrap the content in &lt;main&gt; for glass and gravity distortion. Images, video and canvases keep their colors. Add data-symbiote-ignore to preserve rectangular artwork or data-symbiote-art to preserve filled SVG paths. The reveal uses difference blending, best with near-white and near-black surfaces. Test custom palettes before shipping.</p>
 <h2>Accessibility & performance</h2><p>System reduced motion or duration 0 switches instantly. Scrolling or resizing finishes a sweep. These effects use Canvas 2D, with optional WebGL for Liquid Metal and Ink Bleed and SVG filters for Glass Shatter and Black Hole. Performance depends on screen size and hardware. Theme preference uses local storage unless storageKey is null.</p>
 <h2>Sharing links</h2><p>Share links work between visitors when hosted on the same static site. Local file links only work on your own device.</p>
+<h2>Privacy</h2><p>Motion Match reads screenshots in your browser. TinyMotion does not upload them. Your theme, favorites, presets and recently opened design can be stored on this device. Clear site data in your browser to remove these preferences.</p><p>Shared links can include your settings. Anyone who opens the link can see them. Your hosting provider may log page requests.</p>
+<h2>Licensing</h2><p>TinyMotion and original animations © 2026 Sufiyan Khan. Check the notices included in your export before publishing. The engine and fonts have separate licenses listed under Credits.</p>
 <h2>Credits</h2>
 <p><strong>TinyMotion and original animations</strong><br>Copyright (c) 2026 Sufiyan Khan</p>
 <details><summary>Third-party licenses</summary>
@@ -304,10 +307,10 @@ mount(document.querySelector('#theme'))</code></pre>
         <h2>Explore</h2>
         <a href="#library">Transitions</a>
         <a href="#cord">Pull cords</a>
-        <button id="endSaved">Saved collections</button>
+        <a href="#library/cinema">Motion Cinema</a><a id="resumeDesign" hidden></a><button id="endSaved">Saved collections</button>
       </div>
       <div>
-        <h2>Try a design</h2>
+        <h2>Examples</h2>
         <a href="#studio/eclipse">Eclipse</a>
         <a href="#studio/butterfly-aurora">Butterfly Aurora</a>
         <a href="#cord/butterfly">Butterfly cord</a>
@@ -315,11 +318,15 @@ mount(document.querySelector('#theme'))</code></pre>
       <div>
         <h2>Resources</h2>
         <a href="#docs">Documentation</a>
-        <a href="https://github.com/suffun/TinyMotion">GitHub ↗</a>
+        <a href="#docs/get-started">Installation</a><a href="#docs/customization">Customization</a><a href="https://github.com/suffun/TinyMotion">GitHub ↗</a>
       </div>
     </div>
+    <a href="#home" id="signature" aria-label="TinyMotion home"><svg viewBox="0 0 1000 218" aria-hidden="true"><text y="164" textLength="996" lengthAdjust="spacingAndGlyphs">tinymotion</text><text y="164" textLength="996" lengthAdjust="spacingAndGlyphs">tinymotion</text></svg></a>
+    <div class="legalLinks"><a href="#docs/privacy">Privacy</a><a href="#docs/licensing">Licensing</a><button id="openKeys">Keyboard shortcuts <kbd>?</kbd></button></div>
     <div class="end-base"><span>© 2026 Sufiyan Khan</span><button id="endTop">Back to top ↑</button></div>
   </div>
 </footer>
 <div id="toast" role="status" hidden></div>
+<dialog id="shortcuts" aria-labelledby="keysTitle"><form method="dialog"><h2 id="keysTitle">Keyboard shortcuts</h2><button class="btn" aria-label="Close shortcuts">×</button></form>
+<dl><dt>Search the current gallery</dt><dd>/</dd><dt>Show shortcuts</dt><dd>?</dd><dt>Activate a focused cord</dt><dd>Enter</dd><dt>Replay in Motion Cinema</dt><dd>P</dd><dt>Close a dialog</dt><dd>Esc</dd></dl></dialog>
 <script>/*APP*/</script></body></html>

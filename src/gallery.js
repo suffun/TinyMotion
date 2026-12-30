@@ -150,7 +150,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
     <button type="button" aria-label="Previous transition" aria-keyshortcuts="ArrowLeft">←</button>
     <button type="button" autofocus aria-keyshortcuts="P">${icon('replay')}Preview</button>
     <button type="button" aria-label="Next transition" aria-keyshortcuts="ArrowRight">→</button>
-    <a>${icon('sliders')}Customize</a>
+    <a href="#studio">${icon('sliders')}Customize</a>
    </div>
   </div>
  </div>`
@@ -163,7 +163,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
  top.insertBefore(auto,full)
  top.insertBefore(heart,full)
  edit.before(take)
- take.textContent='Copy HTML'
+ take.textContent='Copy code'
  let list=[],index=0,job=0,start,timer,playing=false
  function advance(){
   clearTimeout(timer)
@@ -320,8 +320,12 @@ function setupPair(){
     const select=side.querySelector('select')
     for(const item of effects)select.add(new Option(item.name,item.id))
     select.selectedIndex=initial
-    select.onchange=loadPair
-    return {select,screen:side.querySelector('.pairScreen'),link:side.querySelector('a')}
+    const strength=document.createElement('select')
+    strength.setAttribute('aria-label','Intensity for transition '+(index+1))
+    for(const level of ['Subtle','Medium','Extreme'])strength.add(new Option(level,level))
+    side.querySelector('a').before(strength)
+    select.onchange=strength.onchange=loadPair
+    return {select,strength,screen:side.querySelector('.pairScreen'),link:side.querySelector('a')}
   })
   function stop(){
     cancelAnimationFrame(frame)
@@ -340,9 +344,9 @@ function setupPair(){
     for(const side of sides){
       const item=effects.find(e=>e.id===side.select.value)
       side.link.href='#studio/'+item.id+(match?'?'+new URLSearchParams({
-        ms:match.ms,d:Number(reverseMode),i:match.intensity==='Subtle'?0:1,
+        ms:match.ms,d:Number(reverseMode),i:side.strength.selectedIndex,
         a:match.pair[0].slice(1),b:match.pair[1].slice(1),t:45
-      }):'')
+      }):'?i='+side.strength.selectedIndex+'&d='+Number(reverseMode))
       side.link.textContent='Customize '+item.name+' →'
       side.link.onclick=()=>dialog.close()
       for(const option of side.select.options)option.disabled=option.value===sides.find(s=>s!==side).select.value
@@ -368,7 +372,7 @@ function setupPair(){
           draw()
         }
       }
-      view.srcdoc=sample(item,reverseMode?'rewind':'timeline',false,specimen,null,match)
+      view.srcdoc=sample(item,reverseMode?'rewind':'timeline',false,specimen,null,match,side.strength.value)
       side.screen.append(view)
     }
   }
@@ -396,7 +400,9 @@ function setupPair(){
     reverseMode=Boolean(match?.dark)
     reverse.textContent=reverseMode?'Dark → Light':'Light → Dark'
     const choices=match?match.choices.map(id=>effects.find(e=>e.id===id)):effects
-    sides.forEach(({select},i)=>{
+    sides.forEach(({select,strength},i)=>{
+      strength.value=match?.intensity||'Medium'
+      strength.disabled=reduced.matches
       select.replaceChildren(...choices.map(item=>new Option(item.name,item.id)))
       select.selectedIndex=i
     })
@@ -420,7 +426,10 @@ function setupPair(){
     stop()
     for(const side of sides)side.screen.replaceChildren()
   }
-  reduced.addEventListener('change',()=>{if(dialog.open)loadPair()})
+  reduced.addEventListener('change',()=>{
+    for(const side of sides)side.strength.disabled=reduced.matches
+    if(dialog.open)loadPair()
+  })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
   window.addEventListener('hashchange',()=>dialog.close())
   return openComparison

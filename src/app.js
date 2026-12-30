@@ -63,8 +63,13 @@ async function copy(text,button){
 const switchSheet=document.createElement('style')
 switchSheet.textContent=switchCSS
 document.head.append(switchSheet)
+const homeSwitch=$('#homeSwitch')
+homeSwitch.onclick=()=>theme.click()
 function updateThemeLabel(dark){
  const home=theme.parentElement.id==='dial'
+ homeSwitch.hidden=!home
+ homeSwitch.setAttribute('aria-checked',String(dark))
+ homeSwitch.title=dark?'Switch to light mode':'Switch to dark mode'
  const label=(home?'Try ':'')+(dark?'light':'dark')+' mode'
  if(home){
   theme.innerHTML=lakeDial(dark)
@@ -124,7 +129,7 @@ function play(item,opts){
      return
    }
    toast.getAnimations().forEach(animation=>animation.cancel())
-   toast.innerHTML='<button data-again>↻ Replay</button><a href="#studio/'+item.id+'">Customize</a><button data-copy>Copy HTML</button><button data-dismiss aria-label="Dismiss">×</button>'
+   toast.innerHTML='<button data-again>↻ Replay</button><a href="#studio/'+item.id+'">Customize</a><button data-copy>Copy code</button><button data-dismiss aria-label="Dismiss">×</button>'
    toast.hidden=false
    toast.querySelector('[data-again]').onclick=()=>play(item,opts)
    const duplicate=toast.querySelector('[data-copy]')
@@ -172,6 +177,14 @@ document.addEventListener('visibilitychange',stopHover)
 const posterObserver=new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries){
   if(!isIntersecting)continue
+  target.onerror=()=>{
+   target.onerror=null
+   target.hidden=true
+   const retry=document.createElement('span')
+   retry.textContent='Preview '+target.closest('article').querySelector('h3').textContent
+   retry.className='posterFallback'
+   target.after(retry)
+  }
   target.src=posters[target.dataset.poster]
   posterObserver.unobserve(target)
  }
@@ -193,7 +206,7 @@ for(const item of effects){
  effect.add(new Option(item.name,item.id))
  const el=document.createElement('article')
  el.innerHTML=`<div class="art"><img data-id="${item.id}" loading="lazy" data-poster="${item.id}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Try on page — ${item.name}"><span class="play">${icon('play')}<span>Try on page</span></span></button></div>
- <div class="info"><h3>${item.name}</h3><time datetime="PT${item.ms/1000}S">${item.ms/1000}s</time><div class="card-buttons"><a href="#studio/${item.id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a><button class="duplicate" aria-label="Copy HTML for ${item.name}">${icon('copy')}Copy HTML</button></div></div>`
+ <div class="info"><h3>${item.name}</h3><time data-group="${item.group}" datetime="PT${item.ms/1000}S">${item.ms/1000}s</time><div class="card-buttons"><a href="#studio/${item.id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a><button class="duplicate" aria-label="Copy code for ${item.name}">${icon('copy')}Copy code</button></div></div>`
  el.querySelector('.info').append(favoriteButton("transition:"+item.id,item.name,()=>filter()))
  const art=el.querySelector('.art')
  galleryObserver.observe(art)
@@ -454,15 +467,15 @@ function leave(){box.classList.remove('expanded')}
 window.addEventListener('message',e=>{if(e.source===preview.contentWindow&&e.data==='exit-preview')leave()})
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')leave()
- if(e.key==='/'&&!$('#transitions').hidden&&document.activeElement!==search){e.preventDefault();showFilters(true);search.focus()}
+ if(e.key==='/'&&!e.target.closest('input,textarea,select,dialog')&&!document.querySelector('dialog[open]')&&!$('#transitions').hidden&&document.activeElement!==search){e.preventDefault();showFilters(true);search.focus()}
 })
 $('#copy').onclick=e=>{code();copy($('#source').value,e.currentTarget)}
 $('#save').onclick=()=>{code();save(filename(),$('#source').value)}
 function studioHash(){return '#studio/'+current.id+'?'+new URLSearchParams({x:originX.value,y:originY.value,fine:readFine().join(","),detail:detailDensity.value,layer:layerChoice.value,mix:strength.value,c1:early.value,c2:late.value,from:revealPoint.selectedIndex,ms:duration.value,e:easing.selectedIndex,s:speed.selectedIndex,i:intensity.selectedIndex,d:direction.selectedIndex,p:position.selectedIndex,a:start.value.slice(1),b:end.value.slice(1),t:tint.value,z:switchSize.value,r:switchShape.selectedIndex,...(current.id==='symbiote'?{bloom:bloomValues().join('.')}: {})})}
 $('#effectPresets').onclick=()=>presetDialog(current.name,studioHash(),hash=>{
- history.replaceState(null,'',hash);route()
+ replaceRoute(hash);route()
 })
-$('#share').onclick=e=>copy(location.href.split('#')[0]+studioHash(),e.currentTarget)
+$('#share').onclick=e=>copy(shareURL(studioHash()),e.currentTarget)
 format.onchange=code
 $('#original').onclick=()=>{tint.value=0;update(true)}
 let pendingColor
@@ -491,7 +504,7 @@ effect.onchange=()=>{
  if(current.id==='symbiote'&&advancedMode)$('#bloomTab').click()
  bind(current)
  // Keep the live controls, focus and scroll position when comparing effects.
- history.replaceState(null,'',studioHash())
+ replaceRoute(studioHash())
  replay()
 }
 // During a continuous edit, leave the form and undo history alone. Only
@@ -530,15 +543,15 @@ document.addEventListener('click',event=>{
  galleryReturn={link,gallery,top:link.getBoundingClientRect().top}
 })
 function route(){
- if(/^#studio\/(?:smoke|firestorm|lightning-strike)(?:[/?]|$)/.test(location.hash))history.replaceState(null,'','#library')
- endComparison();closePlacement();stopHover();leave();if(!location.hash.startsWith('#studio'))picture='';screenshotAction();$('#toast').hidden=true
- const [path,q]=location.hash.slice(1).split('?'),[page,id,target]=path.split('/')
+ if(/^#studio\/(?:smoke|firestorm|lightning-strike)(?:[/?]|$)/.test(routeKey()))replaceRoute('#library')
+ endComparison();closePlacement();stopHover();leave();if(!routeKey().startsWith('#studio'))picture='';screenshotAction();$('#toast').hidden=true
+ const [path,q]=routeKey().slice(1).split('?'),[page,id,target]=path.split('/')
  const view=page==='library'?'transitions':['studio','docs','cord'].includes(page)?page:'home'
  const onHome=view==='home'
  if(view==='cord')bind(chosen,{duration:0})
  else if(!$('#cord').hidden)bind(chosen)
  const holder=onHome?$('#dial'):$('.tools')
- if(theme.parentElement!==holder)holder.prepend(theme)
+ if(theme.parentElement!==holder)holder.append(theme)
  updateThemeLabel(document.documentElement.classList.contains('dark'))
  for(const key of ['home','transitions','studio','docs','cord'])$('#'+key).hidden=key!==view
  all('nav a').forEach(a=>{
@@ -548,6 +561,8 @@ function route(){
    else a.removeAttribute('aria-current')
  })
  positionBar()
+ theme.hidden=view==='cord'
+ showCord.header(view==='cord')
  if(view==='cord')showCord(id,target,q)
  if(onHome)showCord.home(new URLSearchParams(q).get('cord'))
  if(view==='studio'){
@@ -565,11 +580,14 @@ function route(){
  const back=galleryReturn?.gallery===view&&!galleryReturn.link.closest('[hidden]')?galleryReturn:null
  const top=back?scrollY+back.link.getBoundingClientRect().top-back.top:0
  scrollTo({top,behavior:'instant'})
+ if(view==='docs')showGuide(id)
+ if(view==='transitions'&&id==='cinema')requestAnimationFrame(()=>$('#library .galleryOpen')?.click())
  if(onHome)$('#home').dispatchEvent(new Event('story-enter'))
  if(back)back.link.focus({preventScroll:true})
  if(view!=='studio'&&!(view==='cord'&&id))galleryReturn=null
  if(view==='studio'&&target==='code')openCode()
  else if(codeSheet.open)codeSheet.close()
+ pageIdentity(view,id)
  const region=$('#'+view)
  region.tabIndex=-1
  if(document.activeElement?.closest('[hidden]'))region.focus({preventScroll:true})
@@ -661,7 +679,7 @@ function navigate(){
  const ticket=++revision
  transition?.skipTransition()
  arrival?.cancel()
- const [page,id]=location.hash.slice(1).split('?')[0].split('/')
+ const [page,id]=routeKey().slice(1).split('?')[0].split('/')
  const next=page==='library'?'transitions':['studio','docs','cord'].includes(page)?page:'home'
  const region=$('#'+next)
  const switchCord=next==='cord'&&Boolean(id)!==$('#cordGallery').hidden
@@ -721,7 +739,7 @@ else{
  for(const type of introEvents)window.addEventListener(type,endIntro,{capture:true,passive:true})
  setTimeout(endIntro,1300)
 }
-compare();window.onhashchange=navigate;route()
+setupGuide();setupShortcuts();compare();startNavigation()
 requestAnimationFrame(()=>nav.classList.add('ready'))
 
 // One moving surface per group. Re-measure after the hidden studio opens.
@@ -786,7 +804,14 @@ document.addEventListener('click',e=>{
  glyph.animate({transform:frames[action.id]},{duration:440,easing:'cubic-bezier(.2,.7,.25,1)'})
 },true)
 
-setupStory(setupLake())
+if(window.tmLanding){
+ window.tmLanding.toggle=()=>{
+  const effect=chosen
+  bind(effect,{duration:0});active.toggle();bind(effect)
+ }
+ if(window.tmLanding.scroll&&!$('#home').hidden)scrollTo({top:window.tmLanding.scroll,behavior:'instant'})
+}
+setupStory(window.tmLanding?.travel||setupLake())
 setupGallery()
 const compareMatches=setupPair()
 
