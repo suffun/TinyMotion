@@ -611,14 +611,16 @@ function pixelDissolve(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGa
       const spark=seed>.958;
       if(energy<.02) continue;
       const flight=Math.max(0,p);
-      const travel=spreading?flight*(1.6-.6*flight):flight*flight;
+      // Tiles in the same row bank together before snapping onto the grid.
+      const lane=Math.sin(row*.21+col*.065);
+      const travel=spreading?flight*(1.6-.6*flight):flight*flight*(1.25-.25*flight);
       const lift=4*flight*(1-flight);
       // Near fragments rise toward the viewer before finding their grid cell.
       const depth=(.53+.42*seed)/(1-.16*lift*seed);
       const side=Math.max(1,size*depth*(.62+.38*energy+lift*cGain*(spark?.94:.4)));
-      const a=px+driftX[i]*travel*aGain+size*lift*(seed-.5)*1.6-side/2;
+      const a=px+driftX[i]*travel*aGain+size*lift*((seed-.5)*1.12+lane*.85)-side/2;
       const b=py+driftY[i]*travel*bGain-side/2+
-        (spreading?spread*.71*flight*flight:-size*lift*1.45);
+        (spreading?spread*.71*flight*flight:-size*lift*(1.45+.47*lane));
       const tone=spark?3:seed>.68?2:seed>.34?1:0;
       ctx.globalAlpha=intensity*energy*(layer?1:.84);
       if(layer&&flight>.015){

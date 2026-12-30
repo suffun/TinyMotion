@@ -552,7 +552,10 @@ function buildPigment() {
       float pulp=paper(q*4.7+fold*.31);
       float tooth=noise(pos*.73);
       float offset=.36*bend.x+.22*fold+.04*pulp;
-      float wet=age+offset+.009*tooth;
+      // Pigment creeps along the paper grain before the dense pool arrives.
+      float fibre=noise(vec2(pos.x*.106+fold*2.,pos.y*.58+pulp));
+      float fringe=hairline(age+offset-.37,.19)*fibre;
+      float wet=age+offset+.009*tooth+.085*fringe;
       float thin=wet+.12*noise(q*2.7)+.04*pulp;
       float deep=age-.23*bend.y+.18*fold+.021*pulp;
       float wash=smoothstep(.14,.65,thin);
@@ -568,7 +571,7 @@ function buildPigment() {
       pigment=mix(pigment,vec3(.046,.079,.15),smoothstep(.71,1.13,deep));
       pigment=mix(pigment,vec3(.028,.037,.061),smoothstep(1.1,1.61,deep));
       float margin=hairline(thin-.37,.023)+hairline(wet-.61,.019);
-      pigment*=1.-.19*margin;
+      pigment*=1.-.21*margin-.085*fringe;
       alpha=max(alpha,margin*.33);
       // A broken champagne seam catches light in the denser pools.
       float seam=wet-.81+.08*noise(q*2.);
@@ -783,7 +786,8 @@ function inkBleed(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,
     }
     const outer=boundary(14), inner=boundary(-67);
     stain(outer,edge,'#98bfc6',.26);
-    stain(boundary(6),edge,'#667696',.48);
+    stain(boundary(6),edge,'#667696',.39);
+    stain(boundary(3),edge,'#344468',.27);
     stain(edge,inner,'#263457',.36);
     stain(edge,boundary(-33),pool,.84);
     stain(boundary(1.6),boundary(-12),pool,1);

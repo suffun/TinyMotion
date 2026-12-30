@@ -53,7 +53,7 @@ function network(canvas,wash,x,y,spreading,mobile,createWash,[aGain=1,bGain=1,cG
   n.links=n.links.filter(({l},j)=>!j||l<scale*1.55*aGain)
   for(const [j,link] of n.links.entries()){
    const {p,l}=link
-   const bend=(random()-.5)*.32
+   const bend=(random()-.5)*.28+.095*sin(n.d/scale+n.depth*3)
    link.cx=(p.x+n.x)/2-(n.y-p.y)*bend
    link.cy=(p.y+n.y)/2+(n.x-p.x)*bend
    link.weight=n.depth*(j===0?1:.52)
@@ -101,6 +101,15 @@ function network(canvas,wash,x,y,spreading,mobile,createWash,[aGain=1,bGain=1,cG
     c.globalAlpha=.18*light;c.strokeStyle=spreading?'#4855df':'#915ccf';c.lineWidth=2+3*weight;c.stroke()
     c.globalAlpha=light*.82;c.strokeStyle=spreading?'#a2ecff':'#e8ceff';c.lineWidth=.5+weight;c.stroke()
     if(f<1){
+     // Follow the same quadratic as the axon with a fading pulse tail.
+     if(weight>.36){
+      const z=max(0,f-.22),v=1-z
+      c.beginPath()
+      c.moveTo(v*v*start.x+2*z*v*cx+z*z*end.x,v*v*start.y+2*z*v*cy+z*z*end.y)
+      c.lineTo(a,b);c.lineWidth=1.45*weight
+      c.strokeStyle=spreading?'#ecfdff':'#fff3ff'
+      c.globalAlpha=light*smooth(u*5);c.stroke()
+     }
      const s=cGain*scale*(.10+.22*weight)
      c.globalAlpha=light*smooth(u*4)
      c.drawImage(bloom,a-s,b-s,2*s,2*s)

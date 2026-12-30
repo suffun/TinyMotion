@@ -149,7 +149,10 @@ function makeField(canvas, wash, x, y, spreading, mobile, createWash) {
     const weight=min(radius*.64,scale*146)*smooth((1-t)*4.8)
     function boundary(a){
       const sweep=.54*sin(3*a+wave*.44)+.31*cos(5*a-wave*.39)+.15*sin(8*a+wave)
-      const ripple=.085*sin(15*a-wave)+.053*cos(27*a+wave*.8)
+      // Smaller folds follow each lobe and relax first on retraction.
+      const tissue=a+.046*sin(4*a-wave*.62)
+      const relax=spreading?1:.58+.42*pulse
+      const ripple=relax*(.085*sin(15*tissue-wave)+.053*cos(27*tissue+wave*.8))
       return radius+weight*(sweep*(1.12-.4*vis)+ripple*drift)
     }
     const rim = []
@@ -192,7 +195,7 @@ function makeField(canvas, wash, x, y, spreading, mobile, createWash) {
       const pull=1+elastic*(hold-.35)*(spreading?.64:1.08)
       const reach=strength*grow*(length+15*drift*sin(cycle*.63))*pull
       const thickness=size*strength*Math.sqrt(grow)*(.96-.19*grip)/Math.sqrt(pull)
-      const bend=(.35+.65*pulse)*drift*1.5
+      const bend=(.35+.65*pulse)*drift*1.5*(spreading?1:.68+.32*pulse)
       // Sample along a trail fixed in page coordinates. As the root advances,
       // the same bends travel down the body rather than sliding over the page.
       function trail(distance) {

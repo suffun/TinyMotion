@@ -539,6 +539,9 @@ function buildMetal(){
    float ripple=sin(5.*drift+phase+wake*.057)+.38*cos(12.*drift-phase*1.2-wake*.083);
    float crest=exp(-wake*.078);
    float phi=1.54*crest-(1.-crest)*(.28*sin(.077*wake+ripple)+.15*ripple);
+   // Short capillary waves damp behind the first reflected strip.
+   float capillary=sin(.41*wake+2.*ripple+crossFlow)*exp(-.104*wake);
+   phi+=.089*capillary*(1.-crest);
    float shear=(1.-crest)*(.16*crossFlow+.045*sin(19.*drift+phase+.14*wake));
    vec2 axis=vec2(cos(a),sin(a));
    vec3 normal=normalize(vec3(axis*sin(phi)+vec2(-axis.y,axis.x)*shear,cos(phi)));
@@ -548,6 +551,9 @@ function buildMetal(){
       +.9*bell((v+.29)*19.)+.91*bell((v-.63)*9.)+.35*bell((v-.48)*5.);
    silver+=.55*bell((d-1.2)*1.5)+.36*bell((eye.x+.78)*25.);
    silver+=.22*bell((v-.79)*34.)*(.6+.4*crossFlow);
+   float fresnel=pow(1.-abs(normal.z),5.);
+   silver=mix(silver,.82+.12*crossFlow,.45*fresnel);
+   silver+=.21*bell((v-.45*eye.x+.13)*27.)*(.6+.4*capillary);
    vec3 color=mix(vec3(.008,.012,.025),vec3(.82,.91,1.),min(silver,1.06));
    color+=vec3(.21,.13,.055)*bell((v+.56)*5.);
    // A grazing reflection outlines the rolled edge even in the dark bands.
@@ -647,7 +653,8 @@ function liquidMetal(canvas, wash, x, y, spreading, mobile, createWash, [aGain=1
       const cycle=phase*(1.85+.32*Math.cos(drop.seed))+drop.seed;
       const pulse=Math.sin(cycle);
       if(pulse<=0||scale<=0)continue;
-      const lift=pulse*pulse;
+      // Hold each neck briefly, then round the droplet as it rejoins.
+      const lift=pulse*pulse*(.8+.2*smooth(pulse));
       const size=scale*drop.size*pulse*tension;
       if(size<.35)continue;
       const a=drop.angle+.075*Math.sin(phase+drop.seed);

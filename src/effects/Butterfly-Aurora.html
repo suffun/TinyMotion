@@ -576,13 +576,14 @@ function neuralField(canvas, wash, x, y, spreading, mobile, createWash) {
     const px=x+r*Math.cos(angle),py=y+r*Math.sin(angle);
     const ca=Math.cos(rotation),sa=Math.sin(rotation);
     function strokePose(side){
-      const cycle=beat+side*(.13+.55*bank);
+      // The leading edge turns first. The lower silk catches up on the downbeat.
+      const cycle=beat+side*(.13+.55*bank)+.14*Math.sin(beat-.48);
       const fold=(.5+.5*Math.sin(cycle))**1.45*(.84-.25*glide);
       const sx=side*size*(1-fold)*(1-side*.31*bank);
       const sy=size*(.96+.16*fold);
       const pitch=.17*Math.cos(cycle)+side*.17*bank;
       const dx=17*sx,dy=-14*sy+17*size*pitch;
-      return {sx,sy,pitch,lag:.26*Math.cos(cycle-.78),fold,
+      return {sx,sy,pitch,lag:(.19+.11*fold)*Math.cos(cycle-.92)+.045*Math.sin(2*cycle),fold,
         tx:px+dx*ca-dy*sa,ty:py+dx*sa+dy*ca};
     }
     return {px,py,rotation,size,wings:[strokePose(-1),strokePose(1)],
@@ -624,10 +625,11 @@ function neuralField(canvas, wash, x, y, spreading, mobile, createWash) {
     }
     ctx.restore();
     paths.forEach((p,k)=>{
-      if (k!==6) stroke(p,gradient,k%3===0?1.2:.75,(.44-Math.abs(k-6)*.056)*strength);
+      if (k!==6) stroke(p,gradient,k%3===0?1.2:.75,(.34-Math.abs(k-6)*.045)*strength*(.88+.12*Math.sin(phase+k*.7)));
     });
     stroke(edge,gradient,12,.13*strength);
-    stroke(edge,gradient,5,.55*strength);
+    stroke(edge,gradient,8,.19*strength);
+    stroke(edge,gradient,4,.34*strength);
     stroke(edge,'#e8fbff',1.8,strength);
     ctx.save();
     ctx.clip(edge);

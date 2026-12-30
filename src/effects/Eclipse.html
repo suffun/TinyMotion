@@ -594,6 +594,9 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,c
     ctx.globalAlpha=Math.min(1,bGain*visible*(.045+.955*total));
     const halo=4*(1+.15*(bGain-1)+.025*Math.sin(t*9));
     ctx.drawImage(corona,-halo,-halo,2*halo,2*halo);
+    // A diffuse inner corona hugs the limb through totality.
+    ctx.globalAlpha=Math.min(.58,total*visible*.54*bGain);
+    glow(1.52,[[0,'#fff6dc00'],[.64,'#fff6dc00'],[.674,'#fff3cc'],[.72,'#c9daff63'],[1,'#b8d5ff00']]);
     // Only the sun's illuminated crescent is visible before totality.
     ctx.save();
     ctx.beginPath();
@@ -635,9 +638,12 @@ function eclipse(canvas,wash,x,y,spreading,mobile,createWash, [aGain=1,bGain=1,c
       }
       const flash=Math.exp(-((dt/(dt>0?.021:spreading?.034:.048))**2));
       ctx.globalAlpha=visible*flash;
-      ctx.strokeStyle='#fff9df';ctx.lineWidth=.027;
+      ctx.strokeStyle='#fff9df';ctx.lineWidth=.017+.013*flash;
       ctx.beginPath();ctx.arc(0,0,1.021,0,tau);ctx.stroke();
-      ctx.translate(-1.016,0);
+      ctx.translate(-1.016,.042*Math.sin(dt*31));
+      ctx.save();ctx.scale(1,.76);
+      glow(.31,[[0,'#ffffff'],[.22,'#fffadd'],[.6,'#ffc77c68'],[1,'#ffb44100']]);
+      ctx.restore();
       glow(spreading?.92:1.19,[[0,'#fff'],[.09,'#fffff6'],[.24,'#ffe7b7ba'],[.52,'#ff994b46'],[1,'#ff933500']]);
       ctx.rotate(.31);
       for(let j=0;j<2;j++){
