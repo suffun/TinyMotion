@@ -69,10 +69,10 @@ function setupTimeline(stage,player,getOptions,getDefaults){
    const {w,h,left,top,x,y}=photoBox
    const scale=Math.max(w/photo.naturalWidth,h/photo.naturalHeight)
    let image=null
-   if(t>0&&!opt.quality&&['water','bubble','mirror','prism','bioluminescence'].includes(id)){
+   if(t>0&&!opt.quality&&['water','bubble','mirror','bioluminescence'].includes(id)){
     try{
      if(lens===undefined)lens=glassPreview()
-     image=lens?.sample(photo,Math.ceil(w*ratio),Math.ceil(h*ratio),(x-left)/w,(y-top)/h,t,['bubble','mirror','prism'].includes(id))
+     image=lens?.sample(photo,Math.ceil(w*ratio),Math.ceil(h*ratio),(x-left)/w,(y-top)/h,t,['bubble','mirror'].includes(id))
     }catch{lens?.dispose();lens=null}
    }
    if(image)ctx.drawImage(image,left,top,w,h)

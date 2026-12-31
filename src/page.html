@@ -20,7 +20,7 @@ try {
 <header><div class="wrap bar">
 <a href="#home" class="brand" aria-label="TinyMotion">MARK_INLINE<span>tinymotion</span></a>
 <nav><a href="#home">Home</a><a href="#library">Transitions</a><a href="#cord">Pull Cords</a><a href="#docs">Docs</a></nav>
-<div class="row tools"><button id="storySaved" aria-label="Saved collections" title="Saved collections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z"/></svg></button><button id="homeSwitch" role="switch" aria-label="Dark mode" aria-checked="false"></button></div>
+<div class="row tools"><button id="storySaved"  aria-label="Saved collections" title="Saved collections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z"/></svg></button><button id="homeSwitch" role="switch" aria-label="Dark mode" aria-checked="false"></button></div>
 </div></header>
 <main id="home">
 <section class="hero" aria-label="Interactive theme preview">
@@ -195,6 +195,7 @@ mount(document.querySelector('#theme'))</code></pre>
 <div id="bloomSliders"></div>
 </div>
 <div class="editPanel" id="editMotion">
+<div id="artLooks" role="group" aria-label="Material preset" hidden></div>
 <details id="fineMotion"></details>
 <details id="composer">
 <summary>Motion Composer</summary>

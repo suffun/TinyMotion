@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const {choreography,cordDefaults}=new Function(cordSource+';return {choreography,cordDefaults}')()
 const baseline=new URL('./reveal-snapshots.json',import.meta.url)
 const frames={}
-for(const name of choreography(null).slice(1)){
+for(const name of choreography(null).filter(Boolean)){
  for(const [w,h] of [[360,760],[1280,800]])for(const dark of [false,true]){
   const reveal=choreography(name,w,h,w*.76,h*.22,dark,cordDefaults)
   const key=[name,w,dark?'light':'dark'].join('/')

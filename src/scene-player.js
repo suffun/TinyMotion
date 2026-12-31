@@ -2,33 +2,38 @@
 function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
  const {draw,burst,dispose}=scene()
  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
- let t=0,active=null,position,follow,gaze=0,target=0
+ let dance=1
+ let t=0,active=null,position,follow,gaze=0,target=0,attention=0,near=0
  function track(e){
   if(!position||reduce.matches)return
-  if(!e)target=0
+  if(!e){target=0;near=0}
   else{
    const b=main.getBoundingClientRect()
    const dx=e.clientX-b.left-position.x,dy=e.clientY-b.top-position.y
    const next=Math.tanh(dx/72)*Math.exp(-Math.hypot(dx,dy)/340)
-   if(Math.abs(target-next)<.006)return
+   const focus=position.charm?Math.max(0,1-Math.hypot(dx,dy-38*position.scale)/160):0
+   if(Math.abs(target-next)<.006&&Math.abs(near-focus)<.01)return
+   near=focus
    target=next
   }
   schedule()
  }
  function paint({W,H,S,rest,opt,blend,angle,dt,dark,reduced,force=.5}){
   if(!reduced)t+=dt*opt.orbit
+  if(dance<1)dance=reduced||active?1:Math.min(1,dance+dt/1.2)
   // Difference from a trailing angle gives soft parts inertia at any frame rate.
   if(reduced||follow===undefined)follow=angle
   else follow+=(angle-follow)*(1-Math.exp(-dt*8))
-  if(['butterfly','eye','galaxy','mirror','water','frost','dragon'].includes(opt.art)){
+  if(['nimbu','butterfly','eye','galaxy','mirror','water','frost','dragon'].includes(opt.art)){
    paint.track=track
+   attention=reduced?0:attention+(near-attention)*(1-Math.exp(-dt*9))
    gaze=reduced?0:gaze+(target-gaze)*(1-Math.exp(-dt*7))
   }
   const lag=Math.tanh((angle-follow)*6)
   const end=points[8],x=W/2+(end.x-120)*S,y=end.y*S
   const p=active?.progress||0,scale=S*opt.size
   const pull=Math.min(1,Math.max(0,(end.y-rest)/48))
-  position={x,y,scale}
+  position={x,y,scale,charm:opt.art==='nimbu'}
   bg.fillStyle=opt.light
   bg.fillRect(0,0,W,H)
   bg.globalAlpha=active?+dark:blend
@@ -53,7 +58,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    c.clip('evenodd')
    c.beginPath()
   }
-  const fittings={storm:65,dragon:52,water:72,eye:54,galaxy:83,spider:68,frost:76,magnetic:21,butterfly:18,glitch:57,bubble:68,gravity:70,candle:79,dna:69,whale:28,portal:69}
+  const fittings={nimbu:71,storm:65,dragon:52,water:72,eye:54,galaxy:83,spider:68,frost:76,magnetic:21,butterfly:18,glitch:57,bubble:68,gravity:70,candle:79,dna:69,whale:28,portal:69}
   const height=fittings[opt.art]
   // End at the moving eyelet instead of running the line through transparent artwork.
   const tilt=angle*(opt.art==='candle'?.55:.48)
@@ -83,7 +88,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    c.save()
    c.rotate(tilt)
    c.translate(0,-height)
-   const brass=['dragon','eye','gravity','candle','whale'].includes(opt.art)
+   const brass=opt.material!==4&&['nimbu','dragon','eye','gravity','candle','whale'].includes(opt.art)
    const finish=c.createLinearGradient(-5,0,5,0)
    const tones=brass?['#593421','#c18847','#fff4b5','#aa6a28','#553120']:['#2b3449','#94a7c6','#fbfdff','#6f839f','#232934']
    tones.forEach((v,i)=>finish.addColorStop(i/4,v))
@@ -107,10 +112,13 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    if(stretch){
     c.save();c.translate(0,-(height||0));c.scale(1/Math.sqrt(1+stretch),1+stretch);c.translate(0,height||0)
    }
-   draw({gaze,force,lag,c,t,p,x,y,scale,opt,main,schedule,dark,accent:opt.glow,density:opt.stars/(opt.quality?180:100),pull,angle})
+   draw({dance,gaze,attention,launchX:active?.launchX||0,force,lag,c,t,p,x,y,scale,opt,main,schedule,dark,accent:opt.glow,density:opt.stars/(opt.quality?180:100),pull,angle})
    if(stretch)c.restore()
   }finally{c.restore()}
   return position
+ }
+ paint.celebrate=()=>{
+  if(!reduce.matches&&!active){dance=0;schedule()}
  }
  paint.activate=(toggle,old,options)=>{
   if(active||document.querySelector('[data-cord-wave],[data-fluid-wave]'))return
@@ -128,10 +136,11 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
   if(!ink)return toggle()
   ink.scale(d,d)
   ;(document.fullscreenElement||document.body).append(wave)
+  if(options.art==="nimbu")main.setAttribute("data-embroidering","")
   const bloom=options.art==="butterfly"&&!options.reveal
   const cleanup=[],begin=performance.now(),dark=!old
   let applied=false,frame,flight
-  active={progress:0}
+  active={progress:0,launchX:options.launchX}
   function commit(){
    if(applied)return
    applied=true
@@ -144,6 +153,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    window.removeEventListener('hashchange',finish)
    window.removeEventListener('resize',finish)
    reduce.removeEventListener('change',finish)
+   main.removeAttribute("data-embroidering")
    active=null;paint.cancel=null
    wave.remove()
    for(const release of cleanup){try{release()}catch(error){console.error(error)}}

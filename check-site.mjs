@@ -6,7 +6,7 @@ const urls=Array.from(read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),m=>new 
 const pages=new Set(urls.map(u=>u.href))
 assert.equal(pages.size,urls.length)
 assert.equal(urls.filter(u=>/^\/cord\/[\w-]+\/$/.test(u.pathname)).length,28)
-assert.equal(urls.filter(u=>/^\/studio\/[\w-]+\/$/.test(u.pathname)).length,9)
+assert.equal(urls.filter(u=>/^\/studio\/[\w-]+\/$/.test(u.pathname)).length,21)
 const root=urls[0].origin
 assert.ok(read('robots.txt').includes(root+'/sitemap.xml'))
 const scripts=new Set()

@@ -448,18 +448,25 @@ function butterflyScene(){
   function clamp(v){ return Math.max(0,Math.min(1,v)) }
   function noise(i){ const v=sin(83.17*i+4)*13875; return v-Math.floor(v) }
 
-  function wings(c,accent,fold,phase,detail,bank=0,material=0,dawn=0,grip=0){
+  // Interpolate the whole palette at once so both wings share the same light.
+  function tint(day,night,k){
+    if(k<=0)return day
+    if(k>=1)return night
+    const channel=i=>parseInt(day.slice(i,i+2),16)*(1-k)+parseInt(night.slice(i,i+2),16)*k
+    return '#'+[1,3,5].map(i=>Math.round(channel(i)).toString(16).padStart(2,'0')).join('')
+  }
+  function wings(c,accent,fold,phase,detail,bank=0,material=0,dawn=0,grip=0,twilight=+!dawn){
     const brass=material===3,neon=material===5
-    const ink=brass?'#331e17':'#081337',lining=brass?'#452817':dawn?'#0a1745':'#101c50'
+    const ink=brass?'#331e17':'#081337',lining=brass?'#452817':tint('#0a1745','#0b1336',twilight)
     const vein=brass?'#683914':'#112264'
-    const pearl=brass?'#ffedbd':dawn?'#e4ebff':'#b2dcff'
-    const edge=brass?'#efc27c':dawn?'#98acff':'#98bdff'
+    const pearl=brass?'#ffedbd':tint('#e4f8ff','#fff1ce',twilight)
+    const edge=brass?'#efc27c':tint('#94bfff','#efbf79',twilight)
     // Keep highlights narrow and reserve the brightest color for the wing edge.
     const tones=brass?['#703810','#ba7425',accent,'#ffdf9a','#c67e2f','#8b4b19']:
       neon?(dawn?['#171063','#3324c2',accent,'#9275ff','#4b54ff','#272198']:
         ['#14134e','#3331c8',accent,'#ac87ff','#6864ff','#312499']):
-      dawn?['#112062','#2338b6',accent,'#8eabff','#3855db','#152d8d']:
-        ['#0b1c59','#223cb8',accent,'#87bdff','#7666fa','#302799']
+      ['#10256b','#2145bc',accent,'#acdfff','#426adc','#172f8b'].map((color,i)=>
+        tint(color,['#101632','#283461',accent,'#ffe8b7','#d39852','#352747'][i],twilight))
     const lowerTones=[tones[0],tones[1],tones[2],tones[3],tones[4]]
     for(const side of [-1,1]){
       c.save(); c.scale(side*Math.max(.17,fold*(1-.24*side*bank+.045*side*sin(phase+.7))),1); c.rotate(.05*sin(phase+side*.32)+.12*bank*side)
@@ -467,7 +474,7 @@ function butterflyScene(){
       const upper='M3 4 C9 -28 42 -54 82 -61 Q94 -61 83 -33 L79 -22 Q85 -13 72 -7 Q75 2 63 5 Q61 14 47 12 Q26 18 3 8Z'
       // Hindwings trail the leading edge through the reversal of each stroke.
       c.save();c.translate(3,6);c.rotate(.12*cos(phase-.55)+.055*side*bank)
-      c.scale(1+.14*cos(phase),1-.09*sin(phase-.55));c.translate(-3,-6)
+      c.scale(1+.12*cos(phase-.68)+.12*(1-fold),1-.09*sin(phase-.55));c.translate(-3,-6)
       paint(c,lower,lining,edge+(dawn?'66':'bc'),.95)
       paint(c,'M7 8 L58 5 Q63 18 53 20 Q57 32 42 31 Q37 45 29 38 Q12 43 7 8',shade(c,4,6,54,38,...lowerTones))
       paint(c,'M8 7 L51 22 M9 8 L41 32 M9 10 L28 39',null,vein,1.65)
@@ -495,11 +502,15 @@ function butterflyScene(){
       c.restore()
       c.transform(1,.12*cos(phase-.38)+.1*(1-fold),.08*sin(phase-.35),1+.06*sin(phase-.68),0,0)
       paint(c,upper,lining,edge+(dawn?'66':'bc'),.95)
+      // A translucent wash between veins gathers light at grazing angles.
+      c.save()
+      c.globalAlpha*=.91+.08*(1-fold)
       const g=shade(c,4,8,46+26*incidence,-30-18*incidence,...tones)
       if(detail){
         paint(c,'M43 -43 Q63 -55 83 -58 L74 -49 Q62 -49 43 -43 M68 -40 L81 -47 L74 -31Z M67 -27 L77 -31 L70 -19Z M66 -15 L75 -19 L67 -8Z',g)
       }
       paint(c,'M6 3 Q17 -29 72 -52 Q67 -40 61 -36 Q68 -29 62 -23 Q71 -16 61 -11 Q64 -3 54 -2 Q56 8 43 7 Q23 11 6 3Z',g)
+      c.restore()
       paint(c,'M6 3 Q28 -18 40 -26 L61 -36 M40 -26 Q32 -26 28 -30 M39 -25 L41 -14 L62 -23 M41 -14 L40 -7 L61 -11 M40 -7 L35 0 L54 -2 M35 0 L44 7 M35 0 L7 4 M41 -14 L7 3',null,vein,1.75)
       paint(c,'M9 0 Q25 -28 62 -44 Q39 -32 9 0',pearl+'54')
       if(detail){
@@ -564,12 +575,12 @@ function butterflyScene(){
     const away=opt.reveal?0:presence(p)
     if(away>=1)return
     // Quick paired strokes separated by a glide with the wings spread.
-    const flutter=(.5+.5*cos(t*1.65))**2
-    const phase=4.95*t+1.25*sin(t*1.65)+p*tau*4+(force-.5)*1.8*sin(tau*p)+pull*2
+    const flutter=(.5+.5*cos(t*1.65+.31*sin(.87*t)))**2*ease((.93+sin(1.17*t))/.84)
+    const phase=4.95*t+1.25*sin(t*1.65)+.34*sin(2.17*t)+p*tau*4+(force-.5)*1.8*sin(tau*p)+pull*2
     const bank=Math.tanh(angle*3-.9*lag+gaze*.72)+.5*sin(p*tau*2)*sin(PI*p)
     c.save();c.globalAlpha*=1-away
     const opacity=c.globalAlpha
-    c.rotate(angle*.48+gaze*.11+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+sin(PI*p)*(4+7*force)*cos(phase))
+    c.rotate(angle*.48+gaze*.11+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+2.8*flutter*sin(phase-.65)+sin(PI*p)*(4+7*force)*cos(phase))
     c.lineJoin=c.lineCap='round'
     // The downstroke pushes pollen outwards. A slower eddy trails each wing.
     const pulse=(.5+.5*cos(phase-.6))*(.4+flutter+pull)
@@ -580,7 +591,7 @@ function butterflyScene(){
       oval(c,side*(45+41*noise(i+1)+7*sin(q*5)+12*eddy)-8*lag*q,53-116*q+9*eddy+pull*q*95,1,2,dark?(opt?.material===3?'#ffdfa5':'#bccfff'):accent,null,1,side*(eddy+q))
     }
     c.globalAlpha=opacity
-    const idle=1-.68*pull-(1-pull)*(.1+.34*flutter)*(.5+.5*sin(phase))**1.5
+    const idle=1-.68*pull-(1-pull)*(.035+.41*flutter)*(.5+.5*sin(phase))**1.5
     const catchWing=p>0&&!opt.reveal?ease((1-p)/.024):0
     const held=p<.5?.32:.77
     wings(c,accent,idle+(held-idle)*catchWing,phase,!opt?.quality,bank,opt?.material,!dark,.7+.3*pull)
@@ -588,38 +599,57 @@ function butterflyScene(){
   }
   const ease=v=>clamp(v)**2*(3-2*clamp(v))
   const presence=p=>ease((p-.062)/.028)*ease((.986-p)/.032)
-  // All phases scale with the selected duration. At 3.2 s the hover lasts 0.6 s.
-  const launch=.09,arrive=.375,leave=.5625,dock=.885
+  // All phases scale with the selected duration. Keep wing phase continuous through the hover and the return.
+  const launch=.09,arrive=.41,leave=.56,dock=.895
   function flightPose(p,seconds){
     const back=p>leave,u=clamp(back?(p-leave)/(dock-leave):(p-launch)/(arrive-launch))
     const beats=seconds<1.2?1:seconds<2?2:3
     const travel=.58*ease(u/.48)+.42*ease((u-.56)/.44)
     const hover=ease((p-arrive+.07)/.07)*ease((leave+.07-p)/.07)
     const breath=ease((p-arrive)/(leave-arrive))
-    const phase=tau*(beats*travel+(seconds>=2.5?2:1)*breath)
+    const phase=tau*(beats*(travel+Number(back))+(seconds>=2.5?2:1)*breath)
     const lift=sin(PI*u),glide=ease((u-.32)/.14)*ease((.71-u)/.13)
     const close=.5+.5*cos(phase+.32*sin(phase))
     const stroke=.67*close**1.4*(1-.91*glide)*(back?ease(u/.17):1)
     const fold=.98-stroke*(1-ease((u-.79)/.21))-hover*close*(.24+.21*sin(PI*breath)**2)-.21*ease((p-dock+.02)/.07)
     return {phase,lift,hover,fold,bob:lift*(3.6*sin(phase-.65)+1.6*cos(PI*u))}
   }
+  let lastOrigin,flightPlan
   function burst({c,w,h,x,y,p,dark,accent,density,force=.5,opt,main,home,origin,scale}){
     const U=Math.min(w,h),side=x>w/2?-1:1
+    // Choose once per pull. The butterfly, its trail and the reveal sample
+    // this path at different times and must agree even on dropped frames.
+    const seed=opt.variation??0
+    if(!flightPlan||lastOrigin!==origin||flightPlan.seed!==seed){
+      lastOrigin=origin
+      const controls=main?.closest?.('#liveCord')?.closest('.hero')?.querySelector('.first-actions')
+      const bottom=controls?.getBoundingClientRect().bottom||0
+      const minY=bottom?Math.min(h*.71,Math.max(h*.44,bottom+Math.min(65,h*.085))):h*.34
+      const maxY=h*(bottom ? .78 : .72)
+      let lane=.18+.64*noise(seed+7)
+      // Keep successive destinations visibly distinct without alternating sides.
+      if(flightPlan&&Math.abs(lane-flightPlan.lane)<.17)
+        lane+=lane<.5 ? .31 : -.31
+      flightPlan={seed,lane,tx:w*lane,ty:minY+(maxY-minY)*noise(seed+17),
+        outward:.055+.087*noise(seed+27),inward:.09+.15*noise(seed+41),
+        dip:.04+.08*noise(seed+57),turn:noise(seed+77)<.5?-1:1}
+    }
+    const {tx:targetX,ty:hoverY,outward,inward,dip,turn}=flightPlan
     const ink=dark?['#a3eaff','#a997ff',accent]:['#ffca87','#ffe8bd','#fff8ed']
     const compact=opt.quality||U<480
     const endpoint=main?.getBoundingClientRect?.()||origin
     const hx=home?endpoint.left+home.x:x,hy=home?endpoint.top+home.y:y
-    const radius=Math.min(610,U*.64),base=Math.min(scale||1,U/200)
-    const direction=side*(dark?1:-1),bend=1+.1*sin(opt.variation||0)
+    const base=Math.min(scale||1,U/200)
+    const direction=side*turn
     // Share this route with the silk mask. Only the return tracks the live cord.
     function route(v){
       const back=v>leave,u=ease(back?(v-leave)/(dock-leave):(v-launch)/(arrive-launch))
       const f=back?1-u:u,arc=sin(PI*u)
       const ax=back?hx:x,ay=back?hy:y
-      const drift=direction*U*bend*(back?-.2*arc:.13*sin(tau*u))
+      const drift=direction*U*(back?-inward*arc:outward*sin(tau*u))
       const float=ease((v-arrive)/(leave-arrive))*tau
-      const tx=ax+(w*.5-ax)*f+drift+direction*U*.012*sin(float)
-      const ty=ay+(h*.50-ay)*f+U*(back?.09:-.048)*arc+U*.005*(cos(float)-1)
+      const tx=ax+(targetX-ax)*f+drift+direction*U*.022*sin(float)
+      const ty=ay+(hoverY-ay)*f+U*(back?dip:-dip*.52)*arc+U*.009*(cos(float)-1)
       const margin=Math.min(w*.29,base*106)
       const safe=Math.max(margin,Math.min(w-margin,tx))
       return [tx+(safe-tx)*ease(f*3),ty]
@@ -636,19 +666,37 @@ function butterflyScene(){
     const settle=p>dock?Math.exp(-35*(p-dock))*sin((p-dock)*90)*5:0
     const beat=p*tau*(opt.duration<1?3:7)+.8*sin(4*PI*p),lift=pose.lift
     c.save()
-    // Air displaced on the first downbeats. Each bowed ripple moves on after takeoff.
-    for(const start of [launch,.235,leave]){
-      const k=(p-start)/.27
-      if(k<=0||k>=1)continue
-      const [u,v]=route(start),r=radius*(.045+.74*(1-(1-k)**2))
-      c.globalAlpha=.31*sin(PI*k)*(1-k)
-      c.strokeStyle=ink[0];c.lineWidth=1.8-k
-      c.beginPath();c.ellipse(u,v,r,r*.54,side*-.19,0,tau);c.stroke()
+    // A fan of transmitted light opens with the wings. The transparent tips
+    // die away before the page edge, leaving the live layout readable.
+    const radiance=ease((p-.235)/.2)*ease((.82-p)/.27)*(opt.lightLevel??1)
+    if(radiance>0&&!opt.reveal){
+      c.save()
+      c.translate(a,b)
+      c.rotate(roll*.25)
+      const length=Math.min(U*.68,540)
+      const shafts=compact?4:7
+      for(const sign of [-1,1]){
+        for(let i=0;i<shafts;i++){
+          const angle=sign*(.38+1.62*i/shafts+.11*sin(beat*.18+i))
+          const reach=length*(.62+.38*noise(i+4))
+          const width=reach*(.04+.19*noise(i+2))
+          const hue=ink[i%2]
+          c.save()
+          c.rotate(angle)
+          c.globalAlpha=Math.min(.18,radiance*(.044+.052*noise(i+3))*(.72+.28*pose.fold))
+          c.fillStyle=shade(c,0,0,0,-reach,hue+'00',hue+'ff',hue+'42',hue+'00')
+          c.beginPath();c.moveTo(0,0)
+          c.quadraticCurveTo(-width*.33,-reach*.58,-width,-reach)
+          c.lineTo(width,-reach);c.quadraticCurveTo(width*.18,-reach*.5,0,0)
+          c.fill();c.restore()
+        }
+      }
+      c.restore()
     }
     // A shared curved spine keeps the fine filaments coherent at any frame rate.
     const wake=ease((p-.07)/.07)*ease((.99-p)/.15)
     if(!opt.reveal&&wake>.001){
-      const steps=compact?18:34,threads=compact?18:48
+      const steps=compact?18:34,threads=compact?12:30
       const spine=Array.from({length:steps+1},(_,i)=>{
         const u=i/steps,v=Math.max(.065,p-u*.24),[tx,ty]=route(v)
         const twist=cos(6*u+beat*.19),span=base*(1-u)*(48-15*sin(v*tau*7))
@@ -665,12 +713,12 @@ function butterflyScene(){
             else c.lineTo(dx,dy)
           }
           c.globalAlpha=wake*(.32+.68*lift)*(.08+.21*noise(k))*(compact?1.34:1)
-          c.strokeStyle=ink[k%3];c.lineWidth=k%8===0?1.55:.58;c.stroke()
+          c.strokeStyle=ink[k%3];c.lineWidth=k%8===0?1.3:.58;c.stroke()
         }
       }
     }
     // Different depths, takeoff delays and wing frequencies keep the flock loose.
-    const count=Math.round(density*(compact?8:13))
+    const count=Math.round(density*(compact?4:7))
     for(let i=0;i<count;i++){
       const depth=noise(i+9),q=clamp((p-.16-.14*noise(i))/(.65-.16*depth))
       if(q<=0||q>=1)continue
@@ -687,7 +735,7 @@ function butterflyScene(){
       const turn=Math.atan2(dy,dx)
       const phase=i+q*(21+11*noise(i+4))+.55*sin(12*q+i)
       const glide=(.5+.5*sin(q*10+i*2.3))**3
-      const s=(.065+.24*depth**2)*(.72+f*.6)*Math.min(1,U/420)
+      const s=(.045+.115*depth**2)*(.72+f*.6)*Math.min(1,U/420)
       c.save();c.globalAlpha=.84*sin(PI*q)**.58
       c.translate(u,v);c.rotate(turn+(dark?1:-1)*PI/2);c.scale(s,s)
       wings(c,ink[i%3],.94-(1-.86*glide)*.72*(.5+.5*cos(phase))**1.45,phase,false,.36*cos(phase*.4),opt.material,!dark)
@@ -703,7 +751,7 @@ function butterflyScene(){
         const angle=noise(i+4)*2.3-1.15+(dark?1:-1)*.72*sin(PI*k)
         const dx=sign*(base*40+r*cos(angle)),dy=r*sin(angle)+(dark?1:-1)*U*.11*k*k
         c.globalAlpha=sin(k*PI)*.88
-        oval(c,w*.5+dx,h*.49+dy,1+noise(i+5)*1.4,.79,ink[i%3],null,1,angle+k*5)
+        oval(c,targetX+dx,hoverY+dy,1+noise(i+5)*1.4,.79,ink[i%3],null,1,angle+k*5)
       }
     }
     // Sample earlier positions analytically so dropped frames never leave gaps.
@@ -711,16 +759,19 @@ function butterflyScene(){
     for(let i=0;i<n;i++){
       const born=.055+noise(i)*.82,age=(p-born)/(.14+.23*noise(i+7))
       if(age<=0||age>=1)continue
-      const [u,v]=route(born),s=.5+1.24*noise(i+33)
+      const [u,v]=route(born),[prevX,prevY]=route(born-.012)
+      // Integrate a drag-decayed launch velocity from the local flight tangent.
+      const carry=2.8*(1-Math.exp(-age*4))*(.55+.45*noise(i+22))
+      const s=.55+1.18*noise(i+33)
       const dx=(i%2?1:-1)*(13+noise(i+8)*40)*base+age*20*cos(i+age*3)
       const dy=(dark?1:-1)*age*(age*67-18*noise(i+3))+10*sin(i)
       c.globalAlpha=sin(age*PI)*ease((1-p)*9)*.86
-      oval(c,u+dx,v+dy,s,s*.49,ink[i%3],null,1,age*5+i)
+      oval(c,u+dx+(u-prevX)*carry,v+dy+(v-prevY)*carry,s,s*.49,ink[i%3],null,1,age*5+i)
     }
     if(!opt.reveal){
       const phase=pose.phase
       const approach=ease((p-launch)/(arrive-launch))*ease((dock-p)/(dock-leave))
-      const peak=Math.min(U/355,base*(1.22+.1*force))
+      const peak=Math.min(U/580,base*(1.24+.1*force))
       const size=base+(peak-base)*approach
       const fold=pose.fold
       if(!compact&&opt.lightLevel!==0){
@@ -739,7 +790,8 @@ function butterflyScene(){
       const aura=c.createRadialGradient(0,0,0,0,0,94)
       aura.addColorStop(0,ink[1]+'52');aura.addColorStop(1,ink[0]+'00')
       c.fillStyle=aura;c.fillRect(-94,-94,188,188)
-      wings(c,accent,fold,phase,!opt.quality,bank,opt.material,!dark,ease((p-dock+.025)/.06))
+      const light=ease((p-.31)/.38)
+      wings(c,accent,fold,phase,!opt.quality,bank,opt.material,!dark,ease((p-dock+.025)/.06),dark?light:1-light)
     }
     c.restore()
     if(!opt.reveal)return route

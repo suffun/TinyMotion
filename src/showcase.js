@@ -20,7 +20,7 @@ function setupShowcase() {
 
 // One mounted player per exhibition. Reveal canvases need to sit above the
 // artwork, so keep this in the same stacking context as the page effects.
-function setupExhibition(presets){
+function setupExhibition(items){
  const film=document.createElement('section')
  film.id='exhibition';film.hidden=true
  film.setAttribute('role','dialog');film.setAttribute('aria-modal','true');film.setAttribute('aria-label','Pull cord showcase')
@@ -30,8 +30,6 @@ function setupExhibition(presets){
  document.body.append(film)
  const screen=film.querySelector('.screen'),count=film.querySelector('.filmTop span')
  const [close,prev,play,tour,next]=film.querySelectorAll('button'),edit=film.querySelector('a')
- const order=['butterfly','bioluminescence','mirror','water','dragon','galaxy','ferrofluid','candle']
- const items=[...order.map(id=>presets.find(p=>p.id===id)),...presets.filter(p=>!order.includes(p.id))]
  let player,index=0,opener,timer,locked=[],automatic=false,start,previousOverflow
  const busy=()=>document.querySelector('[data-cord-wave],[data-fluid-wave],[data-tm-edge],style[data-tm-sheet]')
  const later=(fn,ms)=>{clearTimeout(timer);timer=setTimeout(fn,ms)}

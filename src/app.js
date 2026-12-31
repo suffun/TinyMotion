@@ -202,8 +202,15 @@ function replacePreview(frame,html){
  else frame.removeAttribute('srcdoc')
  parent.insertBefore(frame,next)
 }
-for(const item of effects){
- effect.add(new Option(item.name,item.id))
+// Keep studio defaults independent of the gallery and showcase order.
+for(const item of effects)effect.add(new Option(item.name,item.id))
+const galleryOrder=['butterfly-aurora','liquid-metal','pixel-dissolve','symbiote','eclipse']
+const galleryRank=item=>{
+ const index=galleryOrder.indexOf(item.id)
+ return index<0?galleryOrder.length:index
+}
+const galleryEffects=[...effects].sort((a,b)=>galleryRank(a)-galleryRank(b))
+for(const item of galleryEffects){
  const el=document.createElement('article')
  el.innerHTML=`<div class="art"><img data-id="${item.id}" loading="lazy" data-poster="${item.id}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Try on page — ${item.name}"><span class="play">${icon('play')}<span>Try on page</span></span></button></div>
  <div class="info"><h3>${item.name}</h3><time data-group="${item.group}" datetime="PT${item.ms/1000}S">${item.ms/1000}s</time><div class="card-buttons"><a href="#studio/${item.id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a><button class="duplicate" aria-label="Copy code for ${item.name}">${icon('copy')}Copy code</button></div></div>`
@@ -658,7 +665,7 @@ function confirmCopy(el){
 function arrange(change){
  stopHover()
  if(reduced.matches){change();return}
- const cards=effects.map(item=>item.el)
+ const cards=galleryEffects.map(item=>item.el)
  const before=cards.map(el=>el.hidden?null:el.getBoundingClientRect())
  cards.forEach(el=>el.getAnimations().forEach(a=>a.cancel()))
  change()

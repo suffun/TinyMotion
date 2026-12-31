@@ -6,6 +6,8 @@
 .orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .orbit .handle{display:block;position:absolute;top:0;left:0;transform-origin:center;border:0;background:transparent;padding:0;touch-action:none;cursor:grab;border-radius:50%;-webkit-tap-highlight-color:transparent}
 .orbit .handle:active{cursor:grabbing}
+.orbit[data-embroidering] .handle:focus-visible{outline:0;color:inherit}
+.orbit[data-embroidering] .handle:focus-visible::after{content:"";position:absolute;top:126%;left:32%;width:36%;height:2px;background:currentColor;border-radius:2px}
 .orbit .handle:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .orbitText{position:absolute;left:8px;right:8px;bottom:8%;text-align:center;pointer-events:none}
 .orbitText h1{font:500 clamp(34px,min(6vw,9vh),84px)/1.06 Geist,system-ui,sans-serif;letter-spacing:-.055em;margin:12px 0 16px}
@@ -29,33 +31,38 @@
 function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
  const {draw,burst,dispose}=scene()
  const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
- let t=0,active=null,position,follow,gaze=0,target=0
+ let dance=1
+ let t=0,active=null,position,follow,gaze=0,target=0,attention=0,near=0
  function track(e){
   if(!position||reduce.matches)return
-  if(!e)target=0
+  if(!e){target=0;near=0}
   else{
    const b=main.getBoundingClientRect()
    const dx=e.clientX-b.left-position.x,dy=e.clientY-b.top-position.y
    const next=Math.tanh(dx/72)*Math.exp(-Math.hypot(dx,dy)/340)
-   if(Math.abs(target-next)<.006)return
+   const focus=position.charm?Math.max(0,1-Math.hypot(dx,dy-38*position.scale)/160):0
+   if(Math.abs(target-next)<.006&&Math.abs(near-focus)<.01)return
+   near=focus
    target=next
   }
   schedule()
  }
  function paint({W,H,S,rest,opt,blend,angle,dt,dark,reduced,force=.5}){
   if(!reduced)t+=dt*opt.orbit
+  if(dance<1)dance=reduced||active?1:Math.min(1,dance+dt/1.2)
   // Difference from a trailing angle gives soft parts inertia at any frame rate.
   if(reduced||follow===undefined)follow=angle
   else follow+=(angle-follow)*(1-Math.exp(-dt*8))
-  if(['butterfly','eye','galaxy','mirror','water','frost','dragon'].includes(opt.art)){
+  if(['nimbu','butterfly','eye','galaxy','mirror','water','frost','dragon'].includes(opt.art)){
    paint.track=track
+   attention=reduced?0:attention+(near-attention)*(1-Math.exp(-dt*9))
    gaze=reduced?0:gaze+(target-gaze)*(1-Math.exp(-dt*7))
   }
   const lag=Math.tanh((angle-follow)*6)
   const end=points[8],x=W/2+(end.x-120)*S,y=end.y*S
   const p=active?.progress||0,scale=S*opt.size
   const pull=Math.min(1,Math.max(0,(end.y-rest)/48))
-  position={x,y,scale}
+  position={x,y,scale,charm:opt.art==='nimbu'}
   bg.fillStyle=opt.light
   bg.fillRect(0,0,W,H)
   bg.globalAlpha=active?+dark:blend
@@ -80,7 +87,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    c.clip('evenodd')
    c.beginPath()
   }
-  const fittings={storm:65,dragon:52,water:72,eye:54,galaxy:83,spider:68,frost:76,magnetic:21,butterfly:18,glitch:57,bubble:68,gravity:70,candle:79,dna:69,whale:28,portal:69}
+  const fittings={nimbu:71,storm:65,dragon:52,water:72,eye:54,galaxy:83,spider:68,frost:76,magnetic:21,butterfly:18,glitch:57,bubble:68,gravity:70,candle:79,dna:69,whale:28,portal:69}
   const height=fittings[opt.art]
   // End at the moving eyelet instead of running the line through transparent artwork.
   const tilt=angle*(opt.art==='candle'?.55:.48)
@@ -110,7 +117,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    c.save()
    c.rotate(tilt)
    c.translate(0,-height)
-   const brass=['dragon','eye','gravity','candle','whale'].includes(opt.art)
+   const brass=opt.material!==4&&['nimbu','dragon','eye','gravity','candle','whale'].includes(opt.art)
    const finish=c.createLinearGradient(-5,0,5,0)
    const tones=brass?['#593421','#c18847','#fff4b5','#aa6a28','#553120']:['#2b3449','#94a7c6','#fbfdff','#6f839f','#232934']
    tones.forEach((v,i)=>finish.addColorStop(i/4,v))
@@ -134,10 +141,13 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    if(stretch){
     c.save();c.translate(0,-(height||0));c.scale(1/Math.sqrt(1+stretch),1+stretch);c.translate(0,height||0)
    }
-   draw({gaze,force,lag,c,t,p,x,y,scale,opt,main,schedule,dark,accent:opt.glow,density:opt.stars/(opt.quality?180:100),pull,angle})
+   draw({dance,gaze,attention,launchX:active?.launchX||0,force,lag,c,t,p,x,y,scale,opt,main,schedule,dark,accent:opt.glow,density:opt.stars/(opt.quality?180:100),pull,angle})
    if(stretch)c.restore()
   }finally{c.restore()}
   return position
+ }
+ paint.celebrate=()=>{
+  if(!reduce.matches&&!active){dance=0;schedule()}
  }
  paint.activate=(toggle,old,options)=>{
   if(active||document.querySelector('[data-cord-wave],[data-fluid-wave]'))return
@@ -155,10 +165,11 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
   if(!ink)return toggle()
   ink.scale(d,d)
   ;(document.fullscreenElement||document.body).append(wave)
+  if(options.art==="nimbu")main.setAttribute("data-embroidering","")
   const bloom=options.art==="butterfly"&&!options.reveal
   const cleanup=[],begin=performance.now(),dark=!old
   let applied=false,frame,flight
-  active={progress:0}
+  active={progress:0,launchX:options.launchX}
   function commit(){
    if(applied)return
    applied=true
@@ -171,6 +182,7 @@ function sceneArt({finish,c,bg,points,main,schedule,reduce,scene}){
    window.removeEventListener('hashchange',finish)
    window.removeEventListener('resize',finish)
    reduce.removeEventListener('change',finish)
+   main.removeAttribute("data-embroidering")
    active=null;paint.cancel=null
    wave.remove()
    for(const release of cleanup){try{release()}catch(error){console.error(error)}}
@@ -230,18 +242,25 @@ const sceneFactories={butterfly:function butterflyScene(){
   function clamp(v){ return Math.max(0,Math.min(1,v)) }
   function noise(i){ const v=sin(83.17*i+4)*13875; return v-Math.floor(v) }
 
-  function wings(c,accent,fold,phase,detail,bank=0,material=0,dawn=0,grip=0){
+  // Interpolate the whole palette at once so both wings share the same light.
+  function tint(day,night,k){
+    if(k<=0)return day
+    if(k>=1)return night
+    const channel=i=>parseInt(day.slice(i,i+2),16)*(1-k)+parseInt(night.slice(i,i+2),16)*k
+    return '#'+[1,3,5].map(i=>Math.round(channel(i)).toString(16).padStart(2,'0')).join('')
+  }
+  function wings(c,accent,fold,phase,detail,bank=0,material=0,dawn=0,grip=0,twilight=+!dawn){
     const brass=material===3,neon=material===5
-    const ink=brass?'#331e17':'#081337',lining=brass?'#452817':dawn?'#0a1745':'#101c50'
+    const ink=brass?'#331e17':'#081337',lining=brass?'#452817':tint('#0a1745','#0b1336',twilight)
     const vein=brass?'#683914':'#112264'
-    const pearl=brass?'#ffedbd':dawn?'#e4ebff':'#b2dcff'
-    const edge=brass?'#efc27c':dawn?'#98acff':'#98bdff'
+    const pearl=brass?'#ffedbd':tint('#e4f8ff','#fff1ce',twilight)
+    const edge=brass?'#efc27c':tint('#94bfff','#efbf79',twilight)
     // Keep highlights narrow and reserve the brightest color for the wing edge.
     const tones=brass?['#703810','#ba7425',accent,'#ffdf9a','#c67e2f','#8b4b19']:
       neon?(dawn?['#171063','#3324c2',accent,'#9275ff','#4b54ff','#272198']:
         ['#14134e','#3331c8',accent,'#ac87ff','#6864ff','#312499']):
-      dawn?['#112062','#2338b6',accent,'#8eabff','#3855db','#152d8d']:
-        ['#0b1c59','#223cb8',accent,'#87bdff','#7666fa','#302799']
+      ['#10256b','#2145bc',accent,'#acdfff','#426adc','#172f8b'].map((color,i)=>
+        tint(color,['#101632','#283461',accent,'#ffe8b7','#d39852','#352747'][i],twilight))
     const lowerTones=[tones[0],tones[1],tones[2],tones[3],tones[4]]
     for(const side of [-1,1]){
       c.save(); c.scale(side*Math.max(.17,fold*(1-.24*side*bank+.045*side*sin(phase+.7))),1); c.rotate(.05*sin(phase+side*.32)+.12*bank*side)
@@ -249,7 +268,7 @@ const sceneFactories={butterfly:function butterflyScene(){
       const upper='M3 4 C9 -28 42 -54 82 -61 Q94 -61 83 -33 L79 -22 Q85 -13 72 -7 Q75 2 63 5 Q61 14 47 12 Q26 18 3 8Z'
       // Hindwings trail the leading edge through the reversal of each stroke.
       c.save();c.translate(3,6);c.rotate(.12*cos(phase-.55)+.055*side*bank)
-      c.scale(1+.14*cos(phase),1-.09*sin(phase-.55));c.translate(-3,-6)
+      c.scale(1+.12*cos(phase-.68)+.12*(1-fold),1-.09*sin(phase-.55));c.translate(-3,-6)
       paint(c,lower,lining,edge+(dawn?'66':'bc'),.95)
       paint(c,'M7 8 L58 5 Q63 18 53 20 Q57 32 42 31 Q37 45 29 38 Q12 43 7 8',shade(c,4,6,54,38,...lowerTones))
       paint(c,'M8 7 L51 22 M9 8 L41 32 M9 10 L28 39',null,vein,1.65)
@@ -277,11 +296,15 @@ const sceneFactories={butterfly:function butterflyScene(){
       c.restore()
       c.transform(1,.12*cos(phase-.38)+.1*(1-fold),.08*sin(phase-.35),1+.06*sin(phase-.68),0,0)
       paint(c,upper,lining,edge+(dawn?'66':'bc'),.95)
+      // A translucent wash between veins gathers light at grazing angles.
+      c.save()
+      c.globalAlpha*=.91+.08*(1-fold)
       const g=shade(c,4,8,46+26*incidence,-30-18*incidence,...tones)
       if(detail){
         paint(c,'M43 -43 Q63 -55 83 -58 L74 -49 Q62 -49 43 -43 M68 -40 L81 -47 L74 -31Z M67 -27 L77 -31 L70 -19Z M66 -15 L75 -19 L67 -8Z',g)
       }
       paint(c,'M6 3 Q17 -29 72 -52 Q67 -40 61 -36 Q68 -29 62 -23 Q71 -16 61 -11 Q64 -3 54 -2 Q56 8 43 7 Q23 11 6 3Z',g)
+      c.restore()
       paint(c,'M6 3 Q28 -18 40 -26 L61 -36 M40 -26 Q32 -26 28 -30 M39 -25 L41 -14 L62 -23 M41 -14 L40 -7 L61 -11 M40 -7 L35 0 L54 -2 M35 0 L44 7 M35 0 L7 4 M41 -14 L7 3',null,vein,1.75)
       paint(c,'M9 0 Q25 -28 62 -44 Q39 -32 9 0',pearl+'54')
       if(detail){
@@ -346,12 +369,12 @@ const sceneFactories={butterfly:function butterflyScene(){
     const away=opt.reveal?0:presence(p)
     if(away>=1)return
     // Quick paired strokes separated by a glide with the wings spread.
-    const flutter=(.5+.5*cos(t*1.65))**2
-    const phase=4.95*t+1.25*sin(t*1.65)+p*tau*4+(force-.5)*1.8*sin(tau*p)+pull*2
+    const flutter=(.5+.5*cos(t*1.65+.31*sin(.87*t)))**2*ease((.93+sin(1.17*t))/.84)
+    const phase=4.95*t+1.25*sin(t*1.65)+.34*sin(2.17*t)+p*tau*4+(force-.5)*1.8*sin(tau*p)+pull*2
     const bank=Math.tanh(angle*3-.9*lag+gaze*.72)+.5*sin(p*tau*2)*sin(PI*p)
     c.save();c.globalAlpha*=1-away
     const opacity=c.globalAlpha
-    c.rotate(angle*.48+gaze*.11+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+sin(PI*p)*(4+7*force)*cos(phase))
+    c.rotate(angle*.48+gaze*.11+pull*lag*.22+.035*sin(t*2)); c.scale(1+.009*sin(t*2.1),1+.018*sin(t*2.1)); c.translate(0,2*sin(t)+2.8*flutter*sin(phase-.65)+sin(PI*p)*(4+7*force)*cos(phase))
     c.lineJoin=c.lineCap='round'
     // The downstroke pushes pollen outwards. A slower eddy trails each wing.
     const pulse=(.5+.5*cos(phase-.6))*(.4+flutter+pull)
@@ -362,7 +385,7 @@ const sceneFactories={butterfly:function butterflyScene(){
       oval(c,side*(45+41*noise(i+1)+7*sin(q*5)+12*eddy)-8*lag*q,53-116*q+9*eddy+pull*q*95,1,2,dark?(opt?.material===3?'#ffdfa5':'#bccfff'):accent,null,1,side*(eddy+q))
     }
     c.globalAlpha=opacity
-    const idle=1-.68*pull-(1-pull)*(.1+.34*flutter)*(.5+.5*sin(phase))**1.5
+    const idle=1-.68*pull-(1-pull)*(.035+.41*flutter)*(.5+.5*sin(phase))**1.5
     const catchWing=p>0&&!opt.reveal?ease((1-p)/.024):0
     const held=p<.5?.32:.77
     wings(c,accent,idle+(held-idle)*catchWing,phase,!opt?.quality,bank,opt?.material,!dark,.7+.3*pull)
@@ -370,38 +393,57 @@ const sceneFactories={butterfly:function butterflyScene(){
   }
   const ease=v=>clamp(v)**2*(3-2*clamp(v))
   const presence=p=>ease((p-.062)/.028)*ease((.986-p)/.032)
-  // All phases scale with the selected duration. At 3.2 s the hover lasts 0.6 s.
-  const launch=.09,arrive=.375,leave=.5625,dock=.885
+  // All phases scale with the selected duration. Keep wing phase continuous through the hover and the return.
+  const launch=.09,arrive=.41,leave=.56,dock=.895
   function flightPose(p,seconds){
     const back=p>leave,u=clamp(back?(p-leave)/(dock-leave):(p-launch)/(arrive-launch))
     const beats=seconds<1.2?1:seconds<2?2:3
     const travel=.58*ease(u/.48)+.42*ease((u-.56)/.44)
     const hover=ease((p-arrive+.07)/.07)*ease((leave+.07-p)/.07)
     const breath=ease((p-arrive)/(leave-arrive))
-    const phase=tau*(beats*travel+(seconds>=2.5?2:1)*breath)
+    const phase=tau*(beats*(travel+Number(back))+(seconds>=2.5?2:1)*breath)
     const lift=sin(PI*u),glide=ease((u-.32)/.14)*ease((.71-u)/.13)
     const close=.5+.5*cos(phase+.32*sin(phase))
     const stroke=.67*close**1.4*(1-.91*glide)*(back?ease(u/.17):1)
     const fold=.98-stroke*(1-ease((u-.79)/.21))-hover*close*(.24+.21*sin(PI*breath)**2)-.21*ease((p-dock+.02)/.07)
     return {phase,lift,hover,fold,bob:lift*(3.6*sin(phase-.65)+1.6*cos(PI*u))}
   }
+  let lastOrigin,flightPlan
   function burst({c,w,h,x,y,p,dark,accent,density,force=.5,opt,main,home,origin,scale}){
     const U=Math.min(w,h),side=x>w/2?-1:1
+    // Choose once per pull. The butterfly, its trail and the reveal sample
+    // this path at different times and must agree even on dropped frames.
+    const seed=opt.variation??0
+    if(!flightPlan||lastOrigin!==origin||flightPlan.seed!==seed){
+      lastOrigin=origin
+      const controls=main?.closest?.('#liveCord')?.closest('.hero')?.querySelector('.first-actions')
+      const bottom=controls?.getBoundingClientRect().bottom||0
+      const minY=bottom?Math.min(h*.71,Math.max(h*.44,bottom+Math.min(65,h*.085))):h*.34
+      const maxY=h*(bottom ? .78 : .72)
+      let lane=.18+.64*noise(seed+7)
+      // Keep successive destinations visibly distinct without alternating sides.
+      if(flightPlan&&Math.abs(lane-flightPlan.lane)<.17)
+        lane+=lane<.5 ? .31 : -.31
+      flightPlan={seed,lane,tx:w*lane,ty:minY+(maxY-minY)*noise(seed+17),
+        outward:.055+.087*noise(seed+27),inward:.09+.15*noise(seed+41),
+        dip:.04+.08*noise(seed+57),turn:noise(seed+77)<.5?-1:1}
+    }
+    const {tx:targetX,ty:hoverY,outward,inward,dip,turn}=flightPlan
     const ink=dark?['#a3eaff','#a997ff',accent]:['#ffca87','#ffe8bd','#fff8ed']
     const compact=opt.quality||U<480
     const endpoint=main?.getBoundingClientRect?.()||origin
     const hx=home?endpoint.left+home.x:x,hy=home?endpoint.top+home.y:y
-    const radius=Math.min(610,U*.64),base=Math.min(scale||1,U/200)
-    const direction=side*(dark?1:-1),bend=1+.1*sin(opt.variation||0)
+    const base=Math.min(scale||1,U/200)
+    const direction=side*turn
     // Share this route with the silk mask. Only the return tracks the live cord.
     function route(v){
       const back=v>leave,u=ease(back?(v-leave)/(dock-leave):(v-launch)/(arrive-launch))
       const f=back?1-u:u,arc=sin(PI*u)
       const ax=back?hx:x,ay=back?hy:y
-      const drift=direction*U*bend*(back?-.2*arc:.13*sin(tau*u))
+      const drift=direction*U*(back?-inward*arc:outward*sin(tau*u))
       const float=ease((v-arrive)/(leave-arrive))*tau
-      const tx=ax+(w*.5-ax)*f+drift+direction*U*.012*sin(float)
-      const ty=ay+(h*.50-ay)*f+U*(back?.09:-.048)*arc+U*.005*(cos(float)-1)
+      const tx=ax+(targetX-ax)*f+drift+direction*U*.022*sin(float)
+      const ty=ay+(hoverY-ay)*f+U*(back?dip:-dip*.52)*arc+U*.009*(cos(float)-1)
       const margin=Math.min(w*.29,base*106)
       const safe=Math.max(margin,Math.min(w-margin,tx))
       return [tx+(safe-tx)*ease(f*3),ty]
@@ -418,19 +460,37 @@ const sceneFactories={butterfly:function butterflyScene(){
     const settle=p>dock?Math.exp(-35*(p-dock))*sin((p-dock)*90)*5:0
     const beat=p*tau*(opt.duration<1?3:7)+.8*sin(4*PI*p),lift=pose.lift
     c.save()
-    // Air displaced on the first downbeats. Each bowed ripple moves on after takeoff.
-    for(const start of [launch,.235,leave]){
-      const k=(p-start)/.27
-      if(k<=0||k>=1)continue
-      const [u,v]=route(start),r=radius*(.045+.74*(1-(1-k)**2))
-      c.globalAlpha=.31*sin(PI*k)*(1-k)
-      c.strokeStyle=ink[0];c.lineWidth=1.8-k
-      c.beginPath();c.ellipse(u,v,r,r*.54,side*-.19,0,tau);c.stroke()
+    // A fan of transmitted light opens with the wings. The transparent tips
+    // die away before the page edge, leaving the live layout readable.
+    const radiance=ease((p-.235)/.2)*ease((.82-p)/.27)*(opt.lightLevel??1)
+    if(radiance>0&&!opt.reveal){
+      c.save()
+      c.translate(a,b)
+      c.rotate(roll*.25)
+      const length=Math.min(U*.68,540)
+      const shafts=compact?4:7
+      for(const sign of [-1,1]){
+        for(let i=0;i<shafts;i++){
+          const angle=sign*(.38+1.62*i/shafts+.11*sin(beat*.18+i))
+          const reach=length*(.62+.38*noise(i+4))
+          const width=reach*(.04+.19*noise(i+2))
+          const hue=ink[i%2]
+          c.save()
+          c.rotate(angle)
+          c.globalAlpha=Math.min(.18,radiance*(.044+.052*noise(i+3))*(.72+.28*pose.fold))
+          c.fillStyle=shade(c,0,0,0,-reach,hue+'00',hue+'ff',hue+'42',hue+'00')
+          c.beginPath();c.moveTo(0,0)
+          c.quadraticCurveTo(-width*.33,-reach*.58,-width,-reach)
+          c.lineTo(width,-reach);c.quadraticCurveTo(width*.18,-reach*.5,0,0)
+          c.fill();c.restore()
+        }
+      }
+      c.restore()
     }
     // A shared curved spine keeps the fine filaments coherent at any frame rate.
     const wake=ease((p-.07)/.07)*ease((.99-p)/.15)
     if(!opt.reveal&&wake>.001){
-      const steps=compact?18:34,threads=compact?18:48
+      const steps=compact?18:34,threads=compact?12:30
       const spine=Array.from({length:steps+1},(_,i)=>{
         const u=i/steps,v=Math.max(.065,p-u*.24),[tx,ty]=route(v)
         const twist=cos(6*u+beat*.19),span=base*(1-u)*(48-15*sin(v*tau*7))
@@ -447,12 +507,12 @@ const sceneFactories={butterfly:function butterflyScene(){
             else c.lineTo(dx,dy)
           }
           c.globalAlpha=wake*(.32+.68*lift)*(.08+.21*noise(k))*(compact?1.34:1)
-          c.strokeStyle=ink[k%3];c.lineWidth=k%8===0?1.55:.58;c.stroke()
+          c.strokeStyle=ink[k%3];c.lineWidth=k%8===0?1.3:.58;c.stroke()
         }
       }
     }
     // Different depths, takeoff delays and wing frequencies keep the flock loose.
-    const count=Math.round(density*(compact?8:13))
+    const count=Math.round(density*(compact?4:7))
     for(let i=0;i<count;i++){
       const depth=noise(i+9),q=clamp((p-.16-.14*noise(i))/(.65-.16*depth))
       if(q<=0||q>=1)continue
@@ -469,7 +529,7 @@ const sceneFactories={butterfly:function butterflyScene(){
       const turn=Math.atan2(dy,dx)
       const phase=i+q*(21+11*noise(i+4))+.55*sin(12*q+i)
       const glide=(.5+.5*sin(q*10+i*2.3))**3
-      const s=(.065+.24*depth**2)*(.72+f*.6)*Math.min(1,U/420)
+      const s=(.045+.115*depth**2)*(.72+f*.6)*Math.min(1,U/420)
       c.save();c.globalAlpha=.84*sin(PI*q)**.58
       c.translate(u,v);c.rotate(turn+(dark?1:-1)*PI/2);c.scale(s,s)
       wings(c,ink[i%3],.94-(1-.86*glide)*.72*(.5+.5*cos(phase))**1.45,phase,false,.36*cos(phase*.4),opt.material,!dark)
@@ -485,7 +545,7 @@ const sceneFactories={butterfly:function butterflyScene(){
         const angle=noise(i+4)*2.3-1.15+(dark?1:-1)*.72*sin(PI*k)
         const dx=sign*(base*40+r*cos(angle)),dy=r*sin(angle)+(dark?1:-1)*U*.11*k*k
         c.globalAlpha=sin(k*PI)*.88
-        oval(c,w*.5+dx,h*.49+dy,1+noise(i+5)*1.4,.79,ink[i%3],null,1,angle+k*5)
+        oval(c,targetX+dx,hoverY+dy,1+noise(i+5)*1.4,.79,ink[i%3],null,1,angle+k*5)
       }
     }
     // Sample earlier positions analytically so dropped frames never leave gaps.
@@ -493,16 +553,19 @@ const sceneFactories={butterfly:function butterflyScene(){
     for(let i=0;i<n;i++){
       const born=.055+noise(i)*.82,age=(p-born)/(.14+.23*noise(i+7))
       if(age<=0||age>=1)continue
-      const [u,v]=route(born),s=.5+1.24*noise(i+33)
+      const [u,v]=route(born),[prevX,prevY]=route(born-.012)
+      // Integrate a drag-decayed launch velocity from the local flight tangent.
+      const carry=2.8*(1-Math.exp(-age*4))*(.55+.45*noise(i+22))
+      const s=.55+1.18*noise(i+33)
       const dx=(i%2?1:-1)*(13+noise(i+8)*40)*base+age*20*cos(i+age*3)
       const dy=(dark?1:-1)*age*(age*67-18*noise(i+3))+10*sin(i)
       c.globalAlpha=sin(age*PI)*ease((1-p)*9)*.86
-      oval(c,u+dx,v+dy,s,s*.49,ink[i%3],null,1,age*5+i)
+      oval(c,u+dx+(u-prevX)*carry,v+dy+(v-prevY)*carry,s,s*.49,ink[i%3],null,1,age*5+i)
     }
     if(!opt.reveal){
       const phase=pose.phase
       const approach=ease((p-launch)/(arrive-launch))*ease((dock-p)/(dock-leave))
-      const peak=Math.min(U/355,base*(1.22+.1*force))
+      const peak=Math.min(U/580,base*(1.24+.1*force))
       const size=base+(peak-base)*approach
       const fold=pose.fold
       if(!compact&&opt.lightLevel!==0){
@@ -521,7 +584,8 @@ const sceneFactories={butterfly:function butterflyScene(){
       const aura=c.createRadialGradient(0,0,0,0,0,94)
       aura.addColorStop(0,ink[1]+'52');aura.addColorStop(1,ink[0]+'00')
       c.fillStyle=aura;c.fillRect(-94,-94,188,188)
-      wings(c,accent,fold,phase,!opt.quality,bank,opt.material,!dark,ease((p-dock+.025)/.06))
+      const light=ease((p-.31)/.38)
+      wings(c,accent,fold,phase,!opt.quality,bank,opt.material,!dark,ease((p-dock+.025)/.06),dark?light:1-light)
     }
     c.restore()
     if(!opt.reveal)return route
@@ -531,6 +595,7 @@ const sceneFactories={butterfly:function butterflyScene(){
 function makeFinish(c,settings){
  // Material, latch, spring response, damping, lateral freedom and torsion.
  const designs={
+  nimbu:['Brass','Release',.86,.84,1.18,.93],
   mirror:['Brass','Slide',1.14,1.15,.68,.4],
   portal:['Neon','Wrap',1.16,.85,1.12,1.45],
   storm:['Steel','Tug',1.75,.86,.75,.5],
@@ -556,7 +621,6 @@ function makeFinish(c,settings){
   feather:['Silk','Slide',.61,.8,1.48,1.2],
   lantern:['Rope','Pull',.81,.92,1.02,.72],
   saturn:['Silk','Wrap',.74,.91,1.19,1.12],
-  prism:['Steel','Wrap',1.35,.9,1.1,1.37],
   mercury:['Elastic','Pull',.62,.71,.85,.71],
   ember:['Neon','Tug',1.56,1.02,.62,.78]
  }
@@ -565,7 +629,7 @@ function makeFinish(c,settings){
  // Time scale, starting curve, catch point, lateral reach, and backswing.
  // Values describe a gesture, independent of the user's spring and speed.
  const [tempo,lean,catchAt,reach,arc]={
-  mirror:[1.08,1.25,.91,62,.46],portal:[.94,.84,.97,54,1],
+  nimbu:[1.07,.87,.81,16,-.68],mirror:[1.08,1.25,.91,62,.46],portal:[.94,.84,.97,54,1],
   storm:[.88,.62,.8,9,-.38],dragon:[1.07,1.24,.82,22,.8],
   water:[.99,.84,.75,7,-.46],eye:[.82,1.34,.85,2,.12],
   galaxy:[1.12,.94,.97,60,.82],spider:[.94,1.41,.94,13,-1.2],
@@ -577,7 +641,7 @@ function makeFinish(c,settings){
   eclipse:[1.16,1.08,.96,69,.66],edison:[1.04,.85,.71,5,-.44],
   bioluminescence:[1.17,.8,.88,17,-.72],hourglass:[1.04,1.24,.92,48,.74],
   feather:[1.19,.75,.91,72,-.66],lantern:[1.11,1.34,.88,17,.72],
-  saturn:[1.08,.91,.95,64,.48],prism:[.9,1.19,.87,36,1.14],
+  saturn:[1.08,.91,.95,64,.48],
   mercury:[1.05,1.24,.83,8,.42],ember:[.92,.73,.82,14,1.27]
  }[id]
  function gesture(t,sign,steer){
@@ -601,7 +665,7 @@ function makeFinish(c,settings){
   mercury:'Draw the drop down',ember:'Tug the disk down',
   eclipse:'Slide the moon sideways',edison:'Give the bulb a short tug',
   hourglass:'Circle to flip the glass',feather:'Sweep the feather sideways',
-  lantern:'Pull the lantern down',saturn:'Trace a circle around Saturn',prism:'Spin the prism in a circle'
+  nimbu:'Pull the lemon down and release',lantern:'Pull the lantern down',saturn:'Trace a circle around Saturn'
  }
  const verb=gestures[id]||{Pull:'Pull down',Tug:'Give it a short tug',Slide:'Slide sideways',Wrap:'Drag in a circle',Release:'Stretch and release'}[latch]
  function strand(path,S,opt,dark,t,tension){
@@ -612,7 +676,30 @@ function makeFinish(c,settings){
    c.strokeStyle=color;c.lineWidth=width*w;c.setLineDash(dash.map(n=>n*u));c.stroke(path)
   }
   // Leave the hand-drawn links, beads and braids visible under moving glints.
-  if(id==='butterfly'&&(material==='Silk'||material==='Neon')){
+  if(id==='nimbu'&&['Brass','Steel','Silk','Rope'].includes(material)){
+   const gold=material==='Brass'
+   if(gold||material==='Steel'){
+    const edge=gold?'#704018':'#435161',mid=gold?(settings.material?'#c99356':'#e4ae55'):'#adbfce'
+    const shine=gold?'#fff1aa':'#f9ffff'
+    stroke(1.4,edge)
+    for(const phase of [0,5]){
+     c.lineDashOffset=u*phase
+     const width=phase?2.4:4.6
+     stroke(width,edge,[3,7]);stroke(width-.95,mid,[3,7])
+     if(!phase)stroke(1.25,dark?'#35211a':'#805126',[2,8])
+     c.lineDashOffset+=.7*u
+     stroke(1.2,shine,[.5,9.5])
+    }
+    c.lineDashOffset=-u*(t*9+24*tension)
+    stroke(1.75,'#ffffffcc',[2,39])
+   }else{
+    const red=material==='Rope'
+    stroke(4,red?'#860c10':'#947348')
+    stroke(3,red?'#e6321e':'#f6e5be')
+    stroke(2.3,red?'#ffae36':'#c6aa7e',[1,4])
+    stroke(.85,red?'#ffd47e':'#fff8da',[2,3])
+   }
+  }else if(id==='butterfly'&&(material==='Silk'||material==='Neon')){
    const neon=material==='Neon'
    if(neon){
     c.shadowColor=opt.glow;c.shadowBlur=u*(2+3*tension)
@@ -623,7 +710,7 @@ function makeFinish(c,settings){
    c.lineDashOffset=-u*(t*14+38*tension)
    stroke(.86,'#ffffff',[8,27])
    stroke(.56,'#ffffffaa',[1,3])
-  }else if(gestures[id]&&!opt.material){
+  }else if(gestures[id]&&!opt.scene&&!opt.material){
    const reverse=id==='lantern'||id==='mercury'||id==='feather'
    const spacing=latch==='Tug'?28:latch==='Wrap'?43:58
    c.lineDashOffset=(reverse?1:-1)*(t*19*opt.orbit+tension*spacing*.84)*u
@@ -664,10 +751,10 @@ function makeFinish(c,settings){
   silk:[.73,.105,.15],vapor:[.78,.06,.04],light:[.89,.13,.33],enamel:[1,.17,.56]
  }
  const kinds={
-  storm:'vapor',dragon:'enamel',water:'glass',eye:'metal',galaxy:'glass',spider:'metal',frost:'mineral',magnetic:'metal',
+  nimbu:'silk',storm:'vapor',dragon:'enamel',water:'glass',eye:'metal',galaxy:'glass',spider:'metal',frost:'mineral',magnetic:'metal',
   butterfly:'glass',glitch:'enamel',bubble:'glass',gravity:'metal',candle:'silk',dna:'glass',whale:'enamel',
   mirror:'metal',portal:'light',ferrofluid:'fluid',eclipse:'light',edison:'glass',bioluminescence:'jelly',ember:'ember',mercury:'mercury',
-  hourglass:'glass',feather:'silk',lantern:'silk',saturn:'mineral',prism:'mineral'
+  hourglass:'glass',feather:'silk',lantern:'silk',saturn:'mineral'
  }
  const kind=kinds[id]||(settings.metal?'metal':'light')
  const [mass,strength,grain]=recipes[kind]
@@ -718,9 +805,6 @@ function makeFinish(c,settings){
    g.addColorStop(.32,'#f8ffffed');g.addColorStop(.345,'#c0daff55')
    g.addColorStop(.44,'#17203400');g.addColorStop(.61,'#060919ad')
    g.addColorStop(.69,'#99caff50');g.addColorStop(1,'#aacfff00')
-  }else if(id==='prism'){
-   for(const [i,col] of ['#ff8d9900','#ffa294','#fffbc9','#9cffe8','#91baff','#d09bff00'].entries())
-    g.addColorStop(.32+i*.037,col)
   }else if(kind==='ember'||kind==='jelly'){
    const fire=kind==='ember'
    g.addColorStop(0,'#ffffff00');g.addColorStop(.29,fire?'#ff723688':'#6961ff88')
@@ -759,15 +843,16 @@ function makeFinish(c,settings){
  }[material]
  // Resting impulse follows each handle's gesture and suspension material.
  const idleBeat={
-  mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
+  nimbu:[3.4,.095,-.09],mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
   water:[3.7,.052,.16],eye:[4.4,.03,0],galaxy:[4.1,.085,-.04],spider:[5.2,.04,.12],
   frost:[5,.024,.03],magnetic:[4.7,.07,-.08],butterfly:[2.6,.135,-.18],glitch:[6,.03,.04],
   bubble:[2.9,.115,-.2],gravity:[5,.05,-.17],candle:[4.3,.066,.01],dna:[3.6,.077,-.06],
   whale:[3.2,.13,-.12],ferrofluid:[4.1,.045,-.09],eclipse:[6.8,.033,0],edison:[7,.03,.014],
   bioluminescence:[2.8,.075,-.16],hourglass:[6.5,.026,.03],feather:[2.5,.18,-.09],
-  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],prism:[5.1,.052,.01],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
+  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
  }[id]
- return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
+ const label=id==='nimbu'?['Gold','Cotton','Sacred red thread','Brass','Silver'][settings.material]:null
+ return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material:label||material,latch,stiffness,loss,sway,twist,verb,strand}
 }
 function mixPaint(c,t,opt,w,h,x,y,reverse){
  const {sin,cos,PI,hypot,min,max}=Math
@@ -933,7 +1018,8 @@ function mixPaint(c,t,opt,w,h,x,y,reverse){
 }
 function choreography(id,w,h,x,y,reverse,opt){
  // Stable numeric IDs are part of the preset and share-link format.
- const names=['','butterfly','water','mirror','bioluminescence','ferrofluid','dragon','portal','storm','eye','galaxy','spider','frost','magnetic','glitch','bubble','gravity','candle','dna','whale','eclipse','edison','hourglass','feather','lantern','saturn','prism','mercury','ember']
+ // Keep slot 26 vacant to preserve saved reveal IDs.
+ const names=['','butterfly','water','mirror','bioluminescence','ferrofluid','dragon','portal','storm','eye','galaxy','spider','frost','magnetic','glitch','bubble','gravity','candle','dna','whale','eclipse','edison','hourglass','feather','lantern','saturn',null,'mercury','ember','nimbu']
  if(!id)return names
  id=names[opt.reveal]||id
  const {sin,cos,abs,max,min,hypot,PI,round,pow}=Math,T=2*PI
@@ -941,13 +1027,16 @@ function choreography(id,w,h,x,y,reverse,opt){
  const side=(x>w/2?-1:1)*(reverse?-1:1),dir=reverse?-1:1
  const rand=i=>{const f=sin(i*71.712+9+(opt.variation||0))*43758.54;return f-Math.floor(f)}
  const sat=v=>max(0,min(1,v)),smooth=v=>sat(v)**2*(3-2*sat(v))
+ // Each flower keeps the same angular samples throughout its expansion.
+ const lobes=id==='nimbu'?[6,8,12][Math.floor(rand(7)*3)]:0
+ const tilt=lobes ? .45*sin(opt.variation||0):0
  const profiles={
-  mirror:[.22,1],portal:[.18,1],storm:[.04,.82],dragon:[.14,1],water:[.32,1],
+  nimbu:[.25,1],mirror:[.22,1],portal:[.18,1],storm:[.04,.82],dragon:[.14,1],water:[.32,1],
   eye:[.1,1],galaxy:[.16,1],spider:[.22,1],frost:[.12,1],magnetic:[.2,.95],
   butterfly:[.2,1],glitch:[.08,.87],bubble:[.18,.95],gravity:[.24,1],candle:[.14,1],
   dna:[.2,1],whale:[.24,1],ferrofluid:[.32,1],eclipse:[.18,1],edison:[.09,.85],
   bioluminescence:[.21,1],hourglass:[.14,1],feather:[.2,1],lantern:[.16,.95],
-  saturn:[.18,1],prism:[.2,.95],mercury:[.18,1],ember:[.2,1]
+  saturn:[.18,1],mercury:[.18,1],ember:[.2,1]
  }
  function geometry(t){
   const [linear,end]=profiles[id],v=sat(t/end),q=linear*v+(1-linear)*smooth(v)
@@ -980,6 +1069,16 @@ function choreography(id,w,h,x,y,reverse,opt){
    }
   }
   switch(id){
+   case 'nimbu':{
+    poly(seq(192,u=>{
+     const a=T*u+tilt,phase=lobes*T*u
+     const fold=(1-cos(phase))*.5
+     const valley=fold*(.19+.023*cos(3*a)+.026*dir*sin(phase))
+     const radius=R*q*(1-beat*valley)
+     return [x+radius*cos(a),y+radius*sin(a)]
+    }))
+    break
+   }
    case 'mirror':{
     // Hinged facets spread from the impact point in a fractured fan.
     for(let j=0;j<16;j++){
@@ -1145,13 +1244,6 @@ function choreography(id,w,h,x,y,reverse,opt){
     poly([[-2,a-z],[w+2,b-z],[w+2,b+z],[-2,a+z]])
     break
    }
-   case 'prism':{
-    // One folded edge, with no horizontal seams between facets.
-    const k=(w+h*.24+8)*q-3
-    const l=side>0?-4:w+4
-    poly([[l,-4],...seq(3,(u,i)=>[l+side*(k+(i%2?0:-h*.21)),(h+8)*u-4]),[l,h+4]])
-    break
-   }
    case 'mercury':{
     front(true,reverse,u=>{
      let z=.084*sin(6*u+phase*.8)+.034*sin(16*u-phase)
@@ -1187,8 +1279,8 @@ function choreography(id,w,h,x,y,reverse,opt){
  const css=frames.map((shapes,i)=>100*i/count+'%{clip-path:path("'+outline(shapes)+'")}').join('')
  const hot=opt.glow
  const palette={
+  nimbu:['#ffb22d',hot,'#fff2ad','#fa7035'],
   butterfly:reverse?['#f3af77','#fff5d9','#ffe2bc','#bca7fa']:['#4c5ce2','#aa93ff',hot,'#655bdf'],mercury:['#333e51','#f6ffff','#758198','#e8edf4'],
-  prism:['#ff7782','#ffc46b','#8af4dc','#4f8eff','#ae77ff'],
   bioluminescence:['#587dff',hot,'#a6ffe6','#796eff'],ember:['#a72919','#ffb551','#fff3c0','#c44525'],
   feather:['#9f5d28','#f9db91','#fff2c6','#a36921'],dragon:['#9f2618','#ff782d','#fff6ab','#ff9344'],
   saturn:['#906748','#f0c88d','#ffebca','#a47149'],eclipse:['#c25619','#ffc366','#fffde3','#d46b21'],
@@ -1196,7 +1288,7 @@ function choreography(id,w,h,x,y,reverse,opt){
   galaxy:['#613db4','#bca2ff','#c5faff','#cb7aff']
  }
  const tones=palette[id]||[hot,'#fff',hot]
- const bands=['water','bioluminescence','butterfly','whale','feather','saturn','prism','eclipse','candle'].includes(id)
+ const bands=['water','bioluminescence','butterfly','whale','feather','saturn','eclipse','candle'].includes(id)
  const liquid=id==='mercury'||id==='ferrofluid'
  const scale=max(.62,min(1.4,U/670))
  function paint(c,t){
@@ -1243,6 +1335,83 @@ function choreography(id,w,h,x,y,reverse,opt){
   function stroke(line,width,color,alpha){
    c.strokeStyle=color;c.globalAlpha=strength*alpha;c.lineWidth=width*scale;c.stroke(line)
   }
+  if(id==='nimbu'){
+   const detail=opt.rangoli??2
+   const thread=reverse?'#ab4917':'#ffdb90'
+   const highlight=reverse?'#de7714':'#fff2c6'
+   const silk=reverse?'#eb932a':'#61c7a2'
+   const edge=shapes[0],bloom=smooth(t*5)*smooth((1-t)*3)
+   stroke(path,1.1,thread,.6)
+   if(detail){
+    // Weave two strands across the advancing petals. Sample the actual
+    // interpolated edge so neither strand slips when easing is edited.
+    for(const sign of [-1,1]){
+     const cord=new Path2D()
+     for(let i=0;i<edge.length;i++){
+      const [a,b]=edge[i],r=max(1,hypot(a-x,b-y))
+      const wave=sin(T*i/12+dir*t*7)
+      const inset=min(.18*r,scale*(8+sign*7*wave))*bloom
+      const u=a-(a-x)*inset/r,v=b-(b-y)*inset/r
+      if(!i)cord.moveTo(u,v)
+      else cord.lineTo(u,v)
+     }
+     c.setLineDash([5*scale,3*scale])
+     c.lineDashOffset=-dir*t*64*scale
+     stroke(cord,sign>0?1.25:.95,sign>0?highlight:silk,.93)
+     c.setLineDash([])
+    }
+    // Stagger the stitches around the flower, following the contour samples.
+    for(let i=0;i<192;i+=96/lobes){
+     const [a,b]=edge[i],r=hypot(a-x,b-y)
+     if(r<12||a<-130||b<-130||a>w+130||b>h+130)continue
+     const major=i%(192/lobes)===0
+     const open=smooth((t-.03-.11*(.5+.5*cos(i*PI/48)))*4.8)
+     const size=min(1.22*scale,r/(lobes*31))*bloom*open
+     if(size<.015)continue
+     c.save();c.translate(a,b);c.rotate(Math.atan2(b-y,a-x));c.scale(size,size)
+     const leaves=major?detail*2-1:1
+     c.translate(-16,0)
+     for(let j=leaves-1;j>=0;j--){
+      const pair=Math.ceil(j/2),len=(major?65:25)*(1-.15*pair)
+      c.save()
+      c.rotate((j%2?1:-1)*pair*(detail===3 ? .43 : .64)*open)
+      c.scale(1,major?1:.55)
+      c.beginPath();c.moveTo(0,0)
+      c.bezierCurveTo(-len*.26,-16,-len*.74,-11,-len,0)
+      c.bezierCurveTo(-len*.74,11,-len*.26,16,0,0)
+      c.fillStyle=pair%2?silk:opt.glow
+      const sewn=smooth((t-.065-.095*(1+sin(T*i/192+tilt))-.045*pair)*3.8)
+      c.globalAlpha=.16*bloom*sewn;c.fill()
+      c.setLineDash([sewn*(len*2+23),220])
+      c.strokeStyle=j?thread:highlight;c.lineWidth=1.05
+      c.globalAlpha=.9*bloom;c.stroke()
+      c.setLineDash([])
+      c.globalAlpha=bloom*sewn
+      if(major&&!j&&detail>=2){
+       // Peacock eye inlaid inside the largest leaf.
+       for(const [offset,rx,ry,dye] of [[0,13,8,thread],[0,11,7,'#087d69'],[-2,7,5,'#42b3ae'],[-3,4,4,'#142855'],[-5,1.5,1.5,highlight]]){
+        c.fillStyle=dye;c.beginPath();c.ellipse(-34+offset,0,rx,ry,0,0,T);c.fill()
+       }
+      }else if(major){
+       c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-len*.48,-4,-len+7,0)
+       c.globalAlpha=.55*bloom*sewn;c.stroke()
+      }
+      c.fillStyle=highlight;c.globalAlpha=.9*bloom*sewn
+      c.beginPath();c.arc(-len-5,0,1.8,0,T);c.fill()
+      c.restore()
+     }
+     c.fillStyle=thread;c.globalAlpha=bloom
+     c.beginPath();c.arc(0,0,2.4,0,T);c.fill()
+     if(major&&detail===3&&!opt.quality){
+      for(let j=-6;j<=6;j++){
+       c.beginPath();c.arc(-83*cos(j*.125),83*sin(j*.125),j%2?1:1.7,0,T);c.fill()
+      }
+     }
+     c.restore()
+    }
+   }
+   c.restore();return
+  }
   if(id==='butterfly'){
    stroke(path,16,sheen,.12);stroke(path,6,sheen,.26);stroke(path,2,sheen,.84)
    c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';c.fill(path)
@@ -1272,10 +1441,9 @@ function choreography(id,w,h,x,y,reverse,opt){
     c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()
    }
   }else if(bands){
-   const offset=id==='prism'?1.45:1
    for(let j=1;j<=9;j++){
-    const ghost=geometry(sat(t-j*.006*offset))
-    stroke(new Path2D(outline(ghost)),id==='prism'?5:1,tones[j%tones.length],.41*(1-j/10))
+    const ghost=geometry(sat(t-j*.006))
+    stroke(new Path2D(outline(ghost)),1,tones[j%tones.length],.41*(1-j/10))
    }
    stroke(path,29,sheen,.08);stroke(path,10,sheen,.23)
    stroke(path,3,sheen,.86);stroke(path,1,'#ffffff',.88)
@@ -1290,7 +1458,7 @@ function choreography(id,w,h,x,y,reverse,opt){
   const orbiting=['ember','saturn','galaxy','portal','eye','eclipse','magnetic'].includes(id)
   const buoyant=['bubble','water','whale','bioluminescence'].includes(id)
   const hot=['storm','edison','dragon','candle','lantern'].includes(id)
-  const facets=['mirror','prism','frost'].includes(id)
+  const facets=['mirror','frost'].includes(id)
   const amount=id==='butterfly'?0:round((grains?620:metal?38:bands?148:64)*opt.stars/100*scale*(opt.quality?.52:1))
   for(let i=0;i<amount;i++){
    const row=shapes[i%shapes.length],n=lip?1+rand(i*7)*(row.length-3):rand(i*7)*(row.length-1),j=Math.floor(n)
@@ -1473,35 +1641,7 @@ function mountCord(main,onSwitch,config,mini=false){
 let stretch=0,stretchV=0,wobble=0,wobbleV=0,horizontal=0,horizontalV=0,droplets=[];
 /* shared dynamics */
 let finish=makeFinish(c,opt)
-let interrupt=null,force=.5,sample,velocity=0,throwX=0,throwY=0,audio,framesSeen=0,sampleTime=0
-function primeAudio(){
- if(!opt.sound||mini&&!hanging||!window.AudioContext)return
- try{
-  audio??=new AudioContext()
-  if(audio.state==='suspended')audio.resume().catch(()=>{})
- }catch{}
-}
-function chime(){
- if(!audio||!opt.sound||audio.state==='closed')return
- const start=audio.currentTime
- const pitch={Steel:940,Brass:710,Silk:320,Elastic:440,Rope:210,Neon:620}[finish.material]||440
- const tail=['Steel','Brass'].includes(finish.material)?.29:.115
- const tone=audio.createOscillator(),volume=audio.createGain()
- tone.frequency.setValueAtTime(pitch*(1+force*.24),start)
- tone.frequency.exponentialRampToValueAtTime(pitch*(finish.material==='Elastic'?.35:.87),start+tail*.42)
- volume.gain.setValueAtTime(0,start)
- volume.gain.linearRampToValueAtTime(.025+force*.035,start+.004)
- volume.gain.exponentialRampToValueAtTime(.0001,start+tail)
- // Short filtered contact noise gives the release a tactile attack.
- const click=audio.createBuffer(1,Math.ceil(audio.sampleRate*.042),audio.sampleRate)
- const samples=click.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.exp(-7*i/samples.length)*(.035+.055*force)
- const contact=audio.createBufferSource(),filter=audio.createBiquadFilter()
- filter.frequency.value=pitch*3;contact.buffer=click
- contact.connect(filter).connect(audio.destination);contact.start(start)
- tone.connect(volume).connect(audio.destination)
- tone.start(start);tone.stop(start+tail+.01)
-}
+let interrupt=null,force=.5,sample,velocity=0,throwX=0,throwY=0,framesSeen=0,sampleTime=0
 // Preserve the grab offset when catching a moving pendant. As the user
 // pulls, tension gradually transfers control from the pendulum to the hand.
 let catchX=0,catchY=0
@@ -1788,7 +1928,7 @@ function reveal(toggle,flight){
  }
  @keyframes tm-page-in{${art.css}}`
  // Refract the actual incoming page, keeping the original snapshot underneath.
- const refract=!economy&&!opt.quality&&['water','bubble','mirror','prism','bioluminescence'].includes(art.id)
+ const refract=!economy&&!opt.quality&&['water','bubble','mirror','bioluminescence'].includes(art.id)
  let lens,displace
  if(refract){
   lens=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -1878,7 +2018,6 @@ function activate(){
   waveKick=direction*(4+force*11)*finish.flex*opt.swing
   if(end.y>rest+2)vy=Math.min(vy,-finish.rebound*(.45+.65*force))
  }
- chime()
  if(!reduced.matches&&end.y<rest+2)vy=2+4*force
  const toggle=()=>{
   if(destroyed)return
@@ -1886,9 +2025,10 @@ function activate(){
   if(opt.scene||opt.art==='ferrofluid')elapsed=1
   schedule()
  }
- if(paintArt?.activate)paintArt.activate(flight=>reveal(toggle,flight),dark,{...opt,force,variation,quality:opt.quality||economy})
+ if(paintArt?.activate)paintArt.activate(flight=>reveal(toggle,flight),dark,{...opt,force,variation,launchX:Math.tanh(vx*.4+(end.x-120)/45),quality:opt.quality||economy})
  else reveal(toggle)
 }
+let swingSide=0,swingCount=0
 function move(e){
  if(e.pointerId!==activeId)return
  const x=e.clientX-dx,y=e.clientY-dy,mode=finish.latch
@@ -1905,6 +2045,14 @@ function move(e){
   force=clamp(.09+.55*velocity+.15*Math.hypot(x,y)/opt.travel,0,1)
  }
  distance=Math.max(distance,Math.hypot(x,y))
+ // A dance requires three intentional side-to-side swings in one shallow drag.
+ if(opt.art==='nimbu'){
+  if(Math.abs(y)>opt.travel*.45) swingCount=-1
+  else if(swingCount>=0&&Math.abs(x)>=12&&Math.sign(x)!==swingSide){
+   swingSide=Math.sign(x)
+   swingCount++
+  }
+ }
  const down=Math.max(0,y)/opt.travel
  let progress=down
  if(mode==='Slide')progress=Math.max(down,Math.abs(x)/Math.min(opt.travel,W*.24))
@@ -1952,6 +2100,7 @@ function release(e){
   const kick=Math.min((end.y-rest)*.12,finish.rebound*(.45+.65*force))
   vy=Math.min(vy,-kick)
  }
+ if(!accepted&&e.type==='pointerup'&&swingCount>=6)paintArt?.celebrate?.()
  if(accepted){
   if(distance<6&&!reduced.matches)test()
   else activate()
@@ -1960,7 +2109,8 @@ function release(e){
 }
 handle.onpointerdown=e=>{
  if(e.button!==0||activeId!==null||!e.isPrimary)return
- primeAudio();throwX=throwY=velocity=0;sample={x:0,y:0,t:e.timeStamp};force=.12
+ swingSide=swingCount=0
+ throwX=throwY=velocity=0;sample={x:0,y:0,t:e.timeStamp};force=.12
  main.setAttribute('data-pulling','')
  testStart=null;handle.setPointerCapture(e.pointerId)
  activeId=e.pointerId;mouse.down=true;mouse.progress=0;mouse.ready=false;vx=vy=distance=0
@@ -2039,7 +2189,7 @@ labels()
 function test(){
  if(interrupt)return interrupt()
  if(audition){mouse.down=false;testStart=null}
- primeAudio();force=.5
+ force=.5
  audition=false
  if(mouse.down||activeId!==null)return
  if(!visible){
@@ -2054,7 +2204,7 @@ return {resize,test,preview(){
  if(reduced.matches||!visible||activeId!==null||document.querySelector('[data-cord-wave],[data-fluid-wave]'))return
  audition=true;catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 },destroy(){
- audio?.close().catch(()=>{})
+
  meadow?.removeEventListener('pointermove',followPointer)
  meadow?.removeEventListener('pointerleave',followPointer)
  destroyed=true;visible=false;clearTimeout(wake)
@@ -2071,7 +2221,6 @@ return {resize,test,preview(){
  const changed=opt.art!==next.art||opt.metal!==next.metal
  const resized=changed||opt.quality!==next.quality||opt.scale!==next.scale||opt.size!==next.size||opt.length!==next.length
  if(!changed&&(opt.material!==next.material||opt.lightAngle!==next.lightAngle||opt.roughness!==next.roughness||opt.metalness!==next.metalness))Object.assign(finish,makeFinish(c,next))
- if(audio&&!next.sound){audio.close().catch(()=>{});audio=null}
  opt={...next};idle=0;applyPalette()
  rest=152*opt.length
  if(changed){
@@ -2098,5 +2247,5 @@ mountCord(document.querySelector('.orbit'),()=>{
  const dark=root.classList.toggle('dark')
  root.dataset.theme=dark?'dark':'light'
  try{localStorage.setItem('tiny-theme',dark?'dark':'light')}catch{}
-},{"scale":1,"speed":1,"travel":60,"spring":1,"damping":1,"swing":1,"duration":2.4,"orbit":1,"size":1,"length":1,"width":1,"glow":"#506df3","light":"#f1eaf7","night":"#17112b","stars":85,"lightLevel":1,"gravity":1,"elasticity":1,"lightAngle":33,"material":0,"sound":0,"reveal":1,"side":0,"offset":16,"top":0,"span":144,"anchorX":-1,"anchorY":-1,"quality":0,"metalness":0,"roughness":1,"opacity":1,"bendIn":0.33,"bendOut":0.67,"aBack":0,"bBack":0,"aBlend":0,"bBlend":0,"aFx":1,"aIn":12,"aPeak":35,"aOut":94,"aGain":88,"bFx":9,"bIn":0,"bPeak":46,"bOut":100,"bGain":66,"art":"butterfly","scene":true,"name":"Butterfly Effect","extent":99,"day":"Light mode","nightLabel":"Dark mode","lightTitle":"Butterfly Effect","darkTitle":"Butterfly Effect"})
+},{"scale":1,"speed":1,"travel":60,"spring":1,"damping":1,"swing":1,"duration":2.4,"orbit":1,"size":1,"length":1,"width":1,"glow":"#506df3","light":"#f1eaf7","night":"#17112b","stars":85,"lightLevel":1,"gravity":1,"elasticity":1,"lightAngle":33,"material":0,"reveal":1,"side":0,"offset":16,"top":0,"span":144,"anchorX":-1,"anchorY":-1,"quality":0,"metalness":0,"roughness":1,"opacity":1,"bendIn":0.33,"bendOut":0.67,"aBack":0,"bBack":0,"aBlend":0,"bBlend":0,"aFx":1,"aIn":12,"aPeak":35,"aOut":94,"aGain":88,"bFx":9,"bIn":0,"bPeak":46,"bOut":100,"bGain":66,"art":"butterfly","scene":true,"name":"Butterfly Effect","extent":99,"day":"Light mode","nightLabel":"Dark mode","lightTitle":"Butterfly Effect","darkTitle":"Butterfly Effect"})
 </script></body></html>

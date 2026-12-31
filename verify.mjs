@@ -12,7 +12,22 @@ const {effects,sample,posterScene,sculpture,quietStage,moduleCode}=new Function(
  readFileSync('src/sculpture.js','utf8')+readFileSync('src/console.js','utf8')+
  'const document={querySelector:()=>({textContent:""})},position={selectedIndex:0},direction=position,places=["top:20px;right:20px"],picture="",previewId=1,options=()=>({duration:900,intensity:"Medium"}),icon=()=>"";'+templates+
  ';return {effects,sample,posterScene,sculpture,quietStage,moduleCode}')()
-assert.equal(effects.length,9)
+assert.equal(effects.length,21)
+// The editor, share URL and standalone runtime use the same parameter order.
+const controls=readFileSync('src/transition-tools.js','utf8')
+const {labels,looks}=new Function(controls.slice(controls.indexOf('const fineLabels'),controls.indexOf('function readFine'))+';return {labels:fineLabels,looks:artLooks}')()
+for(const id of ['silk-unfold','peacock-bloom','liquid-glass','sakura-drift','kintsugi','van-gogh','jellyfish-ballet', 'feather-waltz', 'autumn-serenade', 'dandelion-wishes', 'koi-symphony', 'firefly-meadow']){
+ const item=effects.find(entry=>entry.id===id)
+ assert.equal(labels[id].length,5,id)
+ assert.equal(looks[id].length,id==='sakura-drift'?6:3,id)
+ for(const material of looks[id].keys()){
+  const tuning=[.7,1.05,1.3,.85,1.2,material]
+  if(id==='sakura-drift')tuning.push(.7,0,1.3,0,2)
+  const custom=moduleCode(item,{duration:item.ms,tuning})
+  assert(custom.includes('tuning='+JSON.stringify(tuning)),id)
+  new Function(custom)
+ }
+}
 const butterfly=effects.find(item=>item.id==='butterfly-aurora')
 assert.equal(butterfly.ms,1650)
 const auroraExport=moduleCode(butterfly,{duration:1650})
@@ -77,7 +92,7 @@ for(const item of effects){
   if(mode==='copy')assert(script.includes("easing='linear'"))
  }
 }
-console.log('Verified 9 effects × 7 generated templates and 4 poster sizes.')
+console.log('Verified 21 effects × 7 generated templates and 4 poster sizes.')
 
 const cord=readFileSync('examples/pull-cords/Pull-Cord.html','utf8')
 assert(html.includes('href="#cord"') && html.includes('id="cord"'))
@@ -85,7 +100,7 @@ assert(cord.includes('role="switch"') && cord.includes('prefers-reduced-motion')
 new Function(cord.split('<script>')[1].split('</script>')[0])
 console.log('Verified Pull Cord route and standalone script.')
 
-const makeCord=new Function(readFileSync('src/finishes.js','utf8')+readFileSync('src/cord.js','utf8')+';return values=>cordHTML({...cordDefaults,...values})')()
+const makeCord=new Function(cordSource+';return values=>cordHTML({...cordDefaults,...values})')()
 const custom=makeCord({speed:2,travel:90,glow:'#20fe71',damping:.45})
 assert(custom.includes('"speed":2,"travel":90')&&custom.includes('"glow":"#20fe71"')&&custom.includes('"damping":0.45'))
 assert.equal(makeCord({}),cord)
@@ -93,7 +108,7 @@ new Function(custom.split('<script>')[1].split('</script>')[0])
 console.log('Verified customized cord exports and default settings.')
 
 const mercury=readFileSync('examples/pull-cords/Pull-Cord-Mercury.html','utf8')
-assert.equal(mercury,new Function(readFileSync('src/finishes.js','utf8')+readFileSync('src/cord.js','utf8')+';return cordHTML(mercuryDefaults)')())
+assert.equal(mercury,new Function(cordSource+';return cordHTML(mercuryDefaults)')())
 assert(mercury.includes('"metal":true')&&!cord.includes('"metal":true'))
 new Function(mercury.split('<script>')[1].split('</script>')[0])
 console.log('Verified Mercury and Ember downloads.')
@@ -108,9 +123,29 @@ const designs=new Function(cordSource+';return {makeFinish,choreography,newCords
   {get:(obj,key)=>obj[key]??(()=>{})})
  gardenButterfly.draw({c,t:2,p:0,accent:'#55ffeb',density:0,dark:true,pull:0,angle:0})
  assert(fills>0,'Motion Garden butterfly should paint without player settings')
+ // The same route drives both the travelling sprite and the theme mask.
+ c.createRadialGradient=c.createLinearGradient
+ for(const [w,h] of [[360,780],[1280,800]]){
+  let lastX
+  for(let i=0;i<12;i++){
+   const x=w-66,y=142,origin={left:0,top:0}
+   const args={c,w,h,x,y,p:.48,dark:i%2===0,accent:'#506df3',density:.85,
+    origin,home:{x,y},scale:.38,opt:{duration:2.4,variation:i*.49}}
+   const route=gardenButterfly.burst(args)
+   const [u,v]=route(.48)
+   if(i)assert(Math.abs(u-lastX)>.11*w,'Repeated butterfly destination')
+   lastX=u
+   assert.deepEqual(gardenButterfly.burst({...args,p:.55})(.48),[u,v])
+   for(let frame=0;frame<=100;frame++){
+    const [a,b]=route(frame/100)
+    assert(a>=0&&a<=w&&b>=0&&b<=h,'Flight left the screen')
+   }
+   assert.deepEqual(route(1).map(Math.round),[x,y],'Butterfly misses the cord')
+  }
+ }
 }
 const collection=[...designs.scenes,...designs.newCords]
-assert.equal(designs.scenes.length,17)
+assert.equal(designs.scenes.length,18)
 assert.equal(new Set(collection.map(a=>a.id)).size,26)
 // Exercise the same tap previews used by keyboard and pointer activation.
 const gestures=new Set()
@@ -146,13 +181,15 @@ for(const {name,id,settings} of collection){
   assert(variant.includes('"duration":1.23')&&variant.includes('"glow":"#fa17ce"'))
  }
 }
-console.log('Verified all 28 cords including 17 cinematic scenes.')
+console.log('Verified all 28 cords including 18 cinematic scenes.')
 
+const playbackAPI=/AudioContext|createOscillator|new Audio\(|<audio\b/i
+assert.doesNotMatch(html,playbackAPI)
 for(const {name,settings} of [...collection,{name:'Ember',settings:designs.cordDefaults},{name:'Mercury',settings:designs.mercuryDefaults}]){
  for(const scale of [0,1,2])for(const format of ['embed','react','demo','vue']){
-  const edits={reveal:4,bendIn:.6,top:38,span:168,side:1,gravity:1.35,elasticity:.7,lightAngle:-42,material:3,sound:1}
-  assert.equal(settings.sound,0)
+  const edits={reveal:4,bendIn:.6,top:38,span:168,side:1,gravity:1.35,elasticity:.7,lightAngle:-42,material:3}
   const customized=designs.cordPackage({...settings,scale,...edits},format)
+  assert.doesNotMatch(customized,playbackAPI)
   for(const [key,value] of Object.entries(edits))assert(customized.includes('"'+key+'":'+value),name+' '+key+' in '+format)
   assert(!customized.includes('setupBackdrop(')&&!customized.includes('setupTimeline('))
   assert(customized.includes('"scale":'+scale+','),name+' size in '+format)
@@ -208,7 +245,7 @@ for(const reverse of [false,true]){
 assert.equal(seen.size,ids.length)
 console.log('Verified 28 unique reveal paths at 3 viewport sizes in both directions.')
 const revealNames=designs.choreography(null)
-assert.deepEqual(revealNames.slice(1).sort(),[...ids].sort())
+assert.deepEqual(revealNames.filter(Boolean).sort(),[...ids].sort())
 for(const id of ids){
  const reveal=revealNames.indexOf(id)
  for(const reverse of [true,false]){
@@ -244,6 +281,33 @@ for(const recipe of mixRecipes){
 assert(!designs.cordPackage(collection[0].settings,'react').includes('function mixPaint('))
 console.log('Verified eight Motion Mixer recipes in both directions and all export formats.')
 
+// Exercise edge paint as well as the mask geometry, including the no-pattern option.
+{
+ const render=new Function('Path2D',cordSource+';return choreography')(class{moveTo(){} lineTo(){} closePath(){}})
+ const base=collection.find(item=>item.id==='nimbu').settings
+ const custom={expression:2,lemon:'#fedc38',upperChilli:'#008543',lowerChilli:'#ff4b32',wind:1.4,rangoli:3,material:2}
+ for(const format of ['embed','react','vue','demo']){
+  const source=designs.cordPackage({...base,...custom},format)
+  for(const [key,value] of Object.entries(custom))assert(source.includes('"'+key+'":'+JSON.stringify(value)))
+ }
+ for(const reverse of [false,true])for(const rangoli of [0,1,2,3])for(const variation of [0,1,2,3,4,5]){
+  let petals=0,depth=0
+  const gradient=()=>({addColorStop(){}})
+  const ctx=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,
+   bezierCurveTo(){petals++},save(){depth++},restore(){depth--}
+  },{get:(target,key)=>target[key]??(()=>{})})
+  const floral=render('nimbu',360,740,180,120,reverse,{...base,rangoli,variation})
+  for(const time of [.08,.26,.5,.77,.97])floral.paint(ctx,time)
+  for(let i=1;i<floral.frames.length;i++){
+   const before=floral.frames[i-1][0]
+   floral.frames[i][0].forEach(([x,y],j)=>{
+    assert(Math.hypot(x-180,y-120)>=Math.hypot(before[j][0]-180,before[j][1]-120),'Nimbu reveal reversed')
+   })
+  }
+  assert.equal(depth,0)
+  assert.equal(petals>0,rangoli>0)
+ }
+}
 // Every accent should draw inside its active interval and leave the canvas state intact.
 const mixPaint=new Function(cordSource+';return mixPaint')()
 for(let mode=1;mode<=13;mode++)for(const reverse of [true,false]){

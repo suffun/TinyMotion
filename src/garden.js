@@ -4,29 +4,15 @@ function setupGarden(){
  launch.id='visitGarden'
  launch.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22V10Q2 8 12 2Q22 8 12 10M12 19Q12 10 3 12Q4 19 12 19M12 16Q12 9 21 10Q20 16 12 16Z"/></svg>Motion Garden'
  $('.storyTour').after(launch)
- let audio
- function sound(){
-  if(!audio)return
-  const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain()
-  osc.frequency.setValueAtTime(820,t);osc.frequency.exponentialRampToValueAtTime(240,t+.065)
-  gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.12)
-  osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.13)
- }
  launch.onclick=()=>{
   const dialog=document.createElement('dialog')
   dialog.id='nightGarden'
   dialog.setAttribute('aria-labelledby','gardenName')
   dialog.innerHTML=`<div class="grove"><canvas aria-hidden="true"></canvas>
-   <div class="gardenBar"><button aria-pressed="false">Sound off</button><button autofocus>Close ×</button></div>
+   <div class="gardenBar"><button autofocus>Close ×</button></div>
    <div class="gardenTitle"><h2 id="gardenName">Motion Garden</h2><p>Choose a light in the garden to explore its effect.</p></div>
    <div class="specimens"></div></div>`
-  const [mute,close]=dialog.querySelectorAll('button')
-  mute.hidden=!window.AudioContext
-  mute.onclick=()=>{
-   if(audio){audio.close();audio=null}else{audio=new AudioContext();sound()}
-   mute.textContent=audio?'Sound on':'Sound off'
-   mute.setAttribute('aria-pressed',!!audio)
-  }
+  const close=dialog.querySelector('button')
   close.onclick=()=>dialog.close()
   const grove=dialog.firstChild,canvas=grove.firstChild,c=canvas.getContext('2d')
   const items=[
@@ -44,7 +30,6 @@ function setupGarden(){
    el.lastChild.textContent=href?name:name+' · '+favorites.size
    el.style.setProperty('--x',x+'%');el.style.setProperty('--y',y+'%')
    el.onclick=()=>{
-    sound()
     if(!href){openPersonalCollections();return}
     dialog.close()
    }
@@ -157,7 +142,7 @@ function setupGarden(){
   window.addEventListener('hashchange',exit)
   dialog.onclose=()=>{
    observer.disconnect();window.removeEventListener('hashchange',exit)
-   audio?.close();audio=null;dialog.remove()
+   dialog.remove()
   }
  }
 }

@@ -21,7 +21,7 @@ function setupStory(travel){
   const [style,material,scale,color,note]=looks[i]
   $('#lookNote').textContent=note
   $('#editLook').href='#cord/butterfly?style='+style.toLowerCase()+'&material='+material+'&scale='+scale+'&glow='+color
-  all('[data-look]').forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+  all('#home button[data-look]').forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
   showCord.dress(config())
   if(!reduced.matches&&stop===3)hanging.querySelector('.disk').animate([{filter:'brightness(1.04)',opacity:.95},{filter:'brightness(1)',opacity:1}],{duration:370})
  }
@@ -69,7 +69,7 @@ function setupStory(travel){
  formats.forEach(b=>b.onclick=()=>target(b))
  target(formats[0])
  $('#storySaved').onclick=()=>openPersonalCollections()
- all('[data-look]').forEach(b=>b.onclick=()=>{manual=true;dress(+b.dataset.look)})
+ all('#home button[data-look]').forEach(b=>b.onclick=()=>{manual=true;dress(+b.dataset.look)})
  all('[data-try]').forEach(b=>b.onclick=()=>{
   const rect=b.getBoundingClientRect()
   play(effects.find(e=>e.id===b.dataset.try),{revealScene:travel.reveal,origin:[(rect.left+rect.width/2)/innerWidth,(rect.top+rect.height/2)/innerHeight]})

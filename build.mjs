@@ -21,6 +21,7 @@ const license='TinyMotion and original animations\nCopyright (c) 2026 Sufiyan Kh
 // A secondary renderer contributes artwork only. One wash controls page contrast.
 const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw contours'))
 .replace("const ink = layer('ink')", "const ink = layer('ink')\n    let accent, drawAccent")
+.replace('const events = new AbortController()', 'const events = new AbortController(); ink.playbackSignal=events.signal')
 .replace('document.body.append(wash, ink)', `document.body.append(wash, ink)
       if (overlay) {
         accent = layer('accent')
@@ -29,6 +30,10 @@ const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw cont
         document.body.append(accent)
       }`)
 .replace('ink.remove()', 'ink.remove(); accent?.remove()')
+// Textured strokes can incur a cold rasterization delay. Keep the original
+// timeout and visibility guards but avoid skipping the first brush pass.
+.replace('if (elapsed > 250) return finish()', 'if (elapsed > 250 && !render.limitFrameGap) return finish()')
+.replace('(state.dark ? elapsed : -elapsed) / ms', '(state.dark ? 1 : -1) * Math.min(elapsed,render.limitFrameGap || Infinity) / ms')
 .replace('if (elapsed >= 15)', 'if (elapsed > 0)')
 .replace('render(progress)',`const t=dark?progress:1-progress
             const eased=easing==='custom'?3*t*(1-t)*((1-t)*curve[0]+t*curve[1])+t*t*t:easing==='ease-in'?t*t:easing==='ease-out'?1-(1-t)**2:easing==='ease-in-out'?t*t*(3-2*t):t
@@ -127,17 +132,30 @@ const runtime=`function transitionRuntime(${runtimeArgs}){
 ${core}
 return {symbiote,layer,makeWash,min,max,hypot,sin,cos,PI,tau,clamp,smooth}
 }`
+const collection=[
+ ['Silk-Unfold','Material',2450],['Peacock-Bloom','Organic',2600],
+ ['Liquid-Glass','Material',1850],['Sakura-Drift','Organic',2400],
+ ['Kintsugi','Material',2150],['Van-Gogh','Organic',2300],
+ ['Jellyfish-Ballet','Organic',2750],
+ ['Feather-Waltz','Organic',2750],
+ ['Autumn-Serenade','Organic',2800],
+ ['Dandelion-Wishes','Organic',3100],
+ ['Koi-Symphony','Organic',2850],
+ ['Firefly-Meadow','Organic',2500]
+]
 const items=[
  ['Neural-Network','Digital'],['Eclipse','Cosmic'],['Liquid-Metal','Material'],
  ['Pixel-Dissolve','Digital'],['Black-Hole','Cosmic'],['Glass-Shatter','Material'],
- ['Ink-Bleed','Material'],['Butterfly-Aurora','Organic'],['Symbiote','Organic','Void Bloom']]
+ ['Ink-Bleed','Material'],['Butterfly-Aurora','Organic'],['Symbiote','Organic','Void Bloom'],
+ ...collection.map(([file,group])=>[file,group])]
 const effects=items.map(([file,group,name=file.replaceAll('-',' ')])=>{
  const sym=file==='Symbiote'
  const neural=file==='Neural-Network'
- const src=sym||neural?ref:read('src/effects/'+file+'.html')
- const field=neural?'network':sym?'makeField':src.match(/createField: (\w+)/)[1]
- const ms=neural?2050:sym?2200:Number(src.match(/duration: (\d+)/)[1])
- let body=neural?read('src/neural.js'):sym?read('src/symbiote.js'):src.slice(src.indexOf('\n}',src.indexOf('function attachTheme'))+2,src.indexOf('function portfolioWash'))
+ const custom=collection.find(([key])=>file===key)
+ const src=sym||neural||custom?ref:read('src/effects/'+file+'.html')
+ const field=custom?'studioField':neural?'network':sym?'makeField':src.match(/createField: (\w+)/)[1]
+ const ms=custom?custom[2]:neural?2050:sym?2200:Number(src.match(/duration: (\d+)/)[1])
+ let body=custom?read('src/transitions/field.js').replace('/* ARTWORK */',()=>read('src/transitions/'+file.toLowerCase()+'.js')):neural?read('src/neural.js'):sym?read('src/symbiote.js'):src.slice(src.indexOf('\n}',src.indexOf('function attachTheme'))+2,src.indexOf('function portfolioWash'))
  body=body.replace(/\/\/ Only invert[\s\S]*/,'').replaceAll("document.querySelector('main')","(document.querySelector('main:not([hidden])')||document.querySelector('section.panel:not([hidden])')||document.body)")
  // On the illustrated homepage limit the combined footprint of the two
  // extra viewport canvases. Standalone exports keep full resolution.

@@ -214,6 +214,18 @@ inspectFrame.oninput=()=>{
 
 // Numeric values are shared by the live preview, URL presets and exports.
 const fineLabels = {
+  'silk-unfold': ['Fabric width','Fold density','Silk sheen','Wind','Gravity'],
+  'peacock-bloom': ['Feather count','Fan rotation','Iridescence','Plume bend','Opening delay'],
+  'liquid-glass': ['Lens thickness','Refraction','Highlight speed','Surface tension','Droplet size'],
+  'sakura-drift': ['Blossom size','Breeze','Petal rotation','Fall speed','Focus depth'],
+  kintsugi: ['Fragment count','Gold thickness','Gold dust spread','Fracture detail','Gold flow'],
+  'jellyfish-ballet': ['Bell size', 'Jellyfish count', 'Pulse speed', 'Tentacle length', 'Luminescence'],
+  'feather-waltz': ['Feather size', 'Feather count', 'Breeze', 'Roll', 'Drift spread'],
+  'autumn-serenade': ['Leaf size', 'Leaf count', 'Gust', 'Tumble', 'Sunlight'],
+  'dandelion-wishes': ['Seed size', 'Seed count', 'Lift speed', 'Turbulence', 'Updraft'],
+  'koi-symphony': ['Koi size', 'Orbit speed', 'Tail beat', 'Orbit radius', 'Ripples'],
+  'firefly-meadow': ['Firefly count', 'Light radius', 'Flight speed', 'Swarm spread', 'Grass height'],
+  'van-gogh': ['Brush size','Swirl radius','Stroke length','Paint relief','Starlight'],
   'neural-network': ['Connectivity','Pulse speed','Pulse size'],
   eclipse: ['Sun size','Corona strength','Orbital speed'],
   'liquid-metal': ['Viscosity','Reflection width','Turbulence'],
@@ -222,25 +234,82 @@ const fineLabels = {
   'ink-bleed': ['Flow speed','Branching','Absorption time'],
   'pixel-dissolve': ['Horizontal drift','Vertical drift','Depth']
 }
+// Slot six is optional, so existing five-slider links keep their original look.
+const artLooks={
+ 'silk-unfold':[['Midnight Satin','#192269'],['Champagne Silk','#eac58c'],['Burgundy Velvet','#7e183b']],
+ 'peacock-bloom':[['Mor Pankh','#047e71'],['Chandni','#e1edf5'],['Raj Mahal','#33396f']],
+ 'liquid-glass':[['Crystal','#c9def9'],['Ocean Pearl','#1bb2bc'],['Iridescent','#bb93fa']],
+ 'sakura-drift':[['Spring Morning','#ffb3c4'],['Moonlit Sakura','#ab90ee'],['Autumn Breeze','#dd6522'],['Winter Blossom','#a4dbff'],['Golden Hour','#ff9570'],['Sakura Rain','#718cc0']],
+ kintsugi:[['Japanese Gold','#e8b033'],['Silver Obsidian','#8495b4'],['Rose Porcelain','#ec997e']],
+ 'jellyfish-ballet':[['Moon Jelly', '#94f6ff'], ['Coral Reef', '#f675af'], ['Sea Glass', '#39bbc0']],
+ 'feather-waltz':[['Ivory', '#fffdfa'], ['Rose Gold', '#efb088'], ['Periwinkle', '#bfb9fa']],
+ 'autumn-serenade':[['Kyoto Sunset', '#ce401b'], ['November Rain', '#b36a47'], ['Golden Ginkgo', '#e5ad25']],
+ 'dandelion-wishes':[['Golden Whisper', '#ffe2a1'], ['Rose Dawn', '#f5afbe'], ['Moonlit Wishes', '#add4ff']],
+ 'koi-symphony':[['Vermilion', '#e43d1a'], ['Plum Blossom', '#e15c85'], ['Antique Gold', '#ca5716']],
+ 'firefly-meadow':[['Midsummer', '#ffd65b'], ['Blue Marsh', '#8cffe4'], ['Last Light', '#ffad86']],
+ 'van-gogh':[['Starry Night','#234495'],['Golden Harvest','#edac16'],['Mediterranean Blue','#118baf']]
+}
+// Keep material in slot 5 for links saved before the weather controls.
+const weatherControls=[
+ ['Turbulence',0,180,100],['Lingering petals',0,180,100],
+ ['Lighting',0,160,100],['Cursor response',0,180,100]
+]
 function readFine(){
-  return Array.from(document.querySelectorAll('#fineMotion input'),input=>input.value/100)
+  const tuning=Array.from(document.querySelectorAll('#fineMotion input'),input=>input.value/100)
+  if(artLooks[current.id])tuning.splice(5,0,Number($('#artLooks').dataset.artPreset))
+  if(current.id==='sakura-drift')tuning.push(Number($('#sakuraWind').value))
+  return tuning
 }
 function renderFine(saved){
   const panel=$('#fineMotion')
+  const sakura=current.id==='sakura-drift'
   const names=fineLabels[current.id]
+  const looks=artLooks[current.id],group=$('#artLooks')
+  group.hidden=!looks
+  group.replaceChildren()
+  if(looks){
+    const savedIndex=Number(saved?.split(',')[5])
+    const select=index=>{
+      group.dataset.artPreset=index
+      Array.from(group.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+    }
+    looks.forEach(([name,color],index)=>{
+      const button=document.createElement('button')
+      button.type='button'
+      button.style.setProperty('--swatch',color)
+      button.textContent=name
+      button.onclick=()=>{select(index);replay()}
+      group.append(button)
+    })
+    select(looks[savedIndex]?savedIndex:0)
+  }
   panel.replaceChildren()
   panel.hidden=!names
   if(!names)return
   const heading=document.createElement('summary')
   heading.textContent=current.name+' settings'
   panel.append(heading)
-  names.forEach((name,i)=>{
+  if(sakura){
+    const wind=document.createElement('label')
+    wind.textContent='Wind direction'
+    const menu=document.createElement('select')
+    menu.id='sakuraWind'
+    for(const name of ['Automatic','Left to right','Right to left'])menu.add(new Option(name,menu.length))
+    menu.selectedIndex=[1,2].includes(Number(saved?.split(',')[10]))?Number(saved.split(',')[10]):0
+    menu.onchange=replay
+    wind.append(menu);panel.append(wind)
+  }
+  const controls=names.map(name=>[name,60,140,100])
+  if(sakura)controls.push(...weatherControls)
+  controls.forEach(([name,low,high,initial],i)=>{
     const label=document.createElement('label')
     label.innerHTML=name+' <output></output><input type="range" min="60" max="140" step="5">'
     const slider=label.querySelector('input')
-    slider.value=Number(saved?.split(',')[i])*100 || 100
+    slider.min=low;slider.max=high
+    const value=Number(saved?.split(',')[i>=5?i+1:i])
+    slider.value=Number.isFinite(value)?value*100:initial
     slider.oninput=()=>{
-      slider.style.setProperty('--fill',(slider.value-60)*1.25+'%')
+      slider.style.setProperty('--fill',(slider.value-low)/(high-low)*100+'%')
       label.querySelector('output').textContent=slider.value+'%'
     }
     slider.oninput()

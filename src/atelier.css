@@ -105,3 +105,9 @@
 #pace button:hover,#pace [aria-pressed=true]{color:var(--accent);border-color:currentColor}
 #pace [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 7%,transparent)}
 @media(prefers-reduced-motion:no-preference){#pace button{transition:background-color .2s,border-color .2s,color .2s}}
+.charmOptions{display:grid;gap:12px;padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.charmLooks{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+.charmLooks button{min-width:0;display:grid;justify-items:center;gap:8px;padding:12px 2px 8px;font-size:13px;border:1px solid var(--line);border-radius:8px;color:inherit;background:transparent}
+.charmLooks button:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--fruit);box-shadow:-11px 0 var(--top),11px 0 var(--bottom),22px 0 var(--thread);transform:translateX(-5px)}
+.charmLooks button:is(:hover,[aria-pressed=true]){border-color:currentColor}
+.charmLooks button[aria-pressed=true]{background:color-mix(in srgb,currentColor 7%,transparent)}

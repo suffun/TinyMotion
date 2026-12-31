@@ -192,3 +192,7 @@ header nav{justify-content:center;gap:clamp(14px,2vw,32px)}
  header .tools:not(:has(#theme))::before{width:116px}
 }
 #cards .art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* The pull hint belongs to the resting butterfly. Keep keyboard focus visible. */
+body:has([data-cord-wave="butterfly"]) #home #pullHint:not(:focus-visible){
+ opacity:0;pointer-events:none
+}

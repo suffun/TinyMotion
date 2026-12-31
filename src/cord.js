@@ -10,6 +10,8 @@ const cordStyles=`
 .orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .orbit .handle{display:block;position:absolute;top:0;left:0;transform-origin:center;border:0;background:transparent;padding:0;touch-action:none;cursor:grab;border-radius:50%;-webkit-tap-highlight-color:transparent}
 .orbit .handle:active{cursor:grabbing}
+.orbit[data-embroidering] .handle:focus-visible{outline:0;color:inherit}
+.orbit[data-embroidering] .handle:focus-visible::after{content:"";position:absolute;top:126%;left:32%;width:36%;height:2px;background:currentColor;border-radius:2px}
 .orbit .handle:focus-visible{outline:2px solid currentColor;outline-offset:6px}
 .orbitText{position:absolute;left:8px;right:8px;bottom:8%;text-align:center;pointer-events:none}
 .orbitText h1{font:500 clamp(34px,min(6vw,9vh),84px)/1.06 Geist,system-ui,sans-serif;letter-spacing:-.055em;margin:12px 0 16px}
@@ -24,7 +26,7 @@ const cordStyles=`
 @media(max-height:680px){.orbitText{bottom:6%}.orbitText h1{font-size:clamp(32px,6vh,44px);margin:8px 0}}
 @media(max-width:480px){.orbitText h1{font-size:clamp(30px,9.5vw,46px)}}
 `
-const cordDefaults={scale:1,speed:1,travel:60,spring:1,damping:1,swing:1,duration:1.28,orbit:1,size:1,length:1,width:1,glow:'#ff953d',light:'#f4f0e9',night:'#100e19',stars:65,lightLevel:1,gravity:1,elasticity:1,lightAngle:33,material:0,sound:0,reveal:0,side:0,offset:16,top:0,span:144,anchorX:-1,anchorY:-1,quality:0,metalness:0,roughness:1,opacity:1,bendIn:.33,bendOut:.67,aBack:0,bBack:0,aBlend:0,bBlend:0,aFx:0,aIn:0,aPeak:35,aOut:65,aGain:80,bFx:0,bIn:35,bPeak:55,bOut:100,bGain:80}
+const cordDefaults={scale:1,speed:1,travel:60,spring:1,damping:1,swing:1,duration:1.28,orbit:1,size:1,length:1,width:1,glow:'#ff953d',light:'#f4f0e9',night:'#100e19',stars:65,lightLevel:1,gravity:1,elasticity:1,lightAngle:33,material:0,reveal:0,side:0,offset:16,top:0,span:144,anchorX:-1,anchorY:-1,quality:0,metalness:0,roughness:1,opacity:1,bendIn:.33,bendOut:.67,aBack:0,bBack:0,aBlend:0,bBlend:0,aFx:0,aIn:0,aPeak:35,aOut:65,aGain:80,bFx:0,bIn:35,bPeak:55,bOut:100,bGain:80}
 const mercuryDefaults={...cordDefaults,metal:true,glow:'#91bbff',light:'#f0f1f4',night:'#121721',duration:1.5,damping:.83,spring:1.12,stars:45}
 const newCords=[
  ['ferrofluid','Living Ferrofluid','Magnetic','Light mode','Dark mode','Living Ferrofluid','Living Ferrofluid','#f6f6f3','#101114','#acb6c3',102],
@@ -35,15 +37,15 @@ const newCords=[
  ['feather','Golden Feather','Fine gold','Ivory','Obsidian','Light as a feather.','Dusted in gold.','#f6f2e9','#15130f','#eab456',151],
  ['lantern','Japanese Lantern','Paper & silk','Afternoon','Moonlight','A moment of stillness.','The night awakens.','#f7ead5','#18283c','#ffb258',170],
  ['saturn','Saturn','Ringed planet','Solar day','Deep space','In perfect orbit.','Beyond the stars.','#f4efe7','#0d1121','#efbd87',110],
- ['prism','Crystal Prism','Spectrum','Daylight','Midnight','A spectrum of light.','Infinite reflections.','#f5f3f1','#111326','#a390ff',145]
 ].map(([art,name,feel,day,nightLabel,lightTitle,darkTitle,light,night,glow,extent])=>({
- id:art,name,feel,settings:{...cordDefaults,duration:art==="ferrofluid"?2.1:art==="bioluminescence"?2.8:({eclipse:2.05,lantern:1.82,edison:1.45,feather:1.92,saturn:2.15,hourglass:2.28,prism:1.72})[art]||cordDefaults.duration,art,name,day,nightLabel,lightTitle,darkTitle,light,night,glow,extent,stars:85}
+ id:art,name,feel,settings:{...cordDefaults,duration:art==="ferrofluid"?2.1:art==="bioluminescence"?2.8:({eclipse:2.05,lantern:1.82,edison:1.45,feather:1.92,saturn:2.15,hourglass:2.28})[art]||cordDefaults.duration,art,name,day,nightLabel,lightTitle,darkTitle,light,night,glow,extent,stars:85}
 }))
 // Every contour is drawn in viewport coordinates. The page clip and the
 // material pass share the same geometry, including for a hanging embed.
 function choreography(id,w,h,x,y,reverse,opt){
  // Stable numeric IDs are part of the preset and share-link format.
- const names=['','butterfly','water','mirror','bioluminescence','ferrofluid','dragon','portal','storm','eye','galaxy','spider','frost','magnetic','glitch','bubble','gravity','candle','dna','whale','eclipse','edison','hourglass','feather','lantern','saturn','prism','mercury','ember']
+ // Keep slot 26 vacant to preserve saved reveal IDs.
+ const names=['','butterfly','water','mirror','bioluminescence','ferrofluid','dragon','portal','storm','eye','galaxy','spider','frost','magnetic','glitch','bubble','gravity','candle','dna','whale','eclipse','edison','hourglass','feather','lantern','saturn',null,'mercury','ember','nimbu']
  if(!id)return names
  id=names[opt.reveal]||id
  const {sin,cos,abs,max,min,hypot,PI,round,pow}=Math,T=2*PI
@@ -51,13 +53,16 @@ function choreography(id,w,h,x,y,reverse,opt){
  const side=(x>w/2?-1:1)*(reverse?-1:1),dir=reverse?-1:1
  const rand=i=>{const f=sin(i*71.712+9+(opt.variation||0))*43758.54;return f-Math.floor(f)}
  const sat=v=>max(0,min(1,v)),smooth=v=>sat(v)**2*(3-2*sat(v))
+ // Each flower keeps the same angular samples throughout its expansion.
+ const lobes=id==='nimbu'?[6,8,12][Math.floor(rand(7)*3)]:0
+ const tilt=lobes ? .45*sin(opt.variation||0):0
  const profiles={
-  mirror:[.22,1],portal:[.18,1],storm:[.04,.82],dragon:[.14,1],water:[.32,1],
+  nimbu:[.25,1],mirror:[.22,1],portal:[.18,1],storm:[.04,.82],dragon:[.14,1],water:[.32,1],
   eye:[.1,1],galaxy:[.16,1],spider:[.22,1],frost:[.12,1],magnetic:[.2,.95],
   butterfly:[.2,1],glitch:[.08,.87],bubble:[.18,.95],gravity:[.24,1],candle:[.14,1],
   dna:[.2,1],whale:[.24,1],ferrofluid:[.32,1],eclipse:[.18,1],edison:[.09,.85],
   bioluminescence:[.21,1],hourglass:[.14,1],feather:[.2,1],lantern:[.16,.95],
-  saturn:[.18,1],prism:[.2,.95],mercury:[.18,1],ember:[.2,1]
+  saturn:[.18,1],mercury:[.18,1],ember:[.2,1]
  }
  function geometry(t){
   const [linear,end]=profiles[id],v=sat(t/end),q=linear*v+(1-linear)*smooth(v)
@@ -90,6 +95,16 @@ function choreography(id,w,h,x,y,reverse,opt){
    }
   }
   switch(id){
+   case 'nimbu':{
+    poly(seq(192,u=>{
+     const a=T*u+tilt,phase=lobes*T*u
+     const fold=(1-cos(phase))*.5
+     const valley=fold*(.19+.023*cos(3*a)+.026*dir*sin(phase))
+     const radius=R*q*(1-beat*valley)
+     return [x+radius*cos(a),y+radius*sin(a)]
+    }))
+    break
+   }
    case 'mirror':{
     // Hinged facets spread from the impact point in a fractured fan.
     for(let j=0;j<16;j++){
@@ -255,13 +270,6 @@ function choreography(id,w,h,x,y,reverse,opt){
     poly([[-2,a-z],[w+2,b-z],[w+2,b+z],[-2,a+z]])
     break
    }
-   case 'prism':{
-    // One folded edge, with no horizontal seams between facets.
-    const k=(w+h*.24+8)*q-3
-    const l=side>0?-4:w+4
-    poly([[l,-4],...seq(3,(u,i)=>[l+side*(k+(i%2?0:-h*.21)),(h+8)*u-4]),[l,h+4]])
-    break
-   }
    case 'mercury':{
     front(true,reverse,u=>{
      let z=.084*sin(6*u+phase*.8)+.034*sin(16*u-phase)
@@ -297,8 +305,8 @@ function choreography(id,w,h,x,y,reverse,opt){
  const css=frames.map((shapes,i)=>100*i/count+'%{clip-path:path("'+outline(shapes)+'")}').join('')
  const hot=opt.glow
  const palette={
+  nimbu:['#ffb22d',hot,'#fff2ad','#fa7035'],
   butterfly:reverse?['#f3af77','#fff5d9','#ffe2bc','#bca7fa']:['#4c5ce2','#aa93ff',hot,'#655bdf'],mercury:['#333e51','#f6ffff','#758198','#e8edf4'],
-  prism:['#ff7782','#ffc46b','#8af4dc','#4f8eff','#ae77ff'],
   bioluminescence:['#587dff',hot,'#a6ffe6','#796eff'],ember:['#a72919','#ffb551','#fff3c0','#c44525'],
   feather:['#9f5d28','#f9db91','#fff2c6','#a36921'],dragon:['#9f2618','#ff782d','#fff6ab','#ff9344'],
   saturn:['#906748','#f0c88d','#ffebca','#a47149'],eclipse:['#c25619','#ffc366','#fffde3','#d46b21'],
@@ -306,7 +314,7 @@ function choreography(id,w,h,x,y,reverse,opt){
   galaxy:['#613db4','#bca2ff','#c5faff','#cb7aff']
  }
  const tones=palette[id]||[hot,'#fff',hot]
- const bands=['water','bioluminescence','butterfly','whale','feather','saturn','prism','eclipse','candle'].includes(id)
+ const bands=['water','bioluminescence','butterfly','whale','feather','saturn','eclipse','candle'].includes(id)
  const liquid=id==='mercury'||id==='ferrofluid'
  const scale=max(.62,min(1.4,U/670))
  function paint(c,t){
@@ -353,6 +361,83 @@ function choreography(id,w,h,x,y,reverse,opt){
   function stroke(line,width,color,alpha){
    c.strokeStyle=color;c.globalAlpha=strength*alpha;c.lineWidth=width*scale;c.stroke(line)
   }
+  if(id==='nimbu'){
+   const detail=opt.rangoli??2
+   const thread=reverse?'#ab4917':'#ffdb90'
+   const highlight=reverse?'#de7714':'#fff2c6'
+   const silk=reverse?'#eb932a':'#61c7a2'
+   const edge=shapes[0],bloom=smooth(t*5)*smooth((1-t)*3)
+   stroke(path,1.1,thread,.6)
+   if(detail){
+    // Weave two strands across the advancing petals. Sample the actual
+    // interpolated edge so neither strand slips when easing is edited.
+    for(const sign of [-1,1]){
+     const cord=new Path2D()
+     for(let i=0;i<edge.length;i++){
+      const [a,b]=edge[i],r=max(1,hypot(a-x,b-y))
+      const wave=sin(T*i/12+dir*t*7)
+      const inset=min(.18*r,scale*(8+sign*7*wave))*bloom
+      const u=a-(a-x)*inset/r,v=b-(b-y)*inset/r
+      if(!i)cord.moveTo(u,v)
+      else cord.lineTo(u,v)
+     }
+     c.setLineDash([5*scale,3*scale])
+     c.lineDashOffset=-dir*t*64*scale
+     stroke(cord,sign>0?1.25:.95,sign>0?highlight:silk,.93)
+     c.setLineDash([])
+    }
+    // Stagger the stitches around the flower, following the contour samples.
+    for(let i=0;i<192;i+=96/lobes){
+     const [a,b]=edge[i],r=hypot(a-x,b-y)
+     if(r<12||a<-130||b<-130||a>w+130||b>h+130)continue
+     const major=i%(192/lobes)===0
+     const open=smooth((t-.03-.11*(.5+.5*cos(i*PI/48)))*4.8)
+     const size=min(1.22*scale,r/(lobes*31))*bloom*open
+     if(size<.015)continue
+     c.save();c.translate(a,b);c.rotate(Math.atan2(b-y,a-x));c.scale(size,size)
+     const leaves=major?detail*2-1:1
+     c.translate(-16,0)
+     for(let j=leaves-1;j>=0;j--){
+      const pair=Math.ceil(j/2),len=(major?65:25)*(1-.15*pair)
+      c.save()
+      c.rotate((j%2?1:-1)*pair*(detail===3 ? .43 : .64)*open)
+      c.scale(1,major?1:.55)
+      c.beginPath();c.moveTo(0,0)
+      c.bezierCurveTo(-len*.26,-16,-len*.74,-11,-len,0)
+      c.bezierCurveTo(-len*.74,11,-len*.26,16,0,0)
+      c.fillStyle=pair%2?silk:opt.glow
+      const sewn=smooth((t-.065-.095*(1+sin(T*i/192+tilt))-.045*pair)*3.8)
+      c.globalAlpha=.16*bloom*sewn;c.fill()
+      c.setLineDash([sewn*(len*2+23),220])
+      c.strokeStyle=j?thread:highlight;c.lineWidth=1.05
+      c.globalAlpha=.9*bloom;c.stroke()
+      c.setLineDash([])
+      c.globalAlpha=bloom*sewn
+      if(major&&!j&&detail>=2){
+       // Peacock eye inlaid inside the largest leaf.
+       for(const [offset,rx,ry,dye] of [[0,13,8,thread],[0,11,7,'#087d69'],[-2,7,5,'#42b3ae'],[-3,4,4,'#142855'],[-5,1.5,1.5,highlight]]){
+        c.fillStyle=dye;c.beginPath();c.ellipse(-34+offset,0,rx,ry,0,0,T);c.fill()
+       }
+      }else if(major){
+       c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-len*.48,-4,-len+7,0)
+       c.globalAlpha=.55*bloom*sewn;c.stroke()
+      }
+      c.fillStyle=highlight;c.globalAlpha=.9*bloom*sewn
+      c.beginPath();c.arc(-len-5,0,1.8,0,T);c.fill()
+      c.restore()
+     }
+     c.fillStyle=thread;c.globalAlpha=bloom
+     c.beginPath();c.arc(0,0,2.4,0,T);c.fill()
+     if(major&&detail===3&&!opt.quality){
+      for(let j=-6;j<=6;j++){
+       c.beginPath();c.arc(-83*cos(j*.125),83*sin(j*.125),j%2?1:1.7,0,T);c.fill()
+      }
+     }
+     c.restore()
+    }
+   }
+   c.restore();return
+  }
   if(id==='butterfly'){
    stroke(path,16,sheen,.12);stroke(path,6,sheen,.26);stroke(path,2,sheen,.84)
    c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle='#000';c.fill(path)
@@ -382,10 +467,9 @@ function choreography(id,w,h,x,y,reverse,opt){
     c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()
    }
   }else if(bands){
-   const offset=id==='prism'?1.45:1
    for(let j=1;j<=9;j++){
-    const ghost=geometry(sat(t-j*.006*offset))
-    stroke(new Path2D(outline(ghost)),id==='prism'?5:1,tones[j%tones.length],.41*(1-j/10))
+    const ghost=geometry(sat(t-j*.006))
+    stroke(new Path2D(outline(ghost)),1,tones[j%tones.length],.41*(1-j/10))
    }
    stroke(path,29,sheen,.08);stroke(path,10,sheen,.23)
    stroke(path,3,sheen,.86);stroke(path,1,'#ffffff',.88)
@@ -400,7 +484,7 @@ function choreography(id,w,h,x,y,reverse,opt){
   const orbiting=['ember','saturn','galaxy','portal','eye','eclipse','magnetic'].includes(id)
   const buoyant=['bubble','water','whale','bioluminescence'].includes(id)
   const hot=['storm','edison','dragon','candle','lantern'].includes(id)
-  const facets=['mirror','prism','frost'].includes(id)
+  const facets=['mirror','frost'].includes(id)
   const amount=id==='butterfly'?0:round((grains?620:metal?38:bands?148:64)*opt.stars/100*scale*(opt.quality?.52:1))
   for(let i=0;i<amount;i++){
    const row=shapes[i%shapes.length],n=lip?1+rand(i*7)*(row.length-3):rand(i*7)*(row.length-1),j=Math.floor(n)
@@ -1267,35 +1351,7 @@ function drawDrop(){
 // Fixed steps keep the spring response identical across refresh rates.
 /* shared dynamics */
 let finish=makeFinish(c,opt)
-let interrupt=null,force=.5,sample,velocity=0,throwX=0,throwY=0,audio,framesSeen=0,sampleTime=0
-function primeAudio(){
- if(!opt.sound||mini&&!hanging||!window.AudioContext)return
- try{
-  audio??=new AudioContext()
-  if(audio.state==='suspended')audio.resume().catch(()=>{})
- }catch{}
-}
-function chime(){
- if(!audio||!opt.sound||audio.state==='closed')return
- const start=audio.currentTime
- const pitch={Steel:940,Brass:710,Silk:320,Elastic:440,Rope:210,Neon:620}[finish.material]||440
- const tail=['Steel','Brass'].includes(finish.material)?.29:.115
- const tone=audio.createOscillator(),volume=audio.createGain()
- tone.frequency.setValueAtTime(pitch*(1+force*.24),start)
- tone.frequency.exponentialRampToValueAtTime(pitch*(finish.material==='Elastic'?.35:.87),start+tail*.42)
- volume.gain.setValueAtTime(0,start)
- volume.gain.linearRampToValueAtTime(.025+force*.035,start+.004)
- volume.gain.exponentialRampToValueAtTime(.0001,start+tail)
- // Short filtered contact noise gives the release a tactile attack.
- const click=audio.createBuffer(1,Math.ceil(audio.sampleRate*.042),audio.sampleRate)
- const samples=click.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*Math.exp(-7*i/samples.length)*(.035+.055*force)
- const contact=audio.createBufferSource(),filter=audio.createBiquadFilter()
- filter.frequency.value=pitch*3;contact.buffer=click
- contact.connect(filter).connect(audio.destination);contact.start(start)
- tone.connect(volume).connect(audio.destination)
- tone.start(start);tone.stop(start+tail+.01)
-}
+let interrupt=null,force=.5,sample,velocity=0,throwX=0,throwY=0,framesSeen=0,sampleTime=0
 // Preserve the grab offset when catching a moving pendant. As the user
 // pulls, tension gradually transfers control from the pendulum to the hand.
 let catchX=0,catchY=0
@@ -1582,7 +1638,7 @@ function reveal(toggle,flight){
  }
  @keyframes tm-page-in{${art.css}}`
  // Refract the actual incoming page, keeping the original snapshot underneath.
- const refract=!economy&&!opt.quality&&['water','bubble','mirror','prism','bioluminescence'].includes(art.id)
+ const refract=!economy&&!opt.quality&&['water','bubble','mirror','bioluminescence'].includes(art.id)
  let lens,displace
  if(refract){
   lens=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -1672,7 +1728,6 @@ function activate(){
   waveKick=direction*(4+force*11)*finish.flex*opt.swing
   if(end.y>rest+2)vy=Math.min(vy,-finish.rebound*(.45+.65*force))
  }
- chime()
  if(!reduced.matches&&end.y<rest+2)vy=2+4*force
  const toggle=()=>{
   if(destroyed)return
@@ -1680,9 +1735,10 @@ function activate(){
   if(opt.scene||opt.art==='ferrofluid')elapsed=1
   schedule()
  }
- if(paintArt?.activate)paintArt.activate(flight=>reveal(toggle,flight),dark,{...opt,force,variation,quality:opt.quality||economy})
+ if(paintArt?.activate)paintArt.activate(flight=>reveal(toggle,flight),dark,{...opt,force,variation,launchX:Math.tanh(vx*.4+(end.x-120)/45),quality:opt.quality||economy})
  else reveal(toggle)
 }
+let swingSide=0,swingCount=0
 function move(e){
  if(e.pointerId!==activeId)return
  const x=e.clientX-dx,y=e.clientY-dy,mode=finish.latch
@@ -1699,6 +1755,14 @@ function move(e){
   force=clamp(.09+.55*velocity+.15*Math.hypot(x,y)/opt.travel,0,1)
  }
  distance=Math.max(distance,Math.hypot(x,y))
+ // A dance requires three intentional side-to-side swings in one shallow drag.
+ if(opt.art==='nimbu'){
+  if(Math.abs(y)>opt.travel*.45) swingCount=-1
+  else if(swingCount>=0&&Math.abs(x)>=12&&Math.sign(x)!==swingSide){
+   swingSide=Math.sign(x)
+   swingCount++
+  }
+ }
  const down=Math.max(0,y)/opt.travel
  let progress=down
  if(mode==='Slide')progress=Math.max(down,Math.abs(x)/Math.min(opt.travel,W*.24))
@@ -1746,6 +1810,7 @@ function release(e){
   const kick=Math.min((end.y-rest)*.12,finish.rebound*(.45+.65*force))
   vy=Math.min(vy,-kick)
  }
+ if(!accepted&&e.type==='pointerup'&&swingCount>=6)paintArt?.celebrate?.()
  if(accepted){
   if(distance<6&&!reduced.matches)test()
   else activate()
@@ -1754,7 +1819,8 @@ function release(e){
 }
 handle.onpointerdown=e=>{
  if(e.button!==0||activeId!==null||!e.isPrimary)return
- primeAudio();throwX=throwY=velocity=0;sample={x:0,y:0,t:e.timeStamp};force=.12
+ swingSide=swingCount=0
+ throwX=throwY=velocity=0;sample={x:0,y:0,t:e.timeStamp};force=.12
  main.setAttribute('data-pulling','')
  testStart=null;handle.setPointerCapture(e.pointerId)
  activeId=e.pointerId;mouse.down=true;mouse.progress=0;mouse.ready=false;vx=vy=distance=0
@@ -1833,7 +1899,7 @@ labels()
 function test(){
  if(interrupt)return interrupt()
  if(audition){mouse.down=false;testStart=null}
- primeAudio();force=.5
+ force=.5
  audition=false
  if(mouse.down||activeId!==null)return
  if(!visible){
@@ -1848,7 +1914,7 @@ return {resize,test,preview(){
  if(reduced.matches||!visible||activeId!==null||document.querySelector('[data-cord-wave],[data-fluid-wave]'))return
  audition=true;catchX=catchY=0;idle=0;testStart=performance.now();schedule()
 },destroy(){
- audio?.close().catch(()=>{})
+
  meadow?.removeEventListener('pointermove',followPointer)
  meadow?.removeEventListener('pointerleave',followPointer)
  destroyed=true;visible=false;clearTimeout(wake)
@@ -1865,7 +1931,6 @@ return {resize,test,preview(){
  const changed=opt.art!==next.art||opt.metal!==next.metal
  const resized=changed||opt.quality!==next.quality||opt.scale!==next.scale||opt.size!==next.size||opt.length!==next.length
  if(!changed&&(opt.material!==next.material||opt.lightAngle!==next.lightAngle||opt.roughness!==next.roughness||opt.metalness!==next.metalness))Object.assign(finish,makeFinish(c,next))
- if(audio&&!next.sound){audio.close().catch(()=>{});audio=null}
  opt={...next};idle=0;applyPalette()
  rest=152*opt.length
  if(changed){
@@ -1921,6 +1986,17 @@ function setupCord(){
   {name:'Mercury',feel:'Liquid metal',settings:{...mercuryDefaults}},
   {name:'Ember',feel:'Black hole',settings:{...cordDefaults}},
  ]
+ // Share the curated order with the showcase. Keep Atelier's preset order intact.
+ const order=[
+  'butterfly','portal','water','nimbu','bioluminescence','mirror','galaxy',
+  'dragon','eclipse','ferrofluid','eye','storm','lantern',
+  'whale','edison','spider','ember','bubble','hourglass',
+  'saturn','frost','candle','gravity','mercury',
+  'dna','feather','magnetic','glitch'
+ ]
+ const rank=new Map(order.map((id,i)=>[id,i]))
+ const priority=item=>rank.get(item.id||item.name.toLowerCase())??order.length
+ const galleryPresets=[...presets].sort((a,b)=>priority(a)-priority(b))
  const gallery=$('#cordGallery'),studio=$('#cordStudio'),stage=$('#cordStage')
  const drafts=new Map(),thumbs=new Map()
  // Keep dormant cards as markup until they approach the scroll window.
@@ -1980,9 +2056,9 @@ function setupCord(){
   Aether:'galaxy whale saturn eclipse portal gravity',
   Obsidian:'ferrofluid mercury ember spider magnetic',
   Bloom:'butterfly bioluminescence dna dragon',
-  Prism:'prism mirror bubble water eye',
+  Reflections:'mirror bubble water eye',
   Tempest:'storm frost glitch',
-  Stillness:'lantern feather candle hourglass edison'
+  Stillness:'nimbu lantern feather candle hourglass edison'
  }
  const search=$('#cordSearch')
  const filterToggle=$('#filterToggle'),browse=gallery.querySelector('.cordBrowse')
@@ -1997,7 +2073,7 @@ function setupCord(){
  search.before(collection)
  collection.onchange=()=>search.oninput()
  search.oninput=()=>filters.querySelector('[aria-pressed=true]').click()
- const groups={ferrofluid:'Machines',eclipse:'Cosmos',edison:'Objects',bioluminescence:'Creatures',hourglass:'Objects',feather:'Nature',lantern:'Objects',saturn:'Cosmos',prism:'Objects',mercury:'Machines',ember:'Cosmos'}
+ const groups={ferrofluid:'Machines',eclipse:'Cosmos',edison:'Objects',bioluminescence:'Creatures',hourglass:'Objects',feather:'Nature',lantern:'Objects',saturn:'Cosmos',mercury:'Machines',ember:'Cosmos'}
  const filters=$('#cordFilters')
  const clearCords=document.createElement('button')
  clearCords.className='btn'
@@ -2036,7 +2112,7 @@ function setupCord(){
   filters.append(button)
  }
  $('#cordCount').textContent=presets.length+' cords'
- for(const item of presets){
+ for(const item of galleryPresets){
   const id=item.id||item.name.toLowerCase(),card=document.createElement('article')
   item.id=id;card.dataset.cord=id
   card.dataset.group=item.group||groups[id]
@@ -2069,12 +2145,13 @@ function setupCord(){
   art.querySelector('.cordArt > button').onclick=()=>thumbnail().test()
   card.querySelector('.cordActions button').onclick=e=>copy(cordHTML(drafts.get(id)||item.settings),e.currentTarget)
  }
- setupExhibition(presets)
+ setupExhibition(galleryPresets)
  window.addEventListener('tm-exhibition-close',()=>{
   if(!$('#home').hidden)hanging.resize()
   if(!gallery.hidden)for(const thumb of thumbs.values())thumb.resize()
  })
  const fields=[],limits=new Map()
+ const charmKeys=new Set(['expression','lemon','upperChilli','lowerChilli','wind','rangoli'])
  const feels=[
   {spring:.65,damping:.9,swing:1.15,speed:.8},
   {spring:1,damping:1,swing:1,speed:1},
@@ -2149,6 +2226,7 @@ function setupCord(){
  function hash(){
   const data=new URLSearchParams()
   for(const key of limits.keys()){
+   if(preset.id!=='nimbu'&&charmKeys.has(key))continue
    if(/^[ab](Fx|In|Peak|Out|Gain|Blend|Back)$/.test(key)&&options[key]===cordDefaults[key])continue
    data.set(key,String(options[key]).replace('#',''))
   }
@@ -2160,6 +2238,7 @@ function setupCord(){
   const style=['subtle','signature','cinematic'].indexOf(params.get('motion'))
   const next={...preset.settings,...profile?.values,...(style>=0?motionStyle(style):{})}
   for(const [key,{color,min,max,step}] of limits){
+   if(preset.id!=='nimbu'&&charmKeys.has(key))continue
    const value=params.get(key)
    if(!value)continue
    if(color){
@@ -2187,6 +2266,7 @@ function setupCord(){
   const input=row.querySelector('input'),value=row.querySelector('output')
   if(!color)Object.assign(input,{min,max,step})
   function fill(){
+   if(options[key]===undefined)return
    input.value=options[key]
    value.textContent=color?input.value.toUpperCase():Number(input.value)+unit
    if(!color){
@@ -2212,7 +2292,7 @@ function setupCord(){
    }
    hex.onkeydown=e=>{if(e.key==='Enter')hex.blur()}
    hex.onblur=()=>{hex.value=input.value.toUpperCase()}
-   fields.push(()=>{hex.value=options[key].toUpperCase()})
+   fields.push(()=>{hex.value=options[key]?.toUpperCase()||''})
    input.oninput=()=>{options[key]=input.value;hex.value=input.value.toUpperCase();player.change(options)}
   }
   if(parent===motion)input.onchange=()=>{
@@ -2238,14 +2318,57 @@ function setupCord(){
  control(motion,'elasticity','Elasticity',.5,2,.05,'×')
  control(motion,'swing','Side swing',0,1.5,.01,'×')
  motion.insertAdjacentHTML('beforeend','<p>Lower damping gives the cord more bounce.</p>')
- motion.insertAdjacentHTML('beforeend','<label class="cordSetting"><input type="checkbox" id="releaseSound"> Release sound</label><div class="cordSetting">Last preview <span id="cordRate" title="Recent rendering speed in the editor">—</span></div>')
+ motion.insertAdjacentHTML('beforeend','<div class="cordSetting">Last preview <span id="cordRate" title="Recent rendering speed in the editor">—</span></div>')
  appearance.insertAdjacentHTML('afterbegin','<label class="cordSetting">Strand<select id="strand">'+['Original','Silk','Rope','Brass','Steel','Neon','Elastic'].map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label>')
- const strand=$('#strand'),sound=$('#releaseSound')
+ const strand=$('#strand')
  limits.set('material',{min:0,max:6,step:1})
- limits.set('sound',{min:0,max:1,step:1})
- fields.push(()=>{strand.value=options.material;sound.checked=!!options.sound})
+ fields.push(()=>{strand.value=options.material})
  strand.onchange=()=>{options.material=Number(strand.value);refresh();player.nudge()}
- sound.onchange=()=>{options.sound=Number(sound.checked);refresh()}
+ const charm=document.createElement('div')
+ charm.className='charmOptions'
+ appearance.prepend(charm)
+ // Presets only touch appearance, so a saved pull gesture or timing survives.
+ const looks={
+  Traditional:{expression:3,material:2,lemon:'#efc733',upperChilli:'#07582f',lowerChilli:'#409027',glow:'#df882e',rangoli:1},
+  Kawaii:{expression:2,material:1,lemon:'#ffda42',upperChilli:'#128455',lowerChilli:'#e33329',glow:'#f89a70',rangoli:2},
+  Royal:{expression:0,material:3,lemon:'#f6ba24',upperChilli:'#005d46',lowerChilli:'#ae141d',glow:'#d5a545',rangoli:3}
+ }
+ const lookGroup=document.createElement('div')
+ lookGroup.className='charmLooks'
+ lookGroup.setAttribute('role','group')
+ lookGroup.setAttribute('aria-label','Charm style')
+ charm.append(lookGroup)
+ for(const [name,values] of Object.entries(looks)){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=name
+  button.style.setProperty('--thread',values.glow)
+  button.style.setProperty('--fruit',values.lemon)
+  button.style.setProperty('--top',values.upperChilli)
+  button.style.setProperty('--bottom',values.lowerChilli)
+  button.onclick=()=>{Object.assign(options,values);refresh();player.nudge()}
+  lookGroup.append(button)
+  const sync=()=>button.setAttribute('aria-pressed',String(Object.entries(values).every(([k,v])=>options[k]===v)))
+  fields.push(sync)
+  appearance.addEventListener('input',sync)
+ }
+ function charmMenu(key,label,choices){
+  const row=document.createElement('label')
+  row.className='cordSetting'
+  row.textContent=label
+  const select=document.createElement('select')
+  for(const choice of choices)select.add(new Option(choice,select.length))
+  row.append(select);charm.append(row)
+  limits.set(key,{min:0,max:choices.length-1,step:1})
+  select.onchange=()=>{options[key]=Number(select.value);refresh();player.nudge()}
+  fields.push(()=>{select.value=options[key]??0})
+ }
+ fields.push(()=>{charm.hidden=preset.id!=='nimbu'})
+ charmMenu('expression','Expression',['Happy','Sleepy','Playful','Faceless'])
+ control(charm,'lemon','Lemon')
+ control(charm,'upperChilli','Top chilli')
+ control(charm,'lowerChilli','Bottom chilli')
+ control(charm,'wind','Wind strength',0,2,.1,'×')
+ charmMenu('rangoli','Rangoli',['Off','Simple','Detailed','Ornate'])
  control(appearance,'glow','Glow color')
  control(appearance,'light','Light background')
  control(appearance,'night','Dark background')
@@ -2332,7 +2455,7 @@ function setupCord(){
   if(query)restore(query)
   $('#cordName').textContent=preset.name
   $('#cordSite').href='#home?cord='+preset.id
-  for(const [key,label] of Object.entries({glow:options.art==='mirror'?'Frame color':options.art==='portal'?'Ring color':options.scene?'Accent color':options.art==='ferrofluid'?'Droplet reflection':'Glow color',size:options.art?'Handle size':options.metal?'Drop size':'Black hole size',orbit:options.art?'Detail speed':options.metal?'Reflection speed':'Orbit speed',stars:options.art?'Particle density':options.metal?'Dust density':'Star density'})){
+  for(const [key,label] of Object.entries({glow:options.art==='mirror'?'Frame color':options.art==='portal'?'Ring color':options.scene?'Accent color':options.art==='ferrofluid'?'Droplet reflection':'Glow color',size:options.art?'Handle size':options.metal?'Drop size':'Black hole size',orbit:options.art?'Detail speed':options.metal?'Reflection speed':'Orbit speed',stars:options.art==='nimbu'?'Petal density':options.art?'Particle density':options.metal?'Dust density':'Star density'})){
    const row=appearance.querySelector('[data-key="'+key+'"]')
    row.querySelector('span').textContent=label
    row.querySelector('input:not(.hexValue)').setAttribute('aria-label',label)

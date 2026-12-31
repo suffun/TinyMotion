@@ -141,3 +141,16 @@ body:has(> canvas[data-symbiote="wash"]) :is(header, #library, #studio, .tm-end)
   #home .welcome #demoHelp { line-height:1.4;max-width:34ch }
   #composer input[type=range],#curvePanel input[type=range],#fineMotion input[type=range] { min-height:36px }
 }
+#artLooks:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:8px;container-type:inline-size}
+#artLooks button{display:grid;justify-items:center;align-content:start;gap:8px;padding:12px 4px;line-height:1.25;font-size:13px;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px}
+#artLooks button::before{content:'';width:24px;height:12px;border-radius:8px;background:var(--swatch);box-shadow:inset 0 0 0 1px #1112}
+#artLooks button:hover{background:var(--soft)}
+#artLooks button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+
+@container (max-width: 322px){
+ #artLooks button{grid-template-columns:24px 1fr;align-items:center;align-content:center;column-gap:12px;justify-items:start;grid-column:1/-1;min-height:44px;padding:8px 12px}
+}
+#fineMotion #sakuraWind{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);color:var(--fg);background:var(--bg);border-radius:8px;min-height:44px}
+@container (max-width:322px){
+ #artLooks:has(button:nth-child(6)) button{grid-column:auto/span 1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;gap:6px}
+}

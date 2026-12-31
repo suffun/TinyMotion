@@ -1,6 +1,7 @@
 import {cordSource} from './cord-source.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 const notes={
+nimbu:[9,9,'The stitched chillies rock independently as the lemon rebounds and marigold petals fall.'],
 mirror:[9.2,8.6,'Faceted brass frame and reversing shards. The reflection depends on the host page.'],
 portal:[9.3,9.4,'The orbiting moon gives the twisting tunnel a point of focus.'],
 storm:[8.9,9.1,'The storm builds in layers. The bolt still has a stylized silhouette.'],
@@ -26,7 +27,6 @@ hourglass:[9,8.9,'The pivots and grain scatter give the flip weight.'],
 feather:[8.8,9.1,'The tip curls after the shaft turns. Fine barbs suit a larger size.'],
 lantern:[9.1,8.9,'Light travels through the paper while the tassel swings free.'],
 saturn:[9.3,9.2,'The rings tip into the turn while the ice belts accelerate.'],
-prism:[9.1,9.2,'Internal reflections and the spectrum turn in opposite directions.'],
 mercury:[9.1,9.2,'The neck thins while the reflected window bends across the drop.'],
 ember:[9.1,9,'Counter-rotating arcs sharpen the silhouette as the disk tilts.']
 }

@@ -2,6 +2,7 @@
 function makeFinish(c,settings){
  // Material, latch, spring response, damping, lateral freedom and torsion.
  const designs={
+  nimbu:['Brass','Release',.86,.84,1.18,.93],
   mirror:['Brass','Slide',1.14,1.15,.68,.4],
   portal:['Neon','Wrap',1.16,.85,1.12,1.45],
   storm:['Steel','Tug',1.75,.86,.75,.5],
@@ -27,7 +28,6 @@ function makeFinish(c,settings){
   feather:['Silk','Slide',.61,.8,1.48,1.2],
   lantern:['Rope','Pull',.81,.92,1.02,.72],
   saturn:['Silk','Wrap',.74,.91,1.19,1.12],
-  prism:['Steel','Wrap',1.35,.9,1.1,1.37],
   mercury:['Elastic','Pull',.62,.71,.85,.71],
   ember:['Neon','Tug',1.56,1.02,.62,.78]
  }
@@ -36,7 +36,7 @@ function makeFinish(c,settings){
  // Time scale, starting curve, catch point, lateral reach, and backswing.
  // Values describe a gesture, independent of the user's spring and speed.
  const [tempo,lean,catchAt,reach,arc]={
-  mirror:[1.08,1.25,.91,62,.46],portal:[.94,.84,.97,54,1],
+  nimbu:[1.07,.87,.81,16,-.68],mirror:[1.08,1.25,.91,62,.46],portal:[.94,.84,.97,54,1],
   storm:[.88,.62,.8,9,-.38],dragon:[1.07,1.24,.82,22,.8],
   water:[.99,.84,.75,7,-.46],eye:[.82,1.34,.85,2,.12],
   galaxy:[1.12,.94,.97,60,.82],spider:[.94,1.41,.94,13,-1.2],
@@ -48,7 +48,7 @@ function makeFinish(c,settings){
   eclipse:[1.16,1.08,.96,69,.66],edison:[1.04,.85,.71,5,-.44],
   bioluminescence:[1.17,.8,.88,17,-.72],hourglass:[1.04,1.24,.92,48,.74],
   feather:[1.19,.75,.91,72,-.66],lantern:[1.11,1.34,.88,17,.72],
-  saturn:[1.08,.91,.95,64,.48],prism:[.9,1.19,.87,36,1.14],
+  saturn:[1.08,.91,.95,64,.48],
   mercury:[1.05,1.24,.83,8,.42],ember:[.92,.73,.82,14,1.27]
  }[id]
  function gesture(t,sign,steer){
@@ -72,7 +72,7 @@ function makeFinish(c,settings){
   mercury:'Draw the drop down',ember:'Tug the disk down',
   eclipse:'Slide the moon sideways',edison:'Give the bulb a short tug',
   hourglass:'Circle to flip the glass',feather:'Sweep the feather sideways',
-  lantern:'Pull the lantern down',saturn:'Trace a circle around Saturn',prism:'Spin the prism in a circle'
+  nimbu:'Pull the lemon down and release',lantern:'Pull the lantern down',saturn:'Trace a circle around Saturn'
  }
  const verb=gestures[id]||{Pull:'Pull down',Tug:'Give it a short tug',Slide:'Slide sideways',Wrap:'Drag in a circle',Release:'Stretch and release'}[latch]
  function strand(path,S,opt,dark,t,tension){
@@ -83,7 +83,30 @@ function makeFinish(c,settings){
    c.strokeStyle=color;c.lineWidth=width*w;c.setLineDash(dash.map(n=>n*u));c.stroke(path)
   }
   // Leave the hand-drawn links, beads and braids visible under moving glints.
-  if(id==='butterfly'&&(material==='Silk'||material==='Neon')){
+  if(id==='nimbu'&&['Brass','Steel','Silk','Rope'].includes(material)){
+   const gold=material==='Brass'
+   if(gold||material==='Steel'){
+    const edge=gold?'#704018':'#435161',mid=gold?(settings.material?'#c99356':'#e4ae55'):'#adbfce'
+    const shine=gold?'#fff1aa':'#f9ffff'
+    stroke(1.4,edge)
+    for(const phase of [0,5]){
+     c.lineDashOffset=u*phase
+     const width=phase?2.4:4.6
+     stroke(width,edge,[3,7]);stroke(width-.95,mid,[3,7])
+     if(!phase)stroke(1.25,dark?'#35211a':'#805126',[2,8])
+     c.lineDashOffset+=.7*u
+     stroke(1.2,shine,[.5,9.5])
+    }
+    c.lineDashOffset=-u*(t*9+24*tension)
+    stroke(1.75,'#ffffffcc',[2,39])
+   }else{
+    const red=material==='Rope'
+    stroke(4,red?'#860c10':'#947348')
+    stroke(3,red?'#e6321e':'#f6e5be')
+    stroke(2.3,red?'#ffae36':'#c6aa7e',[1,4])
+    stroke(.85,red?'#ffd47e':'#fff8da',[2,3])
+   }
+  }else if(id==='butterfly'&&(material==='Silk'||material==='Neon')){
    const neon=material==='Neon'
    if(neon){
     c.shadowColor=opt.glow;c.shadowBlur=u*(2+3*tension)
@@ -94,7 +117,7 @@ function makeFinish(c,settings){
    c.lineDashOffset=-u*(t*14+38*tension)
    stroke(.86,'#ffffff',[8,27])
    stroke(.56,'#ffffffaa',[1,3])
-  }else if(gestures[id]&&!opt.material){
+  }else if(gestures[id]&&!opt.scene&&!opt.material){
    const reverse=id==='lantern'||id==='mercury'||id==='feather'
    const spacing=latch==='Tug'?28:latch==='Wrap'?43:58
    c.lineDashOffset=(reverse?1:-1)*(t*19*opt.orbit+tension*spacing*.84)*u
@@ -135,10 +158,10 @@ function makeFinish(c,settings){
   silk:[.73,.105,.15],vapor:[.78,.06,.04],light:[.89,.13,.33],enamel:[1,.17,.56]
  }
  const kinds={
-  storm:'vapor',dragon:'enamel',water:'glass',eye:'metal',galaxy:'glass',spider:'metal',frost:'mineral',magnetic:'metal',
+  nimbu:'silk',storm:'vapor',dragon:'enamel',water:'glass',eye:'metal',galaxy:'glass',spider:'metal',frost:'mineral',magnetic:'metal',
   butterfly:'glass',glitch:'enamel',bubble:'glass',gravity:'metal',candle:'silk',dna:'glass',whale:'enamel',
   mirror:'metal',portal:'light',ferrofluid:'fluid',eclipse:'light',edison:'glass',bioluminescence:'jelly',ember:'ember',mercury:'mercury',
-  hourglass:'glass',feather:'silk',lantern:'silk',saturn:'mineral',prism:'mineral'
+  hourglass:'glass',feather:'silk',lantern:'silk',saturn:'mineral'
  }
  const kind=kinds[id]||(settings.metal?'metal':'light')
  const [mass,strength,grain]=recipes[kind]
@@ -189,9 +212,6 @@ function makeFinish(c,settings){
    g.addColorStop(.32,'#f8ffffed');g.addColorStop(.345,'#c0daff55')
    g.addColorStop(.44,'#17203400');g.addColorStop(.61,'#060919ad')
    g.addColorStop(.69,'#99caff50');g.addColorStop(1,'#aacfff00')
-  }else if(id==='prism'){
-   for(const [i,col] of ['#ff8d9900','#ffa294','#fffbc9','#9cffe8','#91baff','#d09bff00'].entries())
-    g.addColorStop(.32+i*.037,col)
   }else if(kind==='ember'||kind==='jelly'){
    const fire=kind==='ember'
    g.addColorStop(0,'#ffffff00');g.addColorStop(.29,fire?'#ff723688':'#6961ff88')
@@ -230,13 +250,14 @@ function makeFinish(c,settings){
  }[material]
  // Resting impulse follows each handle's gesture and suspension material.
  const idleBeat={
-  mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
+  nimbu:[3.4,.095,-.09],mirror:[5.8,.052,.01],portal:[4,.09,-.04],storm:[3.6,.08,.06],dragon:[3.1,.075,-.13],
   water:[3.7,.052,.16],eye:[4.4,.03,0],galaxy:[4.1,.085,-.04],spider:[5.2,.04,.12],
   frost:[5,.024,.03],magnetic:[4.7,.07,-.08],butterfly:[2.6,.135,-.18],glitch:[6,.03,.04],
   bubble:[2.9,.115,-.2],gravity:[5,.05,-.17],candle:[4.3,.066,.01],dna:[3.6,.077,-.06],
   whale:[3.2,.13,-.12],ferrofluid:[4.1,.045,-.09],eclipse:[6.8,.033,0],edison:[7,.03,.014],
   bioluminescence:[2.8,.075,-.16],hourglass:[6.5,.026,.03],feather:[2.5,.18,-.09],
-  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],prism:[5.1,.052,.01],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
+  lantern:[4.2,.1,-.01],saturn:[5.4,.057,0],mercury:[4.8,.049,.12],ember:[3.8,.07,-.04]
  }[id]
- return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material,latch,stiffness,loss,sway,twist,verb,strand}
+ const label=id==='nimbu'?['Gold','Cotton','Sacred red thread','Brass','Silver'][settings.material]:null
+ return {idleBeat,gesture,tempo,flex,retention,rebound,mass:mass*(weight[material]||1),polish,material:label||material,latch,stiffness,loss,sway,twist,verb,strand}
 }

@@ -33,7 +33,6 @@ Mechanical Spider measured 39 FPS with a 133 ms 95th percentile interval on the 
 | Golden Feather | Yes | 60 | 17 | 65272 |
 | Japanese Lantern | Yes | 60 | 17 | 66725 |
 | Saturn | Yes | 61 | 17 | 64215 |
-| Crystal Prism | Yes | 60 | 17 | 63520 |
 | Mercury | Yes | 59 | 17 | 72616 |
 | Ember | Yes | 60 | 17 | 72598 |
 

@@ -57,7 +57,7 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
   if(!versions.has(id))versions.set(id,{})
   return versions.get(id)
  }
- const names={scale:'Cord size',material:'Strand',sound:'Release sound',quality:'Performance mode',
+ const names={scale:'Cord size',material:'Strand',quality:'Performance mode',
   reveal:'Reveal',side:'Hang from',anchorX:'Anchor X',anchorY:'Anchor Y',bendIn:'Curve start',bendOut:'Curve finish'}
  function settingName(key){
   const layer=/^([ab])(Fx|Gain|In|Out|Peak|Blend|Back)$/.exec(key)
@@ -69,7 +69,7 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
   if(key==='material')return strand.options[value]?.text
   if(key==='scale')return ['Small','Medium','Large'][value]
   if(key==='side')return value?'Left':'Right'
-  if(key==='quality'||key==='sound')return value?'On':'Off'
+  if(key==='quality')return value?'On':'Off'
   if(key==='anchorX'||key==='anchorY')return value<0?'Auto':value+'%'
   if(/^[ab]Back$/.test(key))return value?'Reverse':'Forward'
   if(/^[ab]Blend$/.test(key))return ['Normal','Screen','Multiply','Add'][value]
@@ -438,6 +438,7 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
  const samples=appearance.querySelector('.strandSamples')
  const palettes=appearance.querySelector('.handlePalettes')
  const path=new Path2D('M-4 16 Q72 58 148 16')
+ const strandLabels=[...strand.options].map(option=>option.text)
  const tiles=[...strand.options].map(option=>{
   const tile=document.createElement('button')
   tile.type='button'
@@ -460,9 +461,9 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
  const pairings={
   mirror:[2,1],portal:[0,2],storm:[3,2],dragon:[4,5],water:[0,3],eye:[1,2],
   galaxy:[2,3],spider:[4,2],frost:[3,0],magnetic:[4,3],butterfly:[2,5],glitch:[0,4],
-  bubble:[4,0],gravity:[2,1],candle:[1,4],dna:[0,5],whale:[3,0],ferrofluid:[3,5],
+  bubble:[4,0],gravity:[2,1],candle:[1,4],dna:[0,5],nimbu:[1,4],whale:[3,0],ferrofluid:[3,5],
   eclipse:[1,2],edison:[1,5],bioluminescence:[0,2],hourglass:[1,3],feather:[5,1],
-  lantern:[4,1],saturn:[1,3],prism:[2,0],mercury:[3,4],ember:[4,1]
+  lantern:[4,1],saturn:[1,3],mercury:[3,4],ember:[4,1]
  }
  const colors=['glow','light','night']
  let lastPreset,lastSample
@@ -471,6 +472,11 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
   if(!preset||!o)return
   if(lastPreset!==preset){
    lastPreset=preset
+   const labels=preset.id==='nimbu'?['Gold','Cotton','Sacred red thread','Brass','Silver','Neon','Elastic']:strandLabels
+   labels.forEach((text,i)=>{
+    strand.options[i].text=text
+    tiles[i].lastChild.textContent=text
+   })
    appearance.querySelector('.paletteTitle').textContent=preset.name+' palettes'
    const base=preset.settings
    const choices=pairings[base.art||preset.id]||[0,1]
@@ -535,6 +541,7 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
  eco.onchange=()=>{current().options.quality=+eco.checked;refresh()}
  fields.push(()=>{
   const {options:o,preset}=current()
+  if(!ids[o.reveal])o.reveal=0
   handle.value=preset.id;reveal.value=o.reveal;side.value=o.side;eco.checked=!!o.quality
   graph();position()
  })

@@ -34,7 +34,7 @@ Try `#cord/butterfly?motion=cinematic`, `#cord/dragon?motion=signature` or `#cor
 
 ## Motion Garden and Exhibition
 
-Open Motion Garden beside the pause control on the homepage. Choose the butterfly, crystals, fireflies or lantern for their editors. The flower opens favorites. Optional sound starts off and stops on close. In Transitions, Exhibition shows one effect at a time. Swipe or use the arrow keys to browse and press P to replay. Escape closes the view.
+Open Motion Garden beside the pause control on the homepage. Choose the butterfly, crystals, fireflies or lantern for their editors. The flower opens favorites. In Transitions, Exhibition shows one effect at a time. Swipe or use the arrow keys to browse and press P to replay. Escape closes the view.
 
 ## Trying and comparing designs
 
@@ -44,7 +44,15 @@ Open a cord in Atelier and expand Compare A/B. Save A, change the settings, then
 
 ## Local development
 
-Run `node build.mjs` from this folder with Node 20 or newer. Run `node verify.mjs` after building to check all 12 generated effects and poster templates. No package installation is needed. To preview over HTTP, run `python3 -m http.server 4180 --bind 127.0.0.1` and open http://127.0.0.1:4180/.
+Run `node build.mjs` from this folder with Node 20 or newer. Run `node verify.mjs` after building to check all 21 generated effects and poster templates. No package installation is needed. To preview over HTTP, run `python3 -m http.server 4180 --bind 127.0.0.1` and open http://127.0.0.1:4180/.
+
+Silk Unfold, Peacock Bloom, Liquid Glass, Kintsugi and Van Gogh each have three material presets under Motion. Sakura Drift has six. Choose a material to replay it. Advanced mode adds five effect-specific sliders. The sixth value in the shared `fine` parameter selects the material and defaults to 0 for older links. The choice also travels with copied code.
+
+Sakura Drift lasts 2.4 seconds by default. In Advanced mode, open Sakura Drift settings for wind direction, blossom size, breeze, rotation, fall speed, focus depth, turbulence, lingering petals, lighting and cursor response. Motion Composer controls petal density. Appearance adjusts color and tint strength. Set lingering petals or cursor response to zero to turn them off. Settings after the material index store turbulence, linger, lighting, cursor response and wind direction.
+
+Silk uses a WebGL 2 spring mesh on supported desktops and a Canvas fabric model on compact devices, for durations below 900 ms or when WebGL 2 is unavailable. Pointer movement influences the active playback only. Reduced motion switches themes immediately.
+
+The six renderers in `src/transitions/` use `field.js` for shared canvas setup and theme masking. Each export includes only the selected artwork and any optional overlay. Liquid Glass uses SVG backdrop refraction when supported and keeps the painted lens on slower devices.
 
 The build extracts renderer functions from the HTML demos in `src/effects`. The shared toggle controller is in `src/symbiote.js`, Butterfly Aurora is in `src/effects/Butterfly-Aurora.html`, and Neural Network is in `src/neural.js`. The source demos retain their original licenses. Geist and Geist Mono are embedded under the SIL Open Font License; see `src/geist-license.txt` and `src/mono-license.txt`. The vector logo is in `assets/brand/TinyMotion.svg`.
 
@@ -69,9 +77,9 @@ For a release check, exercise both directions, rapid toggles, scrolling, resizin
 
 Open #cord and filter the collection by Nature, Creatures, Cosmos, Machines or Objects. Select Try cord, tap a handle or pull it down to change the whole page.
 
-The 17 full-screen cords are The Mirror Dimension, The Portal, Thunderstorm, Sleeping Dragon, Water Universe, Cosmic Eye, Pocket Universe, Mechanical Spider, Frozen Time, Magnetic Core, Butterfly Effect, Reality Glitch, Soap Bubble, Gravity Reversal, Ghost Candle, Living DNA and Sky Whale. Go directly to a design using its route, for example #cord/storm. In a standalone export, the page theme uses the dark class on the html element. Gravity Reversal and Reality Glitch animate visible text and elements marked with data-fx-item.
+The 18 full-screen cords are Nimbu Mirchi, The Mirror Dimension, The Portal, Thunderstorm, Sleeping Dragon, Water Universe, Cosmic Eye, Pocket Universe, Mechanical Spider, Frozen Time, Magnetic Core, Butterfly Effect, Reality Glitch, Soap Bubble, Gravity Reversal, Ghost Candle, Living DNA and Sky Whale. Go directly to a design using its route, for example #cord/storm. In a standalone export, the page theme uses the dark class on the html element. Gravity Reversal and Reality Glitch animate visible text and elements marked with data-fx-item.
 
-The collection also includes Living Ferrofluid, Solar Eclipse, Vintage Edison, Bioluminescence, Hourglass, Golden Feather, Japanese Lantern, Saturn, Crystal Prism, Mercury or Ember directly on its card. All switch the site theme and remember it across visits. Choose Customize to edit each cord. Motion adjusts pull speed, drag distance in CSS pixels, transition duration and spring behavior. Appearance adjusts accent color, both backgrounds, length, thickness, size, detail speed and particle density. Your settings stay in this tab until reload. Copy HTML or Download saves the current values in a standalone file. Pull-Cord.html uses Ember. Other standalone files have the design name in their filename. Drag a handle down by the configured pull distance and release, tap it, or focus it and press Space or Enter. Escape cancels a drag. The standalone example stores its own theme preference and requires no network access. Motion pauses offscreen and settles after a few seconds. Reduced motion switches immediately.
+The collection also includes Living Ferrofluid, Solar Eclipse, Vintage Edison, Bioluminescence, Hourglass, Golden Feather, Japanese Lantern, Saturn, Mercury and Ember. All switch the site theme and remember it across visits. Choose Customize to edit each cord. Motion adjusts pull speed, drag distance in CSS pixels, transition duration and spring behavior. Appearance adjusts accent color, both backgrounds, length, thickness, size, detail speed and particle density. Your settings stay in this tab until reload. Copy HTML or Download saves the current values in a standalone file. Pull-Cord.html uses Ember. Other standalone files have the design name in their filename. Drag a handle down by the configured pull distance and release, tap it, or focus it and press Space or Enter. Escape cancels a drag. The standalone example stores its own theme preference and requires no network access. Motion pauses offscreen and settles after a few seconds. Reduced motion switches immediately.
 
 ## Hanging preview and integration
 
@@ -85,7 +93,7 @@ Cord motion styles preview the spring response without changing the page theme. 
 
 ## Fine-tuning a pull
 
-Search by design, gesture or material. Try pulling quickly, then pulling slowly and holding before release. Gravity, elasticity and damping affect how the handle settles. Appearance changes the strand independently from the handle. Undo and redo cover the current editing session. Release sound is optional and synthesized locally. The frame rate is sampled while the preview renders.
+Search by design, gesture or material. Try pulling quickly, then pulling slowly and holding before release. Gravity, elasticity and damping affect how the handle settles. Appearance changes the strand independently from the handle. Undo and redo cover the current editing session. The frame rate is sampled while the preview renders.
 
 Inspect reveal isolates the page change from the initial gesture and particle effects. Compare uses the design’s original timing and palette alongside the edited version. Bring Your Website accepts a light and a dark screenshot. With one image the inspector simulates the other theme with a tint. Move the grip with the arrow keys or hold Shift for larger steps. Screenshot files stay in memory and are excluded from all exports. Dragging the grip saves the position as a percentage of the available area in links, presets and floating embeds.
 
@@ -128,7 +136,7 @@ Save recipe stores the current setup as a browser preset for the selected handle
 
 Focus isolates the stage. Settings opens a floating panel. Escape closes the panel first and then leaves Focus. The fullscreen button still uses native fullscreen when available.
 
-Browsers without View Transitions use transparent accents over a single in-place theme change. Reduced motion skips the animation. Sound is opt-in. Use the accompanying Mixes folder for working examples.
+Browsers without View Transitions use transparent accents over a single in-place theme change. Reduced motion skips the animation. Use the accompanying Mixes folder for working examples.
 
 ## Motion DNA and placement
 

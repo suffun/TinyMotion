@@ -499,26 +499,6 @@
     "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z0.1z141xc.1z141kw.1z13vnk.1z12neo.1z0hkw0.1yr4glc.1wt7aww.zik0zk.0",
     "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z0.1z141y8"
   ],
-  "prism/360/dark": [
-    "0.0.0.1h9u1hc.1ulajuo.1xx5og0.1yr4glc.1yh4v7k.1wt7aww.1q5h1q8.0.0.0.0.0.0.zik0zk.1q5h1q8.1wt7aww.1yh4v7k",
-    "1z0stfk.1z118u8.1z13cow.1z13vnk.1z140e8.1z141kw.1z141vk.1z141s0.1z1416o.1z13ytc.1z13cow.1z118u8.1z0stfk.1z0hkw0.1z0yfpc.1z12neo.1z13pc0.1z13ytc.1z1416o.1z141s0",
-    "1z141yw.1z141z2.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141yw.1z141yo.1z141z0.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3"
-  ],
-  "prism/360/light": [
-    "0.0.0.3.f.1r.73.3j.v.7.0.0.0.0.0.0.1.7.v.3j",
-    "6bj.pa7.2t4v.b8jj.18y67.4zsov.jz6rj.9zldr.2hwcf.mh33.2t4v.pa7.6bj.35r.cn3.1ekf.5m9r.mh33.2hwcf.9zldr",
-    "8vn08v.zik0zj.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.8vn08v.4fti4f.hra0hr.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3"
-  ],
-  "prism/1280/dark": [
-    "1q5h1q8.1ulajuo.1ulajuo.1wt7aww.1wt7aww.1xx5og0.1yh4v7k.1xx5og0.1xx5og0.1wt7aww.1ulajuo.1ulajuo.1q5h1q8.1q5h1q8.1q5h1q8.1ulajuo.1wt7aww.1wt7aww.1xx5og0.1xx5og0",
-    "1z12neo.1z12neo.1z13cow.1z13pc0.1z13pc0.1z13vnk.1z13ytc.1z13vnk.1z13vnk.1z13pc0.1z13cow.1z13cow.1z12neo.1z12neo.1z12neo.1z13cow.1z13cow.1z13pc0.1z13vnk.1z13vnk",
-    "1z141yo.1z141yw.1z141yw.1z141z0.1z141z2.1z141z2.1z141z3.1z141z2.1z141z2.1z141z0.1z141z0.1z141yw.1z141yo.1z141yo.1z141yo.1z141yw.1z141z0.1z141z0.1z141z2.1z141z3"
-  ],
-  "prism/1280/light": [
-    "7.f.f.v.v.1r.3j.1r.1r.v.f.f.7.7.7.f.v.v.1r.1r",
-    "1ekf.1ekf.2t4v.5m9r.5m9r.b8jj.mh33.b8jj.b8jj.5m9r.2t4v.2t4v.1ekf.1ekf.1ekf.2t4v.2t4v.5m9r.b8jj.b8jj",
-    "4fti4f.8vn08v.8vn08v.hra0hr.zik0zj.zik0zj.1z141z3.zik0zj.zik0zj.hra0hr.hra0hr.8vn08v.4fti4f.4fti4f.4fti4f.8vn08v.hra0hr.hra0hr.zik0zj.1z141z3"
-  ],
   "mercury/360/dark": [
     "1z141z3.1z141z3.1z141z3.1ulb4e7.ds.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
     "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z13x8f.1z0stmg.8aevgg.27wr28.0.0.0.0.0.0.0",
@@ -558,5 +538,25 @@
     "0.0.9zlds.9zlds.9zlds.jz6rk.0.0.0.0.0.0.0.0.0.0.0.0.0.0",
     "1z13y0w.1z1416o.1z1416o.1z1416o.1z141kw.1z141kw.1z141kw.1z1416o.1z140e8.1z13ytc.1z13pc0.1z0hkw0.1yr4glc.1yr4glc.1yw49a8.1yzv3sw.1ulajuo.xan9xc.3bv4lc.0",
     "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z118u5.1z141z3.1z141z3.1z141z3.1z141z3.1z141y7.1z141z3.1z141z3.1z141z3.1z141z3.1z141z2.1z141z2.1z141z0"
+  ],
+  "nimbu/360/dark": [
+    "0.0.1z118u8.1z13cow.1z13pc0.1z13cow.zih7uo.0.0.0.0.0.0.0.0.0.0.0.0.0",
+    "1z141yo.1z141z0.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z0.1z141y8.1z141xc.1z141xc.1wy73eo.0.0.0.0.0.0.0.0",
+    "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.0.0.0"
+  ],
+  "nimbu/360/light": [
+    "0.0.1z118u8.1z13cow.1z13pc0.1z12neo.zih7uo.0.0.0.0.0.0.0.0.0.0.0.0.0",
+    "1z141y8.1z141z2.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141yw.1z141yo.1z141y8.1z141xc.1yhrc3k.0.0.0.0.0.0.0.0",
+    "1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.1z141z3.zik0zk.0.0"
+  ],
+  "nimbu/1280/dark": [
+    "4ekjy8.4ekjy8.8v0j5s.8vbrpc.hqyry8.8vbrpc.4f711c.4ekjy8.26nsw0.0.0.0.0.0.0.0.0.0.0.0",
+    "1z13ytc.1z140e8.1z1416o.1z1416o.1z1416o.1z1416o.1z1416o.1z140e8.1z13ytc.1z13vnk.1z13pc0.1z13cow.1z13cow.1z13cow.1z13cow.1z12neo.1y242kg.0.0.0",
+    "1z141z2.1z141z2.1z141z2.1z141z2.1z141z3.1z141z2.1z141z2.1z141z2.1z141z2.1z141z0.1z141z0.1z141yw.1z141yo.1z141yo.1z141y8.1z141xc.1z141vk.1z141vk.1z141s0.1z141s0"
+  ],
+  "nimbu/1280/light": [
+    "4ekjy8.4ekjy8.8v0j5s.8vbrpc.hqyry8.8vbrpc.8v0j5s.4ekjy8.26nsw0.0.0.0.0.0.0.0.0.0.0.0",
+    "1z13ytc.1z140e8.1z1416o.1z1416o.1z1416o.1z1416o.1z1416o.1z140e8.1z13vnk.1z13pc0.1z13pc0.1z13pc0.1z13cow.1z13cow.1z13cow.1z12neo.1yjlczk.8vn08w.0.0",
+    "1z141z2.1z141z2.1z141z2.1z141z2.1z141z3.1z141z2.1z141z2.1z141z2.1z141z2.1z141z0.1z141yw.1z141yw.1z141yo.1z141y8.1z141y8.1z141xc.1z141xc.1z141vk.1z141vk.1z141s0"
   ]
 }

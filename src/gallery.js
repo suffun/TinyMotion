@@ -250,7 +250,7 @@ function setupTransitionExhibition(title,clear,reducedMotion){
   open.focus({preventScroll:true})
  }
  open.onclick=()=>{
-  list=effects.filter(item=>!item.el.hidden)
+  list=galleryEffects.filter(item=>!item.el.hidden)
   if(!list.length)return
   clear()
   prev.disabled=next.disabled=list.length===1

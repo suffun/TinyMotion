@@ -1,5 +1,6 @@
 // Stable IDs are used in deep links and in the standalone HTML generator.
 const scenes=[
+ ['nimbu','Nimbu Mirchi','Crochet','Objects','#fff8e9','#0a2824','#ed9a2e'],
  ['mirror','The Mirror Dimension','Glass','Objects','#efe9df','#141423','#c49347'],
  ['portal','The Portal','Tunnel','Cosmos','#e5edf8','#090d21','#1f9cff'],
  ['storm','Thunderstorm','Lightning','Nature','#e8ebf8','#111329','#9385ff'],
@@ -19,10 +20,12 @@ const scenes=[
  ['whale','Sky Whale','Clouds','Creatures','#deedfa','#0e1933','#6ab5f7']
 ].map(([id,name,feel,group,light,night,glow])=>({
  id,name,feel,group,settings:{...cordDefaults,art:id,scene:true,name,light,night,glow,extent:99,
- day:'Light mode',nightLabel:'Dark mode',lightTitle:name,darkTitle:name,stars:85,duration:2.4}
+ day:'Light mode',nightLabel:'Dark mode',lightTitle:name,darkTitle:name,stars:85,duration:2.4,
+ ...(id==='nimbu'?{expression:0,lemon:'#ffce09',upperChilli:'#08682d',lowerChilli:'#cd1916',
+  wind:1,rangoli:2,duration:2.6,stars:72}:{})}
 }))
 const sceneFactories={
- mirror:mirrorScene,portal:portalScene,
+ nimbu:nimbuScene,mirror:mirrorScene,portal:portalScene,
  storm:stormScene,dragon:dragonScene,water:waterScene,eye:eyeScene,
  galaxy:galaxyScene,spider:spiderScene,frost:frostScene,magnetic:magneticScene,
  butterfly:butterflyScene,glitch:glitchScene,bubble:bubbleScene,gravity:gravityScene,
