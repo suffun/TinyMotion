@@ -23,6 +23,7 @@ const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw cont
 .replace("const ink = layer('ink')", "const ink = layer('ink')\n    let accent, drawAccent")
 .replace('const events = new AbortController()', 'const events = new AbortController(); ink.playbackSignal=events.signal')
 .replace('document.body.append(wash, ink)', `document.body.append(wash, ink)
+      const syncControls=options.trackWash?.(wash,events.signal)
       if (overlay) {
         accent = layer('accent')
         const field = overlay(button,{fieldOnly:true,particleScale})
@@ -38,6 +39,7 @@ const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw cont
 .replace('render(progress)',`const t=dark?progress:1-progress
             const eased=easing==='custom'?3*t*(1-t)*((1-t)*curve[0]+t*curve[1])+t*t*t:easing==='ease-in'?t*t:easing==='ease-out'?1-(1-t)**2:easing==='ease-in-out'?t*t*(3-2*t):t
             render(dark?eased:1-eased)
+            syncControls?.()
             if(drawAccent){
               accent.style.opacity=String(blend*Math.sin(Math.PI*t)**0.65)
               drawAccent(dark?eased:1-eased)
@@ -97,7 +99,8 @@ const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw cont
   const paintScene=revealScene?.(spreading)
   return (boundary) => {
     paintScene?.(boundary)`)
-.replace('for (const hole of holes) ctx.clearRect(...hole)',`if(artwork.length){
+.replace('for (const hole of holes) ctx.clearRect(...hole)',`canvas.trackPreviews?.(boundary)
+    if(artwork.length){
       const shape=new Path2D()
       for(const {el,path} of artwork){
         const matrix=el.getScreenCTM()
@@ -181,12 +184,12 @@ if(warm){
    .replace('const count=mobile?1100:1900;', 'const count=Math.round((mobile?1100:1900)*particleScale);')
    .replace('Math.sqrt(w*h/320)','Math.sqrt(w*h/(320*particleScale))')
  const clean=src.match(/release\w+\?\.\(\);\s+release\w+=null;/)?.[0]||''
- const factory=`function mount(button, {duration=${ms},intensity='Medium',easing='linear',tint=0,startColor='#3155ff',endColor='#a954ff',origin=null,tuning=[],particleScale=1,overlay=null,fieldOnly=false,blend=0.5,curve=[0,1],storageKey='tiny-theme',budget=0,revealScene,onChange${sym?',bloom=[]':''}${['Eclipse','Liquid-Metal'].includes(file)?',pool,warm=false':''}}={}) {
+ const factory=`function mount(button, {duration=${ms},intensity='Medium',easing='linear',tint=0,startColor='#3155ff',endColor='#a954ff',origin=null,tuning=[],particleScale=1,overlay=null,fieldOnly=false,blend=0.5,curve=[0,1],storageKey='tiny-theme',budget=0,revealScene,trackWash,onChange${sym?',bloom=[]':''}${['Eclipse','Liquid-Metal'].includes(file)?',pool,warm=false':''}}={}) {
 const root=document.documentElement;
 ${sym?core.replace("const ms = duration ?? (mobile ? (dark ? 1280 : 1140) : dark ? 1780 : 1620)", "const ms = duration / Math.min(1.6,Math.max(.5,(Number(bloom[dark?7:8])||100)/100))"):`const {symbiote,layer,makeWash,min,max,hypot,sin,cos,PI,tau,clamp,smooth}=transitionRuntime(${runtimeArgs})`}
 ${body}
 if(fieldOnly)return ${field}
-return symbiote(button,{duration,storageKey,darkClass:'dark',createField:(...args)=>${field}(...args,tuning),onApply(dark){
+return symbiote(button,{duration,trackWash,storageKey,darkClass:'dark',createField:(...args)=>${field}(...args,tuning),onApply(dark){
 ${clean}
 onChange?.(dark)
 }})

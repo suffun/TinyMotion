@@ -365,7 +365,3 @@ html:has(#transitionExhibition[open]){overflow:hidden}
 @media(min-width:1000px){
   #library #cards:not(.list) { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:40px }
 }
-@media(prefers-reduced-motion:no-preference){
-  #transitions :is(.card-buttons,.favorite,.collection-meta,.filters) { transition:opacity .2s }
-  body:has(>canvas[data-symbiote]) #transitions :is(.card-buttons,.favorite,.collection-meta,.filters):not(:focus-within) { opacity:0; pointer-events:none }
-}

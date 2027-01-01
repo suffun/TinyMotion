@@ -98,12 +98,71 @@ function retainSurface(){
   pool.metal=null;pool.solar=null
  },45000)
 }
+// Sample the finished mask, including soft edges and reversed playback.
+// A single small alpha map avoids a full-resolution read per control.
+function trackGalleryWash(wash,signal){
+ if($('#transitions').hidden || $('#library').hidden)return
+ const root=document.documentElement
+ const target=root.classList.contains('dark')?'light':'dark'
+ const map=document.createElement('canvas')
+ map.width=Math.ceil(innerWidth/10)
+ map.height=Math.ceil(innerHeight/10)
+ const ctx=map.getContext('2d',{willReadFrequently:true})
+ if(!ctx)return
+ ctx.globalCompositeOperation='copy'
+ const controls=[]
+ for(const node of all(`
+   header .brand svg, header .nav-line, header #theme.tmSwitch, #storySaved,
+   #library .galleryOpen, #filtersToggle,
+   #library .categoryStrip button, #filters .view button, #filters label,
+   #library .collection-meta button, #library .card-buttons > *, #library .favorite
+ `)){
+   const r=node.getBoundingClientRect()
+   if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight||r.left>=innerWidth||r.right<=0)continue
+   // Read just outside the mark and underline, which are excluded from the wash.
+   const cutout=node.matches('[data-symbiote-art],[data-symbiote-ignore]')
+   // A contracting reveal can end exactly at the switch center. Sample
+   // its leading edge while the last ring is still visible.
+   const sampleX=node===theme && target==='light'?r.left+2:r.left+r.width/2
+   const x=Math.floor(sampleX*map.width/innerWidth)
+   const y=Math.floor((cutout?r.bottom+6:r.top+r.height/2)*map.height/innerHeight)
+   controls.push({node,index:4*(y*map.width+x)+3,covered:false})
+ }
+ // Poster cutouts hide the mask under preview labels. Test their centers
+ // against the reveal path before the renderer clears the artwork.
+ const previews=[]
+ for(const node of all('#library .art .play')){
+   const r=node.getBoundingClientRect()
+   if(!r.width||!r.height||r.bottom<=0||r.top>=innerHeight)continue
+   previews.push({node,x:r.left+r.width/2,y:r.top+r.height/2,covered:false})
+ }
+ function update(control,covered){
+   if(covered===control.covered)return
+   control.covered=covered
+   if(covered)control.node.setAttribute('data-sweep-theme',target)
+   else control.node.removeAttribute('data-sweep-theme')
+ }
+ wash.trackPreviews=path=>{
+   for(const preview of previews)update(preview,ctx.isPointInPath(path,preview.x,preview.y,'evenodd'))
+ }
+ root.setAttribute('data-gallery-sweep',target)
+ signal.addEventListener('abort',()=>{
+   delete wash.trackPreviews
+   for(const {node} of [...controls,...previews])node.removeAttribute('data-sweep-theme')
+   root.removeAttribute('data-gallery-sweep')
+ },{once:true})
+ return ()=>{
+   ctx.drawImage(wash,0,0,map.width,map.height)
+   const pixels=ctx.getImageData(0,0,map.width,map.height).data
+   for(const control of controls)update(control,pixels[control.index]>=128)
+ }
+}
 function bind(item,opts={}){
  if(item.id==='liquid-metal'||item.id==='eclipse')retainSurface()
  active?.destroy();chosen=item
  let installing=true
  const budget=theme.parentElement.id==="dial"?(navigator.hardwareConcurrency<=4?460000:820000):navigator.hardwareConcurrency<=4?1350000:0
- active=item.mount(theme,{pool,budget,...opts,storageKey:'tinymotion-theme',onChange(dark){
+ active=item.mount(theme,{pool,budget,trackWash:trackGalleryWash,...opts,storageKey:'tinymotion-theme',onChange(dark){
  theme.removeAttribute('aria-pressed')
  if(installing)return
  document.dispatchEvent(new CustomEvent('page-effect',{detail:item.id}))

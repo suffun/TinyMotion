@@ -89,11 +89,11 @@ header .tools #theme.tmSwitch{position:relative;min-width:0;width:48px;padding:0
 #studio .editTabs:has(#bloomTab:not([hidden])) button{font-size:13px}
 /* The reveal uses difference blending. Neutralize UI accents before its
    first frame, including color transitions already running on hover. */
-html:has(body > canvas[data-symbiote="wash"]) {
+html:not([data-gallery-sweep]):has(body > canvas[data-symbiote="wash"]) {
   --accent: var(--fg);
   --blue: var(--fg);
 }
-body:has(> canvas[data-symbiote="wash"]) :is(
+html:not([data-gallery-sweep]) body:has(> canvas[data-symbiote="wash"]) :is(
   header .brand svg, header .tmSwitch, header nav, #storySaved,
   #library .toolbar, #library .collection-meta, #library .info,
   #studio aside, #studio .controls, #studio .toolbar,
@@ -153,4 +153,14 @@ body:has(> canvas[data-symbiote="wash"]) :is(header, #library, #studio, .tm-end)
 #fineMotion #sakuraWind{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);color:var(--fg);background:var(--bg);border-radius:8px;min-height:44px}
 @container (max-width:322px){
  #artLooks:has(button:nth-child(6)) button{grid-column:auto/span 1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 2px;gap:6px}
+}
+
+/* The difference layer inverts these controls a second time. The mark,
+   navigation line and poster overlays already have cutouts in that layer. */
+html[data-gallery-sweep] [data-sweep-theme]:not([data-symbiote-art],[data-symbiote-ignore],.play) {
+  filter: invert(1);
+}
+html[data-gallery-sweep] :is(header, #library) [data-sweep-theme],
+html[data-gallery-sweep] :is(header, #library) [data-sweep-theme] * {
+  transition-property: transform, translate, scale, opacity;
 }
