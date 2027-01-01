@@ -96,7 +96,7 @@ header nav a{font-weight:450}
  #library #cards:not(.list) .art,#cordGallery #cordCards .cordArt{
   transition:transform .36s cubic-bezier(.2,.8,.2,1),box-shadow .28s,translate .24s
  }
- #library #cards:not(.list) .art.galleryTilt,#cordGallery #cordCards .cordArt.galleryTilt{
+ #cordGallery #cordCards .cordArt.galleryTilt{
   transform:perspective(900px) rotateX(calc(-3deg * var(--gy))) rotateY(calc(4deg * var(--gx)));
   transition-duration:.13s,.24s,.24s;box-shadow:0 12px 26px -10px #08091542
  }
@@ -187,7 +187,6 @@ body:has(#codeSheet[open]){overflow:hidden}
 /* Route focus is programmatic. Interactive controls retain their focus rings. */
 :is(#studio,#cord,#home,#docs)[tabindex="-1"]:focus{outline:none}
 .featured{scroll-margin-top:var(--header-height)}
-#library .art:has(.hit:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 #studio output,.cordRange output{display:inline-block;font-variant-numeric:tabular-nums}
 @media(max-width:850px){.featured .pairings{scrollbar-width:none}}
 @media(min-width:741px) and (max-width:1100px){
@@ -293,8 +292,9 @@ html:has(#transitionExhibition[open]){overflow:hidden}
 #library #cards .art img { transition: transform .55s cubic-bezier(.2,.7,.2,1) }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   #library #cards .art:hover img { transform: scale(1.025) }
+  #library #cards:not(.list) .art.galleryTilt:hover img { transform: perspective(900px) rotateX(calc(-3deg * var(--gy))) rotateY(calc(4deg * var(--gx))) scale(1.04) }
 }
-#library #cards .art:focus-within { outline: 2px solid var(--accent); outline-offset: 4px }
+#library #cards .art:focus-within { outline:none }
 #toast:has([data-again]) {
   gap: 0;
   padding: 4px;

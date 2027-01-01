@@ -89,6 +89,19 @@ const core=ref.slice(ref.indexOf('function symbiote('),ref.indexOf('// Draw cont
      holes.push({r:holder.parentElement.getBoundingClientRect(),radius:0,panorama:true})
      continue
     }
+    // The poster zooms on hover. Its visible area stays inside the
+    // frame's padding edge, leaving the border in the theme reveal.
+    if(holder?.matches('#library #cards .art')){
+      if(holes.some(hole=>hole.frame===holder))continue
+      const frame=holder.getBoundingClientRect()
+      const style=getComputedStyle(holder)
+      const inset=parseFloat(style.borderLeftWidth)
+      holes.push({frame:holder,r:{
+        left:frame.left+inset,top:frame.top+inset,
+        width:frame.width-2*inset,height:frame.height-2*inset
+      },radius:Math.max(0,parseFloat(style.borderTopLeftRadius)-inset)})
+      continue
+    }
     const radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||(holder && getComputedStyle(holder).overflow==='hidden' ? parseFloat(getComputedStyle(holder).borderTopLeftRadius):0)
     holes.push({r, radius, transparent:el.matches('canvas[data-transparent]')?el:null})`)
 .replace('return (boundary) => {',`const panorama=holes.find(hole=>hole.panorama)

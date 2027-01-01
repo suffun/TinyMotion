@@ -2487,7 +2487,7 @@ header nav a{font-weight:450}
  #library #cards:not(.list) .art,#cordGallery #cordCards .cordArt{
   transition:transform .36s cubic-bezier(.2,.8,.2,1),box-shadow .28s,translate .24s
  }
- #library #cards:not(.list) .art.galleryTilt,#cordGallery #cordCards .cordArt.galleryTilt{
+ #cordGallery #cordCards .cordArt.galleryTilt{
   transform:perspective(900px) rotateX(calc(-3deg * var(--gy))) rotateY(calc(4deg * var(--gx)));
   transition-duration:.13s,.24s,.24s;box-shadow:0 12px 26px -10px #08091542
  }
@@ -2578,7 +2578,6 @@ body:has(#codeSheet[open]){overflow:hidden}
 /* Route focus is programmatic. Interactive controls retain their focus rings. */
 :is(#studio,#cord,#home,#docs)[tabindex="-1"]:focus{outline:none}
 .featured{scroll-margin-top:var(--header-height)}
-#library .art:has(.hit:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 #studio output,.cordRange output{display:inline-block;font-variant-numeric:tabular-nums}
 @media(max-width:850px){.featured .pairings{scrollbar-width:none}}
 @media(min-width:741px) and (max-width:1100px){
@@ -2684,8 +2683,9 @@ html:has(#transitionExhibition[open]){overflow:hidden}
 #library #cards .art img { transition: transform .55s cubic-bezier(.2,.7,.2,1) }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   #library #cards .art:hover img { transform: scale(1.025) }
+  #library #cards:not(.list) .art.galleryTilt:hover img { transform: perspective(900px) rotateX(calc(-3deg * var(--gy))) rotateY(calc(4deg * var(--gx))) scale(1.04) }
 }
-#library #cards .art:focus-within { outline: 2px solid var(--accent); outline-offset: 4px }
+#library #cards .art:focus-within { outline:none }
 #toast:has([data-again]) {
   gap: 0;
   padding: 4px;
@@ -4345,6 +4345,19 @@ function makeWash(canvas, spreading, w, h) {
      if(holes.some(hole=>hole.panorama))continue
      holes.push({r:holder.parentElement.getBoundingClientRect(),radius:0,panorama:true})
      continue
+    }
+    // The poster zooms on hover. Its visible area stays inside the
+    // frame's padding edge, leaving the border in the theme reveal.
+    if(holder?.matches('#library #cards .art')){
+      if(holes.some(hole=>hole.frame===holder))continue
+      const frame=holder.getBoundingClientRect()
+      const style=getComputedStyle(holder)
+      const inset=parseFloat(style.borderLeftWidth)
+      holes.push({frame:holder,r:{
+        left:frame.left+inset,top:frame.top+inset,
+        width:frame.width-2*inset,height:frame.height-2*inset
+      },radius:Math.max(0,parseFloat(style.borderTopLeftRadius)-inset)})
+      continue
     }
     const radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||(holder && getComputedStyle(holder).overflow==='hidden' ? parseFloat(getComputedStyle(holder).borderTopLeftRadius):0)
     holes.push({r, radius, transparent:el.matches('canvas[data-transparent]')?el:null})
@@ -6547,6 +6560,19 @@ function makeWash(canvas, spreading, w, h) {
      if(holes.some(hole=>hole.panorama))continue
      holes.push({r:holder.parentElement.getBoundingClientRect(),radius:0,panorama:true})
      continue
+    }
+    // The poster zooms on hover. Its visible area stays inside the
+    // frame's padding edge, leaving the border in the theme reveal.
+    if(holder?.matches('#library #cards .art')){
+      if(holes.some(hole=>hole.frame===holder))continue
+      const frame=holder.getBoundingClientRect()
+      const style=getComputedStyle(holder)
+      const inset=parseFloat(style.borderLeftWidth)
+      holes.push({frame:holder,r:{
+        left:frame.left+inset,top:frame.top+inset,
+        width:frame.width-2*inset,height:frame.height-2*inset
+      },radius:Math.max(0,parseFloat(style.borderTopLeftRadius)-inset)})
+      continue
     }
     const radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||(holder && getComputedStyle(holder).overflow==='hidden' ? parseFloat(getComputedStyle(holder).borderTopLeftRadius):0)
     holes.push({r, radius, transparent:el.matches('canvas[data-transparent]')?el:null})
