@@ -6,7 +6,7 @@ function setupBackdrop(stage, player, placement) {
  const panel = document.createElement('details')
  panel.className = 'cordBackdrop'
  panel.innerHTML = `
-  <summary>Bring Your Website <span>Local only</span></summary>
+  <summary>Preview on your site <span>Local only</span></summary>
   <div class="cbTools">
    <button type="button" class="cbToggle" aria-pressed="false">Free placement</button>
    <div class="cbZoom" role="group" aria-label="Canvas zoom" hidden>

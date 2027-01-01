@@ -40,7 +40,7 @@ Open Motion Garden beside the pause control on the homepage. Choose the butterfl
 
 Use the replay arrow on a card for a local preview, or activate the main artwork to switch the page theme. Reduced motion suppresses automatic previews and the traveling butterfly.
 
-Open a cord in Atelier and expand Compare A/B. Save A, change the settings, then save B. Select A or B to audition that version without replacing edits. Restore applies the selected version to the editor and its exports. Use View side by side and Pull both for synchronized testing. A/B slots are per cord for the current session. Use Presets to keep a design across visits. Free placement in Bring Your Website lets you move and resize a cord over a local screenshot.
+Open a cord in the studio and expand Compare A/B. Save A, change the settings, then save B. Select A or B to audition that version without replacing edits. Restore applies the selected version to the editor and its exports. Use View side by side and Pull both for synchronized testing. A/B slots are per cord for the current session. Use Presets to keep a design across visits. Free placement in Preview on your site lets you move and resize a cord over a local screenshot.
 
 ## Local development
 
@@ -62,11 +62,11 @@ Click the switch to watch sunset, or drag it sideways to set the sky between day
 
 ## Interactive poster
 
-Try the homepage theme button, then browse transitions. Each card plays on the full page and includes Customize and Copy HTML actions. Open Advanced preview above the cards to reveal the playback tools. Drag the divider to bend the artwork. Choose an effect and use Play, Pause or the timeline. Arrow keys adjust either slider. Escape returns to the comparison. Under reduced motion, the timeline is disabled and the theme switches instantly. Canvas switches to the minimal gallery view. Click anywhere in the Playground preview to switch themes. The image button below it loads a local screenshot.
+Try the homepage theme button, then browse transitions. Each card plays on the full page and includes Customize and Copy code actions. Open Advanced preview above the cards to reveal the playback tools. Drag the divider to bend the artwork. Choose an effect and use Play, Pause or the timeline. Arrow keys adjust either slider. Escape returns to the comparison. Under reduced motion, the timeline is disabled and the theme switches instantly. Canvas switches to the minimal gallery view. Click anywhere in the Playground preview to switch themes. The image button below it loads a local screenshot.
 
 ## Integrating an effect
 
-Choose Customize on a card, customize the controls, then choose HTML, JavaScript or React in Get the code. HTML is a standalone example. JavaScript exports a mount function in motion.js. Copy example provides the matching usage snippet for JavaScript and React. Serve JavaScript modules over HTTP. React needs a JSX-capable React project. All include only the selected renderer and its controller. See Docs in the app for usage, cleanup, accessibility and color limitations.
+Choose Customize on a card, adjust the controls, then choose HTML, JavaScript or React in Get the code. HTML is a standalone example. JavaScript exports a mount function in motion.js. Copy example provides the matching usage snippet for JavaScript and React. Serve JavaScript modules over HTTP. React needs a JSX-capable React project. All include only the selected renderer and its controller. See Docs in the app for usage, cleanup, accessibility and color limitations.
 
 Screenshot previews use a local, resized copy in memory. The opposite theme is simulated with inversion and a compensating hue rotation. The input image is never included in downloaded examples or shared links. The player estimates animation frame frequency in the sample iframe, which is not a benchmark of a deployed website.
 
@@ -79,7 +79,7 @@ Open #cord and filter the collection by Nature, Creatures, Cosmos, Machines or O
 
 The 18 full-screen cords are Nimbu Mirchi, The Mirror Dimension, The Portal, Thunderstorm, Sleeping Dragon, Water Universe, Cosmic Eye, Pocket Universe, Mechanical Spider, Frozen Time, Magnetic Core, Butterfly Effect, Reality Glitch, Soap Bubble, Gravity Reversal, Ghost Candle, Living DNA and Sky Whale. Go directly to a design using its route, for example #cord/storm. In a standalone export, the page theme uses the dark class on the html element. Gravity Reversal and Reality Glitch animate visible text and elements marked with data-fx-item.
 
-The collection also includes Living Ferrofluid, Solar Eclipse, Vintage Edison, Bioluminescence, Hourglass, Golden Feather, Japanese Lantern, Saturn, Mercury and Ember. All switch the site theme and remember it across visits. Choose Customize to edit each cord. Motion adjusts pull speed, drag distance in CSS pixels, transition duration and spring behavior. Appearance adjusts accent color, both backgrounds, length, thickness, size, detail speed and particle density. Your settings stay in this tab until reload. Copy HTML or Download saves the current values in a standalone file. Pull-Cord.html uses Ember. Other standalone files have the design name in their filename. Drag a handle down by the configured pull distance and release, tap it, or focus it and press Space or Enter. Escape cancels a drag. The standalone example stores its own theme preference and requires no network access. Motion pauses offscreen and settles after a few seconds. Reduced motion switches immediately.
+The collection also includes Living Ferrofluid, Solar Eclipse, Vintage Edison, Bioluminescence, Hourglass, Golden Feather, Japanese Lantern, Saturn, Mercury and Ember. All switch the site theme and remember it across visits. Choose Customize to edit each cord. Motion adjusts pull speed, drag distance in CSS pixels, transition duration and spring behavior. Appearance adjusts accent color, both backgrounds, length, thickness, size, detail speed and particle density. Your settings stay in this tab until reload. Copy code or Download saves the current values in a standalone file. Pull-Cord.html uses Ember. Other standalone files have the design name in their filename. Drag a handle down by the configured pull distance and release, tap it, or focus it and press Space or Enter. Escape cancels a drag. The standalone example stores its own theme preference and requires no network access. Motion pauses offscreen and settles after a few seconds. Reduced motion switches immediately.
 
 ## Hanging preview and integration
 
@@ -91,15 +91,15 @@ Use a heart to favorite a transition or cord. In Transitions, select Favorites i
 
 Cord motion styles preview the spring response without changing the page theme. Test pull runs the full transition. Appearance includes a Reflections control. Copy link encodes your settings in the URL fragment. Share a hosted URL for other people to try it. A local preview address is only accessible from the computer serving it.
 
-## Fine-tuning a pull
+## Customizing a pull
 
 Search by design, gesture or material. Try pulling quickly, then pulling slowly and holding before release. Gravity, elasticity and damping affect how the handle settles. Appearance changes the strand independently from the handle. Undo and redo cover the current editing session. The frame rate is sampled while the preview renders.
 
-Inspect reveal isolates the page change from the initial gesture and particle effects. Compare uses the design’s original timing and palette alongside the edited version. Bring Your Website accepts a light and a dark screenshot. With one image the inspector simulates the other theme with a tint. Move the grip with the arrow keys or hold Shift for larger steps. Screenshot files stay in memory and are excluded from all exports. Dragging the grip saves the position as a percentage of the available area in links, presets and floating embeds.
+Inspect reveal isolates the page change from the initial gesture and particle effects. Compare uses the design’s original timing and palette alongside the edited version. Preview on your site accepts a light and a dark screenshot. With one image the inspector simulates the other theme with a tint. Move the grip with the arrow keys or hold Shift for larger steps. Screenshot files stay in memory and are excluded from all exports. Dragging the grip saves the position as a percentage of the available area in links, presets and floating embeds.
 
-## Atelier
+## Cord studio
 
-Open Pull Cord → Open Atelier. Pick a handle and a reveal independently. The handle controls the physical gesture and launch. The reveal sets the outline and lighting of the page change. A second tap during an active page reveal reverses it on supported browsers. Inspect reveal compares timing and palette while keeping the handle fixed. Motion curves shows a spring estimate and lets you shape the start and finish of the reveal. Performance mode limits canvas resolution and reduces particle work on supported scenes.
+Open Pull Cord → Open studio. Pick a handle and a reveal independently. The handle controls the physical gesture and launch. The reveal sets the outline and lighting of the page change. A second tap during an active page reveal reverses it on supported browsers. Inspect reveal compares timing and palette while keeping the handle fixed. Motion curves shows a spring estimate and lets you shape the start and finish of the reveal. Performance mode limits canvas resolution and reduces particle work on supported scenes.
 
 Position controls the floating HTML, React and Vue defaults. The full demo remains centered. Changing an inset or the side returns to pixel placement. The desktop and mobile frames crop the uploaded screenshot to fit, without reflowing its contents. To reuse an edited pairing, save a preset or copy the link, then choose Get code in the editor.
 
@@ -128,7 +128,7 @@ Run `node build.mjs`, `node verify.mjs` and `node visual-check.mjs`. The visual 
 
 ## Motion Mixer
 
-Choose a handle in Atelier, select Studio, then open Motion Mixer. Eight recipes combine a reveal with up to two of twelve accents. Each layer supports forward or reverse motion and Normal, Screen, Multiply or Add blending. Reverse changes the motion inside the chosen timing interval and preserves the intensity envelope. Each optional accent has two round timing points and a diamond for peak intensity. Drag a point horizontally or focus it and use Left and Right. Shift changes the step to 5 percentage points. Home and End move to the available limits. Use Intensity for the maximum strength. Setting an accent to None disables it.
+Choose a handle in the studio, select Studio, then open Motion Mixer. Eight recipes combine a reveal with up to two of twelve accents. Each layer supports forward or reverse motion and Normal, Screen, Multiply or Add blending. Reverse changes the motion inside the chosen timing interval and preserves the intensity envelope. Each optional accent has two round timing points and a diamond for peak intensity. Drag a point horizontally or focus it and use Left and Right. Shift changes the step to 5 percentage points. Home and End move to the available limits. Use Intensity for the maximum strength. Setting an accent to None disables it.
 
 The tracks share the reveal clock. The handle moves before the reveal starts. Overlapping tracks paint on the same transparent layer and commit a single theme change. Inspect mix starts at the midpoint. Scrub the timeline or play at quarter speed. Compare shows the original reveal beside the mix. Test pull includes the gesture and the full-page transition.
 
@@ -144,7 +144,7 @@ In Pull Cord → Customize → Motion, choose Silk, Gravity, Dream, Electric, Or
 
 In Motion Mixer, drag a line to shift an entire layer, or focus it and use Left or Right. Shift moves five percentage points at a time. Copy to layer replaces the other layer. Inspect mix scrubs both layers together.
 
-Open Bring Your Website → Free placement to drag and resize the hanging control on an empty canvas or on a local screenshot. Zoom and pan are for editing. Placement and width carry into the embed.
+Open Preview on your site → Free placement to drag and resize the hanging control on an empty canvas or on a local screenshot. Zoom and pan are for editing. Placement and width carry into the embed.
 
 Under Get code, connect an existing button using a CSS selector. Remove its old toggle handler first. Use HTML playground to check the theme against sample HTML and CSS. The sample stays separate from the exported control.
 
@@ -156,7 +156,7 @@ Open Showcase on the homepage or in Pull Cord. Pull or tap to change the page th
 
 Simple mode keeps the common controls visible. Studio adds the full physics and material controls, curve editor and motion mixer. Surprise me applies a coordinated look and keeps the same handle. Use Undo to go back. Original temporarily previews the base design. Get code always exports your edits.
 
-Heart a design, then use My collections to group saved transitions and cords. Collections are local to this browser and site origin.
+Heart a design, then use Collections to group saved transitions and cords. Collections are local to this browser and site origin.
 
 Record & performance shows the React file size, recent rendering rate and canvas dimensions. Record demo captures five seconds of silent WebM on supported browsers. Wait for the current transition to finish first. The recorder reconstructs canvas layers and the clipped theme reveal, so browser-only filters, surrounding page text and DOM transforms can differ. A supplied screenshot may be visible in your video. Recording requires no microphone or screen sharing.
 

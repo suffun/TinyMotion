@@ -40,10 +40,25 @@ function setupGuide(){
     side.querySelector('div').append(link)
     return {block,link,text:block.textContent.toLowerCase()}
   })
+  // Compact screens use a native topic picker with the same filtered sections.
+  const topics=document.createElement('select')
+  topics.setAttribute('aria-label','Jump to a topic')
+  topics.add(new Option('Jump to a topic',''))
+  topics.onchange=()=>{
+    if(topics.value)location.hash=topics.value
+    topics.value=''
+  }
+  side.append(topics)
   const search=side.querySelector('input')
   search.oninput=()=>{
-    for(const {block,link,text} of entries)block.hidden=link.hidden=!text.includes(search.value.trim().toLowerCase())
-    side.querySelector('p').hidden=entries.some(entry=>!entry.block.hidden)
+    const query=search.value.trim().toLowerCase()
+    topics.length=1
+    for(const {block,link,text} of entries){
+      block.hidden=link.hidden=!text.includes(query)
+      if(!block.hidden)topics.add(new Option(link.textContent,link.hash))
+    }
+    topics.disabled=topics.length===1
+    side.querySelector('p').hidden=!topics.disabled
   }
   for(const pre of body.querySelectorAll('pre')){
     if(pre.closest('details'))continue

@@ -212,7 +212,7 @@ const galleryRank=item=>{
 const galleryEffects=[...effects].sort((a,b)=>galleryRank(a)-galleryRank(b))
 for(const item of galleryEffects){
  const el=document.createElement('article')
- el.innerHTML=`<div class="art"><img data-id="${item.id}" loading="lazy" data-poster="${item.id}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Try on page — ${item.name}"><span class="play">${icon('play')}<span>Try on page</span></span></button></div>
+ el.innerHTML=`<div class="art"><img data-id="${item.id}" loading="lazy" data-poster="${item.id}" alt="" draggable="false" decoding="async"><button class="hit" aria-label="Preview effect — ${item.name}"><span class="play">${icon('play')}<span>Preview effect</span></span></button></div>
  <div class="info"><h3>${item.name}</h3><time data-group="${item.group}" datetime="PT${item.ms/1000}S">${item.ms/1000}s</time><div class="card-buttons"><a href="#studio/${item.id}" aria-label="Customize ${item.name}">${icon('sliders')}Customize</a><button class="duplicate" aria-label="Copy code for ${item.name}">${icon('copy')}Copy code</button></div></div>`
  el.querySelector('.info').append(favoriteButton("transition:"+item.id,item.name,()=>filter()))
  const art=el.querySelector('.art')
@@ -382,7 +382,7 @@ function update(playNow=false){
  code()
  previewId++
  $('#fps').textContent=reduced.matches?'Reduced motion':playNow?'Playing…':'Local preview'
- $('#replay').setAttribute('aria-label','Play '+current.name)
+ $('#replay').setAttribute('aria-label','Play preview of '+current.name)
  preview.title=current.name+' theme transition preview'
  const track=$('.stage .controls')
  track.classList.remove('playing')
@@ -653,11 +653,16 @@ function confirmCopy(el){
  const original=el.dataset.original ||= el.innerHTML
  clearTimeout(confirmations.get(el))
  el.style.minWidth=el.offsetWidth+'px'
+ const label=el.getAttribute('aria-label')
+ if(label&&!el.classList.contains('copied'))el.dataset.copyLabel=label
  el.setAttribute('aria-live','polite')
- el.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied!'
+ el.setAttribute('aria-label','Copied')
+ el.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 10l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copied'
  el.classList.add('copied')
  confirmations.set(el,setTimeout(()=>{
   el.innerHTML=original;el.classList.remove('copied');el.style.minWidth='';el.removeAttribute('aria-live')
+  if(el.dataset.copyLabel)el.setAttribute('aria-label',el.dataset.copyLabel)
+  else el.removeAttribute('aria-label')
  },1600))
 }
 

@@ -129,7 +129,7 @@ queueMicrotask(()=>{
  for(const cards of document.querySelectorAll('#cards, #cordCards')){
   const bar=document.createElement('div')
   bar.className='personalBar'
-  bar.innerHTML='<button type="button" class="openCollections" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 5h8l2 3h10v12H2z"/></svg>My collections</button><span></span><div></div>'
+  bar.innerHTML='<button type="button" class="openCollections" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 5h8l2 3h10v12H2z"/></svg>Collections</button><span></span><div></div>'
   bar.querySelector('button').onclick=()=>openPersonalCollections()
   if(cards.id==='cards')document.querySelector('.collection-meta').append(bar);else {
    bar.append(document.querySelector('#randomCord'))
@@ -145,8 +145,8 @@ function openPersonalCollections(group){
  dialog.id='personalCollections'
  dialog.setAttribute('aria-labelledby','personalTitle')
  dialog.innerHTML=`
-  <div class="personalRow"><h2 id="personalTitle">My collections</h2><button type="button" aria-label="Close collections">Close</button></div>
-  <p>Heart cords and transitions to organize them here. Saved in this browser.</p>
+  <div class="personalRow"><h2 id="personalTitle">Collections</h2><button type="button" aria-label="Close collections">Close</button></div>
+  <p>Use the heart on any card to save it here. Collections stay in this browser.</p>
   <div class="personalRow"><select aria-label="View collection"></select><button type="button">New collection</button></div>
   <div class="personalRow" id="personalTools"></div>
   <form hidden><input required maxlength="40" aria-label="Collection name" placeholder="Collection name"><button type="submit"></button><button type="button">Cancel</button></form>

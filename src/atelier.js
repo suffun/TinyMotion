@@ -1,7 +1,6 @@
 // The editor shares its validated settings with presets, links and every export.
 function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh,hash,current}){
  const aside=studio.querySelector('aside'),tabs=aside.querySelector('.cordTabs')
- aside.querySelector('h2').textContent='Atelier'
  tabs.insertAdjacentHTML('beforebegin',`<div class="mix">
  <label>Handle<select id="mixHandle"></select></label>
  <label>Reveal<select id="mixReveal"></select></label>
@@ -331,7 +330,7 @@ function setupAtelier({studio,stage,presets,limits,fields,control,player,refresh
   <div class="bendControls"></div>
   <strong>Spring response</strong>
   <svg viewBox="0 0 256 72" role="img" aria-label="Estimated vertical spring motion after release"><path/></svg>
-  <small>Drag right for more stiffness, up for more damping. Fine-tune in Advanced physics.</small>
+  <small>Drag right for more stiffness, up for more damping. Customize both in Advanced physics.</small>
  </div>`
  motion.querySelector('h3').before(curves)
  const [timing,response]=curves.querySelectorAll('svg')

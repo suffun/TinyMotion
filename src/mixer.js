@@ -111,7 +111,7 @@ function setupMixer({studio,stage,fields,limits,refresh,get}){
   const bar=rail.firstChild
   bar.tabIndex=0;bar.setAttribute('role','slider')
   bar.setAttribute('aria-label','Move '+name)
-  bar.title='Drag to shift the layer · Arrow keys to fine-tune'
+  bar.title='Drag to shift the layer · Arrow keys for small adjustments'
   function shift(x){
    const o=get(),width=o[key+'Out']-o[key+'In']
    const left=Math.max(0,Math.min(100-width,Math.round(x)))
